@@ -11,7 +11,7 @@
   const WINNING_SCORE = 2;
   const PARALYSIS_DURATION = 10;
   // 同一目标脱离时间乱流后的免疫时长。
-  const VORTEX_IMMUNITY_SECONDS = 10;
+  const VORTEX_IMMUNITY_SECONDS = 14;
   const DAMAGE_CATEGORIES = Object.freeze({
     NORMAL: "normal",
     MELEE: "melee",
@@ -145,12 +145,12 @@
       femaleImage: "assets/wanderer-female.png",
       femaleAltImage: "assets/wanderer-abyss-female.png",
       weaponImage: "assets/wanderer-weapon.png",
-      hp: 1200,
+      hp: 1000,
       power: 1,
       speed: 8,
       radius: 27,
       stats: { power: 88, speed: 100, hp: 100 },
-      display: { attack: "30", speed: "8.0格/s", hp: "1200" },
+      display: { attack: "30", speed: "8.0格/s", hp: "1000" },
       attackType: "thrust",
       attackDamage: 30,
       attackCooldown: 1,
@@ -159,23 +159,21 @@
       ultimateDamage: 150,
       ultimateSeekRadius: 5,
       ultimateBlastRadius: 5,
-      ultimateHpThreshold: 300,
+      ultimateHpThreshold: 500,
       ability: "湮灭万律",
       abilityIcon: "☾",
-      abilityDesc: "生命低于 300 且共鸣能量满时，敌人进入半径 5 格后触发；以该敌人为中心引爆半径 5 格的暗能量，造成 150 点伤害；若释放时处于恐怖镰刀人形态，该伤害提升 100%（300 点）。冷却 16 秒。",
+      abilityDesc: "生命低于 500 且共鸣能量满时，敌人进入半径 5 格后触发；以该敌人为中心引爆半径 5 格的暗能量，造成 150 点伤害；若释放时处于恐怖镰刀人形态，该伤害提升 100%（300 点）。冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
-      abyssScytheDamage: 50,
+      abyssScytheDamage: 100,
       abyssScytheRange: 3,
       abyssScytheCooldown: 1,
-      abyssScytheEnergyGain: 10,
+      abyssScytheEnergyGain: 20,
       abyssFormSpeed: 10,
       abyssDrainPerSecond: 10,
       abyssLifestealRatio: 0.5,
       abyssHitEnergyGain: 20,
-      abyssSelfHitDamage: 50,
-      abyssSelfHitInterval: 0.5,
-      abyssHomingCooldownTime: 0.8
+      abyssHomingCooldownTime: 0.3
     },
     {
       id: "08",
@@ -583,41 +581,42 @@
       attackCooldown: 2,
       attackRange: 2,
       sigrikaRuneTotal: 7,
-      sigrikaRuneRadius: 1,
+      sigrikaRuneRadius: 1.5,
       sigrikaPunchLength: 4,
       sigrikaPunchWidth: 1.7,
       sigrikaKickWindup: 0.2,
       sigrikaKickRadius: 3,
       sigrikaKickDamage: 60,
-      sigrikaKickStun: 2.5,
+      sigrikaKickStun: 2,
       sigrikaEnhancedKickRadius: 8,
       sigrikaEnhancedKickMultiplier: 2,
-      skillCooldown: 5,
+      sigrikaAssistTimeout: 10,
+      skillCooldown: 7,
       sigrikaSkillRange: 4,
       sigrikaFieldRadius: 6,
       sigrikaFieldDuration: 6,
       sigrikaBladeInterval: 0.25,
       sigrikaBladeWindup: 0.3,
-      sigrikaBladeRadius: 3,
-      sigrikaBladeDamage: 50,
+      sigrikaBladeRadius: 1,
+      sigrikaBladeDamage: 15,
       sigrikaGiantRuneRadius: 8,
       sigrikaAnalyzeTime: 5,
-      sigrikaRuneBurstDamage: 200,
+      sigrikaRuneBurstDamage: 150,
       sigrikaRuneBurstInterval: 1,
       sigrikaSunInterval: 3,
       sigrikaSunRadius: 8,
       sigrikaSunRise: 0.5,
       sigrikaSunFall: 0.5,
       sigrikaSunRest: 2,
-      sigrikaSunDamage: 120,
+      sigrikaSunDamage: 150,
       sigrikaSunFalls: 2,
       ultimateType: "sigrikaSun",
       ultimateDuration: 0,
-      ultimateCooldown: 13,
+      ultimateCooldown: 19,
       ability: "日灵庇佑",
       abilityIcon: "☀",
-      abilityDesc: "符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%，并获得日灵辅助：滞空无法被索敌与伤害、移速提升 100%、改为追击最近敌人。强化踢击命中后额外同步引爆范围内未解析完成的巨型符文；释放踢击后日灵辅助结束。冷却 13 秒。",
-      cooldown: 13
+      abilityDesc: "符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%，并获得日灵辅助：滞空无法被索敌与伤害、移速提升 100%、改为追击最近敌人。强化踢击命中后额外同步引爆范围内未解析完成的巨型符文；释放踢击后日灵辅助结束，恢复常规直线移动。冷却 19 秒。",
+      cooldown: 19
     }
   ];
 
@@ -839,7 +838,7 @@
         "普攻命中积累 1 格时序能量；只有达到第 1 格时永久增加 0.5 格普攻半径与 5 点普攻伤害，第 2、3 格不再增加属性。",
         "达到 2 格时回到 1 秒前的位置，并将生命值恢复为 1 秒前的数值。",
         "达到 3 格时清空能量，并在随机位置生成一个直径 7 格、持续 15 秒的时间乱流。",
-        "其他团子与坎特蕾拉的水母进入时间乱流后停止行动，直到乱流结束或受到一次漂泊者攻击；离开乱流后 10 秒内不会再次受到任何乱流影响。白咩、芽/藤等其他召唤物不受时间乱流影响。",
+        "其他团子与坎特蕾拉的水母进入时间乱流后停止行动，直到乱流结束或受到一次漂泊者攻击；离开乱流后 14 秒内不会再次受到任何乱流影响。白咩、芽/藤等其他召唤物不受时间乱流影响。",
         "场上最多同时存在 3 个时间乱流。",
         "共鸣能量满后可释放时序停界，基础冻结 5 秒。若场上存在时间乱流则全部吸收，每个额外延长 3 秒。",
         "冻结期间只有漂泊者可以移动与攻击，普攻不会增加时序能量；自身每 1 秒随机瞬移并以随机方向移动，穿越其他单位时不会发生碰撞。",
@@ -851,14 +850,13 @@
       range: "突刺半径 2 格；镰刀横扫半径 3 格；湮灭万律半径 5 格",
       interval: "常态 1 秒 / 镰刀形态 1 秒 / 共鸣解放 16 秒",
       mechanics: [
-        "普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
-        "技能·受击反噬：每次受击都会额外承受 50 点自身伤害，每 0.5 秒最多触发一次；该自身伤害不计入暗涌获取。",
+        "生命 1000、移动速度 8 格/秒；普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入恐怖镰刀人形态。",
         "恐怖镰刀人形态每秒消耗 10 点暗涌；暗涌归零时形态与下列三条效果一并移除。",
-        "效果1·镰刃：移速提升至 10 格/秒；普攻替换为半径 3 格的镰刀横扫，命中造成 50 点伤害并恢复 10 点暗涌，冷却 1 秒。",
-        "效果2·追击：触碰地图边缘后调整一次行动方向为追击敌方单位；命中一次后恢复原来的直线移动方向，并使该效果进入 0.8 秒冷却。",
+        "效果1·镰刃：移速提升至 10 格/秒；普攻替换为半径 3 格的镰刀横扫，命中造成 100 点伤害并恢复 20 点暗涌，冷却 1 秒。",
+        "效果2·追击：触碰地图边缘后调整一次行动方向为追击敌方单位；命中一次后恢复原来的直线移动方向，并使该效果进入 0.3 秒冷却。",
         "效果3·吸血：自身造成的所有伤害为自己回复伤害量 50% 的生命；被护盾吸收的部分不计入回复。",
-        "湮灭万律需要生命低于 300 且共鸣能量满，敌人在半径 5 格内时触发。",
+        "湮灭万律需要生命低于 500 且共鸣能量满，敌人在半径 5 格内时触发。",
         "以该敌人为中心引爆半径 5 格的暗能量，造成 150 点特殊伤害；若释放时处于镰刀人形态，该伤害提升 100%（300 点）。",
         "湮灭万律冷却 16 秒。"
       ]
@@ -875,7 +873,7 @@
         "技能默认锁定；解锁后依次释放地图左上至右下、右上至左下的全场直线斩击，两刀间隔 1 秒。",
         "每刀消耗 50 风息并造成 140 点伤害。两刀完成后恢复普攻。",
         "共鸣能量满时可开启飘渺无相，持续 15 秒，冷却 33 秒。期间锁定普攻、技能及风息获取。",
-        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 40 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。",
+        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 40 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹；突进途中无法被近战类普攻锁定命中。",
         "围绕最近敌人移动，过远时靠近，过近时远离，目标距离 7 格。触碰边界时切换顺逆时针。",
         "无相结束后恢复常规的普攻、技能和风息规则。"
       ]
@@ -1011,19 +1009,19 @@
     },
     "sigrika": {
       role: "符文收集 / 日灵召唤 / 范围爆发",
-      range: "日轮拳前方 4 格直线；裂地踢半径 3 格；强化踢半径 8 格；链刃领域半径 6 格；巨型符文与日灵光圈半径 8 格",
-      interval: "普攻 2 秒 / 技能 5 秒 / 大招 13 秒 / 日灵光圈 3 秒一枚",
+      range: "日轮拳前方 4 格直线；裂地踢半径 3 格；强化踢半径 8 格；链刃领域半径 6 格；镰刃判定半径 1 格；巨型符文与日灵光圈半径 8 格",
+      interval: "普攻 2 秒 / 技能 7 秒 / 强化技能 7 秒 / 大招 19 秒 / 日灵光圈 3 秒一枚",
       mechanics: [
         "900 生命、7 格/秒移速。登场时普攻、技能与大招全部锁定。",
-        "登场时在场地内随机散布 7 枚符文；角色移动进入符文半径 1 格内即可收集，符文随后消失。",
+        "场上始终只存在 1 枚符文；角色移动进入符文半径 1.5 格内即可收集，符文消失后立即在场地随机位置刷新一枚，累计收集 7 枚后停止刷新。",
         "符文增益：1 枚解锁普攻；2 枚解锁技能；3 枚解锁衍生普攻（与普攻同时触发）；4 枚解锁大招；5 枚技能替换为强化技能；6 枚获得日灵光圈；7 枚光圈消失时留下未解析的巨型符文。",
         "普攻：敌人进入自身半径 2 格后挥拳，对前方 4 格直线范围造成 50 点伤害，冷却 2 秒。",
-        "衍生普攻：普攻命中后在被命中敌人脚下追加一次前摇 0.2 秒、半径 3 格的踢击，造成 60 点伤害并眩晕 2.5 秒。",
-        "技能：敌人进入半径 4 格后，在其脚下展开半径 6 格、持续 6 秒的链刃领域；每 0.25 秒在领域内随机位置生成一柄镰刃，前摇 0.3 秒后落地，对半径 3 格内敌人造成 50 点伤害。冷却 5 秒。",
-        "强化技能：在自身脚下生成半径 8 格的巨型符文，自身站在范围内累计解析 5 秒即解析完成，随后间隔 1 秒连续爆炸两次，每次对范围内敌人造成 200 点伤害。冷却 5 秒，场上最多同时保留 2 枚。",
+        "衍生普攻：普攻命中后在被命中敌人脚下追加一次前摇 0.2 秒、半径 3 格的踢击，造成 60 点伤害并眩晕 2 秒。",
+        "技能：敌人进入半径 4 格后，在其脚下展开半径 6 格、持续 6 秒的链刃领域；每 0.25 秒在领域内随机位置生成一柄镰刃，前摇 0.3 秒并高亮显示落点，落地对半径 1 格内敌人造成 15 点伤害。冷却 7 秒。",
+        "强化技能：在自身脚下生成半径 8 格的巨型符文，自身站在范围内累计解析 5 秒即解析完成，随后间隔 1 秒连续爆炸两次，每次对范围内敌人造成 150 点伤害。冷却 7 秒。",
         "大招：符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%（120 点）；同时获得日灵辅助：滞空无法被索敌与伤害，移速提升 100%，移动改为追击最近敌人。",
-        "日灵辅助期间若强化踢击范围内存在未解析完成的巨型符文（中心位于范围内），踢击会同步引爆该符文两次；释放强化踢击后日灵辅助结束。",
-        "终极增益：符文达到 6 枚后，每 3 秒在场地随机位置展开半径 8 格的日灵光圈；圈心的日灵腾空 0.5 秒后坠落 0.5 秒，落地对范围内敌人造成 120 点伤害，休整 2 秒后重复一次，两次坠落后光圈消失。",
+        "日灵辅助期间若强化踢击范围内存在未解析完成的巨型符文（中心位于范围内），踢击会同步引爆该符文两次；强化踢击释放后日灵辅助结束，恢复开启大招前的直线移动逻辑。",
+        "终极增益：符文达到 6 枚后，每 3 秒在场地随机位置展开半径 8 格的日灵光圈；圈心的日灵腾空 0.5 秒后坠落 0.5 秒，落地对范围内敌人造成 150 点伤害，休整 2 秒后重复一次，两次坠落后光圈消失。",
         "符文达到 7 枚后，日灵光圈消失时会在原地留下未解析的巨型符文。"
       ]
     }
@@ -1515,12 +1513,14 @@
       abyssHomingCooldown: 0,
       abyssSavedVx: 0,
       abyssSavedVy: 0,
-      abyssSelfHitClock: 0,
       abyssScytheSwing: 0,
       sigrikaRunes: 0,
       sigrikaSunClock: 0,
       sigrikaSunAssist: false,
       sigrikaAirborne: false,
+      sigrikaAssistTimer: 0,
+      sigrikaSavedVx: 0,
+      sigrikaSavedVy: 0,
       sigrikaPunchSwing: 0,
       aeroWind: 0,
       aeroWindUnlockTimer: 0,
@@ -2365,7 +2365,7 @@
     setupVerinaPlants();
     setupCantarellaJellies();
     multiFighters.forEach((fighter) => {
-      if (fighter.template.id === "sigrika") spawnSigrikaRunes(fighter);
+      if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
     battleTimer = roundSeconds;
     pickupTimer = random(3.4, 5.4);
@@ -2415,7 +2415,7 @@
     setupVerinaPlants();
     setupCantarellaJellies();
     [player, enemy].forEach((fighter) => {
-      if (fighter.template.id === "sigrika") spawnSigrikaRunes(fighter);
+      if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
     battleTimer = roundSeconds;
     pickupTimer = random(3.4, 5.4);
@@ -3046,7 +3046,6 @@
       }
     }
     if (fighter.template.id === "02") {
-      fighter.abyssSelfHitClock = Math.max(0, fighter.abyssSelfHitClock - dt);
       fighter.abyssHomingCooldown = Math.max(0, fighter.abyssHomingCooldown - dt);
       if (fighter.abyssForm) {
         fighter.abyssEnergy = Math.max(0, fighter.abyssEnergy - fighter.template.abyssDrainPerSecond * dt);
@@ -3063,11 +3062,8 @@
         && fighter.vortexLockTimer <= 0
       ) {
         if (sigrikaUnlocked(fighter, 5)) {
-          // 强化技能：在自身脚下留下巨型符文，场上最多同时保留 2 枚。
-          if (sigrikaGiantRunes.filter((rune) => rune.owner === fighter).length < 2) {
-            spawnSigrikaGiantRune(fighter, fighter.x, fighter.y);
-            fighter.skillClock = fighter.template.skillCooldown;
-          }
+          spawnSigrikaGiantRune(fighter, fighter.x, fighter.y);
+          fighter.skillClock = fighter.template.skillCooldown;
         } else if (sigrikaUnlocked(fighter, 2)) {
           const skillTarget = nearestOpponent(fighter);
           if (skillTarget && distance(fighter, skillTarget) <= fighter.template.sigrikaSkillRange * CELL_SIZE) {
@@ -6509,29 +6505,24 @@
     return Boolean(fighter) && fighter.template.id === "sigrika" && fighter.sigrikaRunes >= threshold;
   }
 
-  function spawnSigrikaRunes(owner) {
-    const total = owner.template.sigrikaRuneTotal;
-    for (let index = 0; index < total; index += 1) {
-      let x = ARENA_SIZE / 2;
-      let y = ARENA_SIZE / 2;
-      for (let attempt = 0; attempt < 30; attempt += 1) {
-        x = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
-        y = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
-        const clearOfRunes = sigrikaRunes.every((rune) => Math.hypot(rune.x - x, rune.y - y) > CELL_SIZE * 2.4);
-        const clearOfFighters = getActiveFighters().every((fighter) => Math.hypot(fighter.x - x, fighter.y - y) > CELL_SIZE * 2);
-        if (clearOfRunes && clearOfFighters) break;
-      }
-      sigrikaRunes.push({
-        id: ++sigrikaSequence,
-        owner,
-        x,
-        y,
-        phase: random(0, Math.PI * 2),
-        style: index % 2
-      });
+  // 场上始终只存在 1 枚可收集符文，拾取后立即在别处刷新，集齐 7 枚后不再刷新。
+  function spawnSigrikaRune(owner) {
+    let x = ARENA_SIZE / 2;
+    let y = ARENA_SIZE / 2;
+    for (let attempt = 0; attempt < 30; attempt += 1) {
+      x = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
+      y = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
+      const clearOfFighters = getActiveFighters().every((fighter) => Math.hypot(fighter.x - x, fighter.y - y) > CELL_SIZE * 2.5);
+      if (clearOfFighters) break;
     }
-    addLog(`${owner.template.name} 在场地内展开 ${total} 枚符文，移动到符文上即可收集。`, "ability");
-    announce(`${owner.template.name} · 符文散布`, owner.template.color, 1.2);
+    sigrikaRunes.push({
+      id: ++sigrikaSequence,
+      owner,
+      x,
+      y,
+      phase: random(0, Math.PI * 2),
+      style: (owner.sigrikaRunes || 0) % 2
+    });
   }
 
   function collectSigrikaRune(fighter, rune) {
@@ -6553,6 +6544,9 @@
     announce(`${fighter.template.name} · ${label}`, "#ffd98c", 1.1);
     addLog(`${fighter.template.name} 收集第 ${fighter.sigrikaRunes} 枚符文：${label}。`, "ability");
     playSound("pickup");
+    if (fighter.sigrikaRunes < fighter.template.sigrikaRuneTotal && fighter.hp > 0) {
+      spawnSigrikaRune(fighter);
+    }
   }
 
   function updateSigrikaRunes(dt) {
@@ -6824,6 +6818,29 @@
     });
   }
 
+  // 结束日灵辅助：恢复开启大招前的直线移动方向与常规移速。
+  function endSigrikaSunAssist(fighter, announceText = "") {
+    if (!fighter) return;
+    const wasActive = fighter.sigrikaSunAssist || fighter.sigrikaAirborne;
+    fighter.sigrikaSunAssist = false;
+    fighter.sigrikaAirborne = false;
+    fighter.sigrikaAssistTimer = 0;
+    const speed = getEffectiveMoveSpeed(fighter);
+    const savedSpeed = Math.hypot(fighter.sigrikaSavedVx, fighter.sigrikaSavedVy);
+    if (savedSpeed > 0.01) {
+      fighter.vx = (fighter.sigrikaSavedVx / savedSpeed) * speed;
+      fighter.vy = (fighter.sigrikaSavedVy / savedSpeed) * speed;
+    } else {
+      const angle = Math.hypot(fighter.vx, fighter.vy) > 0.01 ? Math.atan2(fighter.vy, fighter.vx) : 0;
+      fighter.vx = Math.cos(angle) * speed;
+      fighter.vy = Math.sin(angle) * speed;
+    }
+    fighter.sigrikaSavedVx = 0;
+    fighter.sigrikaSavedVy = 0;
+    if (!wasActive) return;
+    if (announceText) announce(announceText, "#ffd88f", 1);
+  }
+
   function resolveSigrikaKick(kick) {
     const owner = kick.owner;
     if (!owner || owner.hp <= 0) return;
@@ -6864,14 +6881,8 @@
       const index = sigrikaGiantRunes.indexOf(rune);
       if (index >= 0) sigrikaGiantRunes.splice(index, 1);
     });
-    // 日灵辅助结束
-    owner.sigrikaSunAssist = false;
-    owner.sigrikaAirborne = false;
-    const speed = getEffectiveMoveSpeed(owner);
-    const angle = Math.hypot(owner.vx, owner.vy) > 0.01 ? Math.atan2(owner.vy, owner.vx) : owner.thrustAngle || 0;
-    owner.vx = Math.cos(angle) * speed;
-    owner.vy = Math.sin(angle) * speed;
-    announce(`${owner.template.name} · 日灵回归`, "#ffd88f", 1);
+    // 日灵辅助结束：恢复开启大招前的直线移动方向与常规移速
+    endSigrikaSunAssist(owner, `${owner.template.name} · 日灵回归`);
     effects.push({
       type: "ring",
       x: owner.x,
@@ -6945,6 +6956,9 @@
   function startSigrikaSunAssist(fighter) {
     fighter.sigrikaSunAssist = true;
     fighter.sigrikaAirborne = true;
+    fighter.sigrikaAssistTimer = 0;
+    fighter.sigrikaSavedVx = fighter.vx;
+    fighter.sigrikaSavedVy = fighter.vy;
     fighter.sigrikaPunchSwing = 0;
     fighter.attackClock = Math.min(fighter.attackClock, 0.2);
     effects.push({
@@ -6991,6 +7005,13 @@
     getActiveFighters()
       .filter((fighter) => fighter.template.id === "sigrika" && fighter.hp > 0)
       .forEach((fighter) => {
+        if (fighter.sigrikaSunAssist) {
+          fighter.sigrikaAssistTimer += dt;
+          if (fighter.sigrikaAssistTimer >= (fighter.template.sigrikaAssistTimeout || 10)) {
+            endSigrikaSunAssist(fighter, `${fighter.template.name} · 日灵消散`);
+            addLog(`${fighter.template.name} 未能在时限内踢出强化踢击，日灵辅助结束，恢复常规移动。`, "system");
+          }
+        }
         if (fighter.sigrikaRunes < 6) return;
         fighter.sigrikaSunClock -= dt;
         if (fighter.sigrikaSunClock > 0) return;
@@ -7000,7 +7021,8 @@
   }
 
   function spawnWhiteSheep(owner) {
-    if (!owner || owner.template.summonType !== "whiteSheep") return;    const angle = random(0, Math.PI * 2);
+    if (!owner || owner.template.summonType !== "whiteSheep") return;
+    const angle = random(0, Math.PI * 2);
     const speed = 3.3 * CELL_SIZE;
     summonUnits.push({
       owner,
@@ -7884,6 +7906,27 @@
       target.flash = Math.max(target.flash, 0.42);
       return 0;
     }
+    // 气动大招突进期间无法被近战类普攻索敌/命中。
+    if (
+      target.template.id === "08"
+      && target.aeroUltimateTimer > 0
+      && target.aeroDashTimer > 0
+      && meleeDamage
+    ) {
+      spawnDamageText(target.x, target.y - target.r, "穿影", "#a8ffdc", true);
+      effects.push({
+        type: "ring",
+        x: target.x,
+        y: target.y,
+        radius: target.r + 6,
+        growth: 200,
+        life: 0.28,
+        maxLife: 0.28,
+        color: "#72efb5",
+        width: 3
+      });
+      return 0;
+    }
     const conductiveBonus = options.conductiveStrike && source?.conductive?.phase === "surge";
     if (conductiveBonus) finalAmount += source.template.conductive.surgeDamage;
     if (options.cantarellaAttack && target.cantarellaPoisonTimer > 0) {
@@ -7964,14 +8007,9 @@
     if (source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
       healAbyssDamage(source, rawHpDamage);
     }
-    // 技能：受击反噬 —— 每次受击额外承受 50 点自身伤害，0.5 秒内只触发一次；
-    // 普通形态受击额外获得 20 暗涌（自身伤害不计入暗涌获取）。
-    if (target.template.id === "02" && !options.selfDamage) {
-      if (target.abyssSelfHitClock <= 0 && target.hp > 0) {
-        target.abyssSelfHitClock = target.template.abyssSelfHitInterval;
-        dealRawDamage(target, target.template.abyssSelfHitDamage, null, "湮灭反噬", "#c77dff");
-      }
-      if (!target.abyssForm) gainAbyssEnergy(target, target.template.abyssHitEnergyGain);
+    // 普通形态受击额外获得 20 点暗涌；镰刀形态下不再从受击获取。
+    if (target.template.id === "02" && !target.abyssForm) {
+      gainAbyssEnergy(target, target.template.abyssHitEnergyGain);
     }
     if (source?.template.id === "04" && options.brantAttack) {
       gainBrantSpecialEnergy(source, source.template.brantHitEnergy);
