@@ -12,7 +12,8 @@ const mimeTypes = {
   ".js": "text/javascript; charset=utf-8",
   ".mp3": "audio/mpeg",
   ".png": "image/png",
-  ".svg": "image/svg+xml"
+  ".svg": "image/svg+xml",
+  ".webp": "image/webp"
 };
 
 createServer((request, response) => {

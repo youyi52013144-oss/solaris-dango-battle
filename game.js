@@ -1084,6 +1084,7 @@
     rosterCount: document.getElementById("rosterCount"),
     mapSelect: document.getElementById("mapSelect"),
     multiHint: document.getElementById("multiHint"),
+    rosterHint: document.getElementById("rosterHint"),
     multiCount: document.getElementById("multiCount"),
     multiBoard: document.getElementById("multiBoard"),
     matchHead: document.querySelector(".match-head"),
@@ -1118,6 +1119,7 @@
     pauseResumeButton: document.getElementById("pauseResumeButton"),
     gameSpeedText: document.getElementById("gameSpeedText"),
     gameOverlay: document.getElementById("gameOverlay"),
+    posterLineup: document.getElementById("posterLineup"),
     overlayEyebrow: document.getElementById("overlayEyebrow"),
     overlayTitle: document.getElementById("overlayTitle"),
     overlayCopy: document.getElementById("overlayCopy"),
@@ -1576,6 +1578,7 @@
   function preparePreview() {
     const chosen = templateById(selectedId);
     const rival = templateById(enemyId);
+    if (state === "idle") renderReadyLineup();
     player = makeFighter(chosen, 0, {
       x: 228,
       y: 430,
@@ -1591,6 +1594,38 @@
     updateHud();
   }
 
+  function renderPosterLineup(fighters, layout) {
+    const lineup = dom.posterLineup;
+    lineup.dataset.layout = layout;
+    const portraits = fighters.map((fighter) => {
+      const slot = document.createElement("span");
+      slot.className = "poster-fighter";
+      if (fighter.image) {
+        const portrait = document.createElement("img");
+        portrait.src = fighter.image;
+        portrait.alt = "";
+        if (fighter.image.endsWith(".jpg")) portrait.className = "round-portrait";
+        slot.append(portrait);
+      } else {
+        slot.textContent = fighter.symbol;
+      }
+      return slot;
+    });
+    if (layout === "duel") {
+      const versus = document.createElement("b");
+      versus.className = "poster-versus";
+      versus.textContent = "VS";
+      portraits.splice(1, 0, versus);
+    }
+    lineup.replaceChildren(...portraits);
+  }
+
+  function renderReadyLineup() {
+    const group = mode === "multi";
+    const ids = group ? multiIds : [selectedId, enemyId];
+    renderPosterLineup(ids.map(templateById), group ? "group" : "duel");
+  }
+
   function createRoster() {
     FIGHTERS.forEach((fighter) => {
       const visual = templateById(fighter.id);
@@ -1600,6 +1635,8 @@
       button.dataset.fighterId = fighter.id;
       button.dataset.voiceOrder = String(fighter.voiceOrder);
       button.setAttribute("role", "option");
+      button.setAttribute("aria-label", fighter.name);
+      button.title = fighter.name;
       button.setAttribute("aria-selected", String(fighter.id === getConfigId()));
       button.style.setProperty("--ball-color", fighter.color);
       if (visual.image) button.style.setProperty("--portrait", `url("${visual.image}")`);
@@ -1609,7 +1646,7 @@
             ? `<img class="card-portrait" src="${visual.image}" alt="">`
             : `<span>${fighter.symbol}</span>`}
         </span>
-        <strong>${fighter.name}</strong>
+        <strong>${fighter.name.startsWith("漂泊者·") ? fighter.name.replace(/团子$/, "") : fighter.name}</strong>
         <small>${fighter.element.split(" · ")[1] || fighter.element}</small>
       `;
       button.addEventListener("click", () => selectFighter(fighter.id));
@@ -1892,6 +1929,8 @@
     dom.matchHead.hidden = mode === "multi";
     dom.multiBoard.hidden = mode !== "multi";
     dom.configSidePanel.hidden = mode === "multi";
+    dom.rosterHint.hidden = mode === "multi";
+    dom.rosterHint.textContent = mode === "play" ? "点选你要操控的左侧团子。" : "选择一侧，再点选该侧的出战团子。";
     dom.shuffleButton.disabled = mode === "multi";
     document.querySelectorAll("[data-config-side]").forEach((button) => {
       button.disabled = mode === "multi" || (mode === "play" && button.dataset.configSide === "right");
@@ -1901,7 +1940,6 @@
         <span class="control-kicker">多团混战</span>
         <p>点击角色牌调整参战阵容，至少保留两只团子。混战为全自动运行。</p>
       `;
-      dom.overlayHint.textContent = `${multiIds.length} 只团子 · 全自动混战`;
       dom.abilityKey.textContent = "AUTO";
       dom.abilityLabel.textContent = "自动混战";
     } else if (mode === "watch") {
@@ -1909,7 +1947,6 @@
         <span class="control-kicker">观战模式</span>
         <p>开局随机确定方向，全程直线移动，只在相互碰撞或触边后改变方向。</p>
       `;
-      dom.overlayHint.textContent = "自动观战 · 无需操作";
       dom.abilityKey.textContent = "AUTO";
       dom.abilityLabel.textContent = "自动解放";
     } else if (mode === "video") {
@@ -1917,7 +1954,6 @@
         <span class="control-kicker">录视频模式</span>
         <p>自动对战与动态镜头跟随。普通移动时靠近双方，碰撞和爆炸时自动拉远到双团同框。</p>
       `;
-      dom.overlayHint.textContent = "动态导播镜头 · 双团同框爆炸画面";
       dom.abilityKey.textContent = "AUTO";
       dom.abilityLabel.textContent = "自动解放";
       resetVideoCamera();
@@ -1933,7 +1969,6 @@
         <span class="control-kicker">亲自挑战</span>
         <p>你控制左边的团子。撞击对手和地图边缘可积累共鸣能量，满后释放共鸣解放。</p>
       `;
-      dom.overlayHint.textContent = touchDevice ? "拖动方向键移动 · 点击共鸣解放" : "WASD 或方向键移动 · E 共鸣解放";
       dom.abilityKey.textContent = "E";
       dom.abilityLabel.textContent = "共鸣解放";
     }
@@ -8224,16 +8259,16 @@
       dom.videoExportStatus.textContent = "选择 60 或 120 帧可开始新的 1080P 导出";
     }
     const playerWon = winnerSide === 0;
+    const champion = playerWon ? player.template : enemy.template;
+    renderPosterLineup([champion], "winner");
     dom.overlayEyebrow.textContent = timeUp
       ? "TIME UP · WINNER"
       : playerWon ? "MATCH COMPLETE · WINNER" : "MATCH COMPLETE";
-    dom.overlayTitle.textContent = playerWon ? `${player.template.name} 夺冠！` : "惜败，但还能再撞一次";
+    dom.overlayTitle.textContent = `${champion.name}夺冠`;
     const reasonCopy = timeUp ? "时间到，按双方剩余生命判定胜负。" : "";
-    dom.overlayCopy.textContent = playerWon
-      ? `${reasonCopy}三局两胜，最终比分 ${score[0]} : ${score[1]}。这场的碰撞数据已经写进你的战报。`
-      : `${reasonCopy}对手以 ${score[1]} : ${score[0]} 拿下比赛。换个球，或者再试一次。`;
+    dom.overlayCopy.textContent = `${reasonCopy}最终比分 ${score[0]} : ${score[1]}，${playerWon ? "左" : "右"}侧团子胜出。`;
     dom.overlayButton.querySelector("span").textContent = "再来一局";
-    dom.overlayHint.textContent = "按 R 也可以立即重开";
+    dom.overlayHint.textContent = "比赛结束";
     dom.gameOverlay.classList.remove("is-hidden");
     dom.matchState.textContent = timeUp ? "时间到" : "比赛结束";
     playSound(playerWon ? "win" : "lose");
@@ -8272,12 +8307,13 @@
     dom.battleStatus.textContent = "混战结束";
     dom.liveBadge.classList.remove("is-live");
     dom.overlayEyebrow.textContent = "FREE-FOR-ALL COMPLETE";
+    renderPosterLineup(winner ? [winner.template] : [], "winner");
     dom.overlayTitle.textContent = winner ? `${winner.template.name} 赢得混战` : "全员出局";
     dom.overlayCopy.textContent = winner
       ? `${multiFighters.length} 只团子同场竞技，最终由 ${winner.template.name} 站到最后。`
       : "本次混战没有幸存者，再开一场试试。";
     dom.overlayButton.querySelector("span").textContent = "再来一场";
-    dom.overlayHint.textContent = "按 R 也可以立刻重开";
+    dom.overlayHint.textContent = "混战结束";
     dom.gameOverlay.classList.remove("is-hidden");
     playSound(winner === player ? "win" : "lose");
     addLog(winner ? `${winner.template.name} 赢下多团混战。` : "全员出局，混战结束。", "round");
@@ -8286,6 +8322,8 @@
   }
 
   function showSelectOverlay() {
+    dom.gameOverlay.dataset.arena = ARENA_THEME;
+    if (state !== "idle") renderReadyLineup();
     state = "idle";
     manualPaused = false;
     syncPauseControl();
@@ -8297,9 +8335,9 @@
     if (mode === "multi") {
       dom.overlayEyebrow.textContent = "FREE-FOR-ALL";
       dom.overlayTitle.textContent = "多团混战";
-      dom.overlayCopy.textContent = `${MAP_SIZE}×${MAP_SIZE} ${ARENA_THEME === "stadium" ? "星穹体育场" : "格地图"}，${multiIds.length} 只团子同时参战。点击角色牌调整阵容。`;
+      dom.overlayCopy.textContent = `${multiIds.length} 只团子同时出战，最后留在场上的团子获胜。`;
       dom.overlayButton.querySelector("span").textContent = "开始混战";
-      dom.overlayHint.textContent = "全自动战斗 · 最后存活者获胜";
+      dom.overlayHint.textContent = `${MAP_SIZE} × ${MAP_SIZE} 格`;
       dom.gameOverlay.classList.remove("is-hidden");
       dom.battleStatus.textContent = "等待混战";
       dom.statusDot.classList.remove("live");
@@ -8310,21 +8348,19 @@
     }
     const stadiumTheme = ARENA_THEME === "stadium";
     const videoMode = mode === "video";
-    dom.overlayEyebrow.textContent = videoMode
-      ? "CINEMATIC ARENA · TAKE 01"
-      : stadiumTheme ? "SOLARIS STADIUM · READY" : "READY TO BOUNCE?";
-    dom.overlayTitle.textContent = videoMode ? "录视频模式" : stadiumTheme ? "星穹体育场" : "直线遭遇战";
-    dom.overlayCopy.textContent = videoMode
-      ? "镜头会跟随战场移动；发生碰撞与爆炸时自动拉远，让两只团子同时留在画面中。"
-      : stadiumTheme
-        ? `${MAP_SIZE}×${MAP_SIZE} 格体育场已就绪。团子沿随机直线移动，只在碰撞或触边后改变方向。`
-        : `${MAP_SIZE}×${MAP_SIZE} 格地图。团子沿随机直线移动，只在碰撞或触边后改变方向。`;
+    dom.overlayEyebrow.textContent = videoMode ? "CINEMATIC ARENA" : stadiumTheme ? "SOLARIS STADIUM" : "GRID ARENA";
+    dom.overlayTitle.textContent = videoMode ? "录制对战" : stadiumTheme ? "星穹体育场" : MAP_SIZE === 30 ? "标准网格" : "星环网格";
+    if (videoMode) {
+      dom.overlayCopy.textContent = "使用跟随镜头观战，或选择帧率导出本场对决。";
+    } else if (mode === "play") {
+      dom.overlayCopy.textContent = dom.touchPad.hidden
+        ? "用 WASD 或方向键移动左侧团子，按 E 释放共鸣解放。"
+        : "通过方向键移动左侧团子，点击共鸣解放释放大招。";
+    } else {
+      dom.overlayCopy.textContent = "双方团子自动出战，率先赢下两局的一方获胜。";
+    }
     dom.overlayButton.querySelector("span").textContent = videoMode ? "开始录制视角" : "开始对战";
-    dom.overlayHint.textContent = mode === "watch"
-      ? "自动观战 · 无需操作"
-      : mode === "video"
-        ? "动态导播镜头 · 双团同框爆炸画面"
-        : "你来控制左边的团子";
+    dom.overlayHint.textContent = `${MAP_SIZE} × ${MAP_SIZE} 格`;
     dom.gameOverlay.classList.remove("is-hidden");
     dom.battleStatus.textContent = "等待开局";
     dom.statusDot.classList.remove("live");
@@ -15099,6 +15135,7 @@
     const supported = replayRecordingSupported();
     const recording = Boolean(activeReplaySession);
     dom.replayCount.textContent = supported ? (recording ? "●" : String(replayRecords.length)) : "×";
+    dom.replayCount.hidden = supported && !recording && replayRecords.length === 0;
     dom.replayButton.classList.toggle("is-unsupported", !supported);
     dom.replayButton.classList.toggle("is-recording", recording);
     dom.replayButton.setAttribute(
@@ -15603,6 +15640,7 @@
   });
   dom.fightButton.addEventListener("click", () => {
     startMatch();
+    if (window.matchMedia("(max-width: 980px)").matches) dom.matchHead.parentElement.scrollIntoView({ block: "start" });
   });
   dom.restartButton.addEventListener("click", () => {
     startMatch();

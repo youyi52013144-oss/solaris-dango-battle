@@ -3,10 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#e7edf2">
+  <meta name="theme-color" content="#0b101b">
   <title>索拉里斯团子大对决</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="lobby.css">
+  <link rel="stylesheet" href="panels.css">
+  <link rel="stylesheet" href="match.css">
+  <link rel="stylesheet" href="dialogs.css">
   <script>
     if (location.protocol === "file:") {
       document.write('<script src="assets/canvas-image-data.js"><\/script>');
@@ -16,77 +20,73 @@
   <script defer src="game.js"></script>
 </head>
 <body>
-  <div class="ambient ambient-a" aria-hidden="true"></div>
-  <div class="ambient ambient-b" aria-hidden="true"></div>
-
   <main class="app-shell">
     <header class="topbar">
       <a class="brand" href="#" aria-label="索拉里斯团子大对决首页">
-        <span class="brand-mark" aria-hidden="true">
-          <i></i><i></i>
-        </span>
+        <img class="brand-logo" src="favicon.svg" width="46" height="46" alt="">
         <span>
-          <b>索拉里斯</b>
+          <b>索拉里斯<span>团子大对决</span></b>
           <small>SOLARIS CLASH</small>
         </span>
       </a>
 
+      <div class="mode-switch" role="group" aria-label="游戏模式">
+        <button class="mode-button is-active" type="button" data-mode="watch" aria-pressed="true">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.8-6.4 10-6.4S22 12 22 12s-3.8 6.4-10 6.4S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>
+          自动观战
+        </button>
+        <button class="mode-button" type="button" data-mode="play" aria-pressed="false">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 7h8c2.4 0 3.4 1.5 4 4l1 4.7c.7 3.2-2.2 4.4-4.2 2.3L14 15h-4l-2.8 3c-2 2.1-4.9.9-4.2-2.3L4 11c.6-2.5 1.6-4 4-4Z"/><path d="M6.5 11.5h4m-2-2v4m6.5-2.5h.01m2.5 2h.01"/></svg>
+          亲自挑战
+        </button>
+        <button class="mode-button" type="button" data-mode="multi" aria-pressed="false">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20v-2a6 6 0 0 1 12 0v2M4 7a2.5 2.5 0 0 0 0 5m-2 6a4 4 0 0 1 2.6-3.5M20 7a2.5 2.5 0 0 1 0 5m2 6a4 4 0 0 0-2.6-3.5"/></svg>
+          多团混战
+        </button>
+        <button class="mode-button" type="button" data-mode="video" aria-pressed="false">
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="6" width="13" height="12" rx="2"/><path d="m15.5 10 5.5-3v10l-5.5-3Z"/></svg>
+          录制对战
+        </button>
+      </div>
       <div class="top-actions">
-        <div class="mode-switch" role="group" aria-label="游戏模式">
-          <button class="mode-button is-active" type="button" data-mode="watch" aria-pressed="true">
-            <span class="mode-icon" aria-hidden="true">◉</span>
-            自动观战
-          </button>
-          <button class="mode-button" type="button" data-mode="play" aria-pressed="false">
-            <span class="mode-icon" aria-hidden="true">⌁</span>
-            亲自挑战
-          </button>
-          <button class="mode-button" type="button" data-mode="multi" aria-pressed="false">
-            <span class="mode-icon" aria-hidden="true">✦</span>
-            多团混战
-          </button>
-          <button class="mode-button" type="button" data-mode="video" aria-pressed="false">
-            <span class="mode-icon" aria-hidden="true">▣</span>
-            录视频模式
-          </button>
-        </div>
         <label class="duration-control" for="durationInput" title="设置每局对局时长">
           <span>对局</span>
           <input id="durationInput" type="number" min="10" max="300" step="5" value="300" inputmode="numeric" aria-label="对局时长，单位秒">
           <span>秒</span>
         </label>
         <button id="showcaseButton" class="showcase-launch" type="button" aria-label="打开团子展示厅" title="团子展示厅">
-          <span aria-hidden="true">✦</span>
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.7 6.3L21 11l-6.3 2.7L12 20l-2.7-6.3L3 11l6.3-2.7Z"/><path d="m19 17 .8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8Z"/></svg>
           <b>团子展示</b>
         </button>
         <button id="replayButton" class="icon-button replay-button" type="button" aria-label="对局回放" title="对局回放">
-          <span aria-hidden="true">▷</span>
-          <b id="replayCount" class="replay-count">0</b>
+          <svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="m10 8 6 4-6 4Z"/></svg>
+          <b id="replayCount" class="replay-count" hidden>0</b>
         </button>
         <button id="soundButton" class="icon-button" type="button" aria-pressed="true" aria-label="关闭音效" title="开关音效">
-          <span class="sound-on" aria-hidden="true">♪</span>
-          <span class="sound-off" aria-hidden="true">×</span>
+          <svg class="ui-icon sound-on" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg>
+          <svg class="ui-icon sound-off" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m0-5-5 5"/></svg>
         </button>
       </div>
     </header>
 
     <div class="game-layout">
-      <aside class="side-panel roster-panel" aria-labelledby="rosterTitle">
+      <aside id="fighter-select" class="side-panel roster-panel" aria-labelledby="rosterTitle">
         <div class="panel-heading">
           <div>
             <span class="eyebrow">FIGHTER SELECT</span>
             <h2 id="rosterTitle">选择出战团子</h2>
           </div>
-          <span class="count-badge" id="rosterCount">12</span>
+          <a class="return-to-arena" href="#arena">返回赛场 ↑</a>
+          <span class="count-badge" id="rosterCount">13</span>
         </div>
-        <p class="panel-copy">自动观战时，左右两侧团子可分别选择；对局时长也可自定义。</p>
+        <p id="rosterHint" class="panel-copy">选择一侧，再点选该侧的出战团子。</p>
         <div class="config-side" role="group" aria-label="选择要配置的团子阵营">
           <button class="is-active" type="button" data-config-side="left" aria-pressed="true">左侧团子</button>
           <button type="button" data-config-side="right" aria-pressed="false">右侧团子</button>
         </div>
         <div id="multiHint" class="multi-hint" hidden>
           <span>点击角色加入或移出混战</span>
-          <b><span id="multiCount">12</span> 只参战</b>
+          <b><span id="multiCount">13</span> 只参战</b>
         </div>
         <label class="map-select" for="mapSelect">
           <span>对战地图</span>
@@ -149,19 +149,14 @@
         </div>
       </aside>
 
-      <section class="stage-column" aria-label="游戏区域">
+      <section id="arena" class="stage-column" aria-label="游戏区域">
         <div id="multiBoard" class="multi-board" aria-label="混战状态" hidden></div>
         <div class="match-head">
-          <div class="scoreboard-ribbon">
-            <span><i aria-hidden="true"></i> SOLARIS ARENA</span>
-            <b>VS · LIVE MATCH FEED</b>
-            <small>20 × 20 · ARENA DISPLAY 01</small>
-          </div>
           <div class="fighter-readout fighter-readout-left">
             <div class="fighter-avatar" id="playerMini" aria-hidden="true"><span></span></div>
             <div class="fighter-info">
               <span class="fighter-meta">
-                <span class="fighter-team">PLAYER 01 · 左侧团子</span>
+                <span class="fighter-team">左侧</span>
                 <span class="fighter-energy-text" id="playerEnergyText">共鸣 0%</span>
               </span>
               <strong id="playerName">卡卡罗团子</strong>
@@ -185,7 +180,6 @@
           </div>
 
           <div class="score-box" aria-label="比分">
-            <span class="scoreboard-live"><i aria-hidden="true"></i> LIVE</span>
             <span class="round-label" id="roundLabel">第 1 局</span>
             <div class="score-line">
               <b id="playerScore">0</b>
@@ -200,7 +194,7 @@
             <div class="fighter-info">
               <span class="fighter-meta">
                 <span class="fighter-energy-text" id="enemyEnergyText">共鸣 0%</span>
-                <span class="fighter-team">右侧团子 · PLAYER 02</span>
+                <span class="fighter-team">右侧</span>
               </span>
               <strong id="enemyName">安可团子</strong>
               <div class="health-track"><i id="enemyHpBar"></i></div>
@@ -247,25 +241,28 @@
           </div>
 
           <div id="gameOverlay" class="game-overlay">
-            <div class="overlay-orb" aria-hidden="true">
-              <i></i><i></i><i></i>
-            </div>
-            <span class="overlay-eyebrow" id="overlayEyebrow">SOLARIS STADIUM · READY</span>
-            <h1 id="overlayTitle">星穹体育场</h1>
-            <p id="overlayCopy">20×20 格体育场已就绪。团子沿随机直线移动，只在碰撞或触边后改变方向。</p>
-            <button id="overlayButton" class="primary-button" type="button">
-              <span>开始对战</span>
-              <i aria-hidden="true">→</i>
-            </button>
-            <div id="videoExportActions" class="video-export-actions" hidden>
-              <span>一键导出 · 1920 × 1080</span>
-              <div>
-                <button type="button" data-video-export-fps="60"><b>1080P</b><small>60 帧</small></button>
-                <button type="button" data-video-export-fps="120"><b>1080P</b><small>120 帧</small></button>
+            <div class="poster-lineup" id="posterLineup" aria-hidden="true"></div>
+            <div class="poster-caption">
+              <span class="overlay-eyebrow" id="overlayEyebrow">SOLARIS STADIUM</span>
+              <h1 id="overlayTitle">星穹体育场</h1>
+              <p id="overlayCopy">双方团子自动出战，率先赢下两局的一方获胜。</p>
+              <div class="poster-actions">
+                <button id="overlayButton" class="primary-button" type="button">
+                  <span>开始对战</span>
+                  <i aria-hidden="true">→</i>
+                </button>
+                <a class="poster-select" href="#fighter-select">调整阵容 <span aria-hidden="true">↓</span></a>
               </div>
-              <em id="videoExportStatus">每局结束后自动下载 MP4（不兼容时回退 WebM）</em>
+              <div id="videoExportActions" class="video-export-actions" hidden>
+                <span>一键导出 · 1920 × 1080</span>
+                <div>
+                  <button type="button" data-video-export-fps="60"><b>1080P</b><small>60 帧</small></button>
+                  <button type="button" data-video-export-fps="120"><b>1080P</b><small>120 帧</small></button>
+                </div>
+                <em id="videoExportStatus">每局结束后自动下载 MP4（不兼容时回退 WebM）</em>
+              </div>
             </div>
-            <span class="overlay-hint" id="overlayHint">自动观战 · 无需操作</span>
+            <span class="overlay-hint" id="overlayHint">20 × 20 格</span>
           </div>
         </div>
 
