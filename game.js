@@ -5,7 +5,7 @@
   const MAP_PADDING = 45;
   const BOUNDARY = MAP_PADDING;
   let MAP_SIZE = 20;
-  let ARENA_THEME = "stadium";
+  let ARENA_THEME = "solaris";
   let CELL_SIZE = (ARENA_SIZE - MAP_PADDING * 2) / MAP_SIZE;
   const DEFAULT_ROUND_SECONDS = 300;
   const WINNING_SCORE = 2;
@@ -1031,6 +1031,7 @@
   const ctx = canvas.getContext("2d");
   const arenaLayer = document.createElement("canvas");
   const arenaLayerCtx = arenaLayer.getContext("2d");
+  const solarisArenaFloor = new Image();
   const heartWheelSprite = document.createElement("canvas");
   const heartWheelSpriteCtx = heartWheelSprite.getContext("2d");
   heartWheelSprite.width = 64;
@@ -1274,7 +1275,7 @@
   let videoWideShotTimer = 0;
   let videoExportArmed = false;
   let videoExportFps = 60;
-  let replayExportSettings = null;
+  let openingRoundFighter = null;
   let soundEnabled = true;
   let arenaItemsEnabled = false;
   let gameSpeedIndex = 3;
@@ -1282,7 +1283,6 @@
   let manualPaused = false;
   let audioContext = null;
   let audioMixNode = null;
-  let replayAudioDestination = null;
   let screenShake = 0;
   let collisionLock = 0;
   let timeStopOwner = null;
@@ -1330,8 +1330,12 @@
   const voiceJobs = [];
   let activeVoiceJob = null;
   let activeVoiceEntry = null;
-  let activeVoiceAudio = null;
   const activeAttackVoices = new Map();
+  const attackVoiceBuffers = new Map();
+  const voiceSequenceLabels = {
+    intro: "出场", ultimate: "共鸣解放", deathSentence: "死告",
+    cantarellaPerception: "感知汲取", brantAnchor: "大船锚", death: "战败", victory: "胜利"
+  };
   const voiceTriggerTimes = new Map();
   const VOICE_REPEAT_COOLDOWN_MS = 3000;
   const REPLAY_LIMIT = 3;
@@ -1345,7 +1349,7 @@
   let selectedReplayId = null;
   let replaySequence = 0;
   let replayStatusMessage = "";
-  let lastReplayCompositeAt = 0;
+  let replayStartGeneration = 0;
   let autoReplayEnabled = false;
   try {
     autoReplayEnabled = localStorage.getItem("solaris-auto-replay") === "on";
@@ -1910,7 +1914,9 @@
 
   function setMode(nextMode) {
     if (showcaseTrainingActive) finishShowcaseTraining(false);
-    if (activeReplaySession) discardReplayRecording("切换模式，当前录制已取消。");
+    cancelVoicePlayback();
+    if (nextMode !== "video") attackVoiceBuffers.clear();
+    discardReplayRecording("切换模式，当前录制已取消。");
     mode = nextMode;
     if (mode === "play" || mode === "multi") configSide = "left";
     if (mode !== "video") resetVideoCamera();
@@ -1984,7 +1990,7 @@
   }
 
   function syncPauseControl() {
-    const canPause = (state === "playing" || state === "countdown") && !voicePauseActive;
+    const canPause = (state === "playing" || state === "countdown") && !voicePauseActive && openingRoundFighter !== player;
     dom.pauseButton.disabled = !canPause;
     dom.pauseButton.textContent = manualPaused ? "继续" : "暂停";
     dom.pauseButton.setAttribute("aria-pressed", String(manualPaused));
@@ -1993,10 +1999,11 @@
   }
 
   function setManualPaused(paused) {
-    if (paused && voicePauseActive) return;
+    if (paused && (voicePauseActive || openingRoundFighter === player)) return;
     if (paused && state !== "playing" && state !== "countdown") return;
     manualPaused = Boolean(paused);
     if (manualPaused) {
+      stopAttackVoice();
       Object.keys(keys).forEach((key) => {
         keys[key] = false;
       });
@@ -2032,19 +2039,49 @@
 
   function stopAttackVoice(fighter = null) {
     if (fighter) {
-      const voice = activeAttackVoices.get(fighter);
-      if (!voice) return;
-      voice.pause();
+      const stop = activeAttackVoices.get(fighter);
+      if (!stop) return;
+      stop();
       activeAttackVoices.delete(fighter);
       return;
     }
-    activeAttackVoices.forEach((voice) => voice.pause());
+    activeAttackVoices.forEach((stop) => stop());
     activeAttackVoices.clear();
   }
 
   function voiceAudioSource(path) {
     if (location.protocol !== "file:") return path;
     return window.SOLARIS_VOICE_AUDIO_DATA?.[path] || path;
+  }
+
+  function warmVideoAttackVoices(fighters) {
+    const context = ensureAudio();
+    if (!context) return;
+    const paths = new Set();
+    for (const fighter of fighters) {
+      const groups = VOICE_LIBRARY[fighter.template.id] || {};
+      for (const [type, clips] of Object.entries(groups)) {
+        if (!(type in voiceSequenceLabels)) clips.forEach((path) => paths.add(path));
+      }
+    }
+    for (const path of attackVoiceBuffers.keys()) {
+      if (!paths.has(path)) attackVoiceBuffers.delete(path);
+    }
+    for (const path of paths) {
+      if (attackVoiceBuffers.has(path)) continue;
+      const entry = { buffer: null };
+      attackVoiceBuffers.set(path, entry);
+      fetch(voiceAudioSource(path), { priority: "low" })
+        .then(async (response) => {
+          if (!response.ok) throw new Error(`Voice request failed (${response.status})`);
+          return context.decodeAudioData(await response.arrayBuffer());
+        })
+        .then((buffer) => { entry.buffer = buffer; })
+        .catch(() => {
+          // HTMLAudio remains available if decoding fails, including unbundled file:// clips.
+          if (attackVoiceBuffers.get(path) === entry) attackVoiceBuffers.delete(path);
+        });
+    }
   }
 
   function createVoiceAudio(path, volume) {
@@ -2073,14 +2110,36 @@
     fighterVoiceTimes.set(type, now);
     voiceTriggerTimes.set(fighter, fighterVoiceTimes);
     stopAttackVoice(fighter);
-    const audio = createVoiceAudio(clips[Math.floor(Math.random() * clips.length)], 0.72);
-    activeAttackVoices.set(fighter, audio);
-    audio.addEventListener("ended", () => {
-      if (activeAttackVoices.get(fighter) === audio) activeAttackVoices.delete(fighter);
-    }, { once: true });
-    audio.play().catch(() => {
-      if (activeAttackVoices.get(fighter) === audio) activeAttackVoices.delete(fighter);
-    });
+    const path = clips[Math.floor(Math.random() * clips.length)];
+    const buffer = attackVoiceBuffers.get(path)?.buffer;
+    if (buffer) {
+      const source = audioContext.createBufferSource();
+      const gain = audioContext.createGain();
+      source.buffer = buffer;
+      gain.gain.value = 0.72;
+      source.connect(gain).connect(audioMixNode);
+      const stop = () => source.stop();
+      activeAttackVoices.set(fighter, stop);
+      source.onended = () => {
+        source.disconnect();
+        gain.disconnect();
+        if (activeAttackVoices.get(fighter) === stop) activeAttackVoices.delete(fighter);
+      };
+      source.start();
+      return;
+    }
+    const audio = createVoiceAudio(path, 0.72);
+    const stop = () => {
+      audio.pause();
+      audio.replaySourceNode?.disconnect();
+    };
+    const finish = () => {
+      stop();
+      if (activeAttackVoices.get(fighter) === stop) activeAttackVoices.delete(fighter);
+    };
+    activeAttackVoices.set(fighter, stop);
+    audio.addEventListener("ended", finish, { once: true });
+    audio.play().catch(finish);
   }
 
   function enqueueVoiceSequence(entries, options = {}) {
@@ -2138,38 +2197,46 @@
     }
 
     stopAttackVoice(entry.fighter);
-    activeVoiceEntry = entry;
-    voiceEntryStartedAt = visualTime;
-    voiceFocusFighter = entry.focus === false ? null : entry.fighter;
-    const labels = {
-      intro: "出场",
-      ultimate: "共鸣解放",
-      deathSentence: "死告",
-      cantarellaPerception: "感知汲取",
-      brantAnchor: "大船锚",
-      death: "战败",
-      victory: "胜利"
-    };
-    dom.battleStatus.textContent = `${labels[entry.type] || "语音"} · ${entry.fighter.template.name}`;
-    announce(`${entry.fighter.template.name} · ${labels[entry.type] || "语音"}`, entry.fighter.template.color, 1);
-
     const audio = createVoiceAudio(clips[Math.floor(Math.random() * clips.length)], 0.9);
-    activeVoiceAudio = audio;
-    let settled = false;
-    let fallbackTimer = null;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      if (fallbackTimer) clearTimeout(fallbackTimer);
-      if (activeVoiceAudio === audio) activeVoiceAudio = null;
+    // The first play may need to download and decode the clip. Focus when playback starts.
+    function showVoiceEntry() {
+      if (activeVoiceJob !== job || job.stopClip !== stopClip) return;
+      activeVoiceEntry = entry;
+      voiceEntryStartedAt = visualTime;
+      voiceFocusFighter = entry.focus === false ? null : entry.fighter;
+      const label = voiceSequenceLabels[entry.type] || "语音";
+      dom.battleStatus.textContent = `${label} · ${entry.fighter.template.name}`;
+      announce(`${entry.fighter.template.name} · ${label}`, entry.fighter.template.color, 1);
+      // Let the game draw the voice cut-in before requesting the battle clips.
+      if (mode === "video" && entry.type === "intro") {
+        requestAnimationFrame(() => {
+          if (activeVoiceJob === job && soundEnabled) warmVideoAttackVoices(getActiveFighters());
+        });
+      }
+    }
+    function stopClip() {
+      job.stopClip = null;
+      clearTimeout(fallbackTimer);
+      audio.removeEventListener("playing", showVoiceEntry);
+      audio.removeEventListener("ended", finish);
+      audio.removeEventListener("error", finish);
+      audio.pause();
+      audio.replaySourceNode?.disconnect();
+    }
+    function finish() {
+      if (activeVoiceJob !== job || job.stopClip !== stopClip) return;
+      stopClip();
       activeVoiceEntry = null;
+      voiceFocusFighter = null;
       voiceEntryStartedAt = 0;
       job.index += 1;
       playNextVoiceInJob();
-    };
+    }
+    job.stopClip = stopClip;
+    audio.addEventListener("playing", showVoiceEntry, { once: true });
     audio.addEventListener("ended", finish, { once: true });
     audio.addEventListener("error", finish, { once: true });
-    fallbackTimer = setTimeout(finish, 15000);
+    const fallbackTimer = setTimeout(finish, 15000);
     audio.play().catch(finish);
   }
 
@@ -2178,10 +2245,6 @@
     activeVoiceJob = null;
     activeVoiceEntry = null;
     voiceEntryStartedAt = 0;
-    if (activeVoiceAudio) {
-      activeVoiceAudio.pause();
-      activeVoiceAudio = null;
-    }
     voicePauseActive = false;
     voiceFocusFighter = null;
     syncPauseControl();
@@ -2191,10 +2254,7 @@
 
   function cancelVoicePlayback(completePending = false) {
     const pendingJobs = activeVoiceJob ? [activeVoiceJob, ...voiceJobs] : [...voiceJobs];
-    if (activeVoiceAudio) {
-      activeVoiceAudio.pause();
-      activeVoiceAudio = null;
-    }
+    activeVoiceJob?.stopClip?.();
     stopAttackVoice();
     activeVoiceJob = null;
     activeVoiceEntry = null;
@@ -2211,8 +2271,12 @@
   }
 
   function playIntroVoices() {
-    const entries = voiceEntriesFor(getActiveFighters(), "intro");
-    if (!entries.length) return;
+    const fighters = getActiveFighters();
+    const entries = voiceEntriesFor(fighters, "intro");
+    if (!entries.length) {
+      if (mode === "video" && soundEnabled) warmVideoAttackVoices(fighters);
+      return;
+    }
     enqueueVoiceSequence(entries, {
       pauseGame: true,
       onComplete: () => {
@@ -2410,15 +2474,6 @@
     state = "countdown";
     syncPauseControl();
     syncWandererFormState();
-    const recordingStart = startReplayRecording({
-      mode: "multi",
-      round: 1,
-      leftName: player.template.name,
-      rightName: enemy.template.name,
-      fighters: multiFighters.map((fighter) => fighter.template.name),
-      fighterCount: multiFighters.length,
-      mapSize: MAP_SIZE
-    });
     dom.gameOverlay.classList.add("is-hidden");
     dom.abilityButton.disabled = true;
     dom.abilityButton.classList.remove("is-ready");
@@ -2431,10 +2486,10 @@
     updateHud();
     addLog(`${multiFighters.length} 只团子进入多团混战。`, "system");
     announce("多团混战", "#ffd84d");
-    void recordingStart.then(() => {
-      if (state !== "countdown") return;
-      playSound("round");
-      playIntroVoices();
+    void startRecordedIntro({
+      mode: "multi", round: 1, mapSize: MAP_SIZE,
+      leftName: player.template.name, rightName: enemy.template.name,
+      fighters: templates.map((template) => template.name), fighterCount: templates.length
     });
   }
 
@@ -2471,14 +2526,6 @@
           }
         }
       : null;
-    const recordingStart = startReplayRecording({
-      mode,
-      round,
-      leftName: chosen.name,
-      rightName: rival.name,
-      fighterCount: 2,
-      mapSize: MAP_SIZE
-    }, exportOptions);
     dom.gameOverlay.classList.add("is-hidden");
     dom.abilityButton.disabled = true;
     dom.abilityButton.classList.remove("is-ready");
@@ -2490,11 +2537,27 @@
     updateHud();
     addLog(`${chosen.name} 对上 ${rival.name}，第 ${round} 局蓄势待发。`, "system");
     announce("准备碰撞", "#ffd84d");
-    void recordingStart.then(() => {
-      if (state !== "countdown") return;
-      playSound("round");
-      playIntroVoices();
-    });
+    void startRecordedIntro({
+      mode, round, mapSize: MAP_SIZE, fighterCount: 2,
+      leftName: chosen.name, rightName: rival.name
+    }, exportOptions);
+  }
+
+  async function startRecordedIntro(meta, options) {
+    const starter = player;
+    openingRoundFighter = starter;
+    syncPauseControl();
+    try {
+      await startReplayRecording(meta, options);
+    } finally {
+      if (openingRoundFighter === starter) {
+        openingRoundFighter = null;
+        syncPauseControl();
+      }
+    }
+    if (state !== "countdown" || player !== starter) return;
+    playSound("round");
+    playIntroVoices();
   }
 
   function showCountdown(value) {
@@ -8211,12 +8274,6 @@
     score[winnerSide] += 1;
     const winner = winnerSide === 0 ? player : enemy;
     const loser = winnerSide === 0 ? enemy : player;
-    finishReplayRecording({
-      winner: winner.template.name,
-      loser: loser.template.name,
-      reason,
-      score: [...score]
-    });
     dom.playerScore.textContent = String(score[0]);
     dom.enemyScore.textContent = String(score[1]);
     dom.battleStatus.textContent = "本局结束";
@@ -8229,6 +8286,12 @@
     addLog(`${reason}！${winner.template.name} 赢下第 ${round} 局。`, "round");
     playSound("roundWin");
     dom.screenReaderStatus.textContent = `${winner.template.name}赢下本局，比分${score[0]}比${score[1]}`;
+    finishReplayRecording({
+      winner: winner.template.name,
+      loser: loser.template.name,
+      reason,
+      score: [...score]
+    });
   }
 
   function updateRoundEnd(dt) {
@@ -8295,11 +8358,6 @@
 
   function commitMultiMatch(winner, reason = "KO") {
     if (state !== "playing") return;
-    finishReplayRecording({
-      winner: winner?.template.name || null,
-      reason,
-      fighterCount: multiFighters.length
-    });
     state = "matchEnd";
     manualPaused = false;
     syncPauseControl();
@@ -8319,6 +8377,11 @@
     addLog(winner ? `${winner.template.name} 赢下多团混战。` : "全员出局，混战结束。", "round");
     dom.screenReaderStatus.textContent = winner ? `${winner.template.name}赢下混战` : "混战全员出局";
     updateHud();
+    finishReplayRecording({
+      winner: winner?.template.name || null,
+      reason,
+      fighterCount: multiFighters.length
+    });
   }
 
   function showSelectOverlay() {
@@ -8346,10 +8409,10 @@
       renderMultiSetupBoard();
       return;
     }
-    const stadiumTheme = ARENA_THEME === "stadium";
+    const solarisTheme = ARENA_THEME === "solaris";
     const videoMode = mode === "video";
-    dom.overlayEyebrow.textContent = videoMode ? "CINEMATIC ARENA" : stadiumTheme ? "SOLARIS STADIUM" : "GRID ARENA";
-    dom.overlayTitle.textContent = videoMode ? "录制对战" : stadiumTheme ? "星穹体育场" : MAP_SIZE === 30 ? "标准网格" : "星环网格";
+    dom.overlayEyebrow.textContent = videoMode ? "CINEMATIC ARENA" : solarisTheme ? "SOLARIS ARENA" : "GRID ARENA";
+    dom.overlayTitle.textContent = videoMode ? "录制对战" : solarisTheme ? "星穹竞技场" : MAP_SIZE === 30 ? "标准网格" : "星环网格";
     if (videoMode) {
       dom.overlayCopy.textContent = "使用跟随镜头观战，或选择帧率导出本场对决。";
     } else if (mode === "play") {
@@ -9156,7 +9219,7 @@
     }
   }
 
-  function draw() {
+  function draw(forceRecordingFrame = false) {
     const shakeX = screenShake > 0 ? random(-screenShake, screenShake) : 0;
     const shakeY = screenShake > 0 ? random(-screenShake, screenShake) : 0;
     ctx.save();
@@ -9207,7 +9270,7 @@
     drawFloatingTexts();
     drawVoicePauseEffect();
     ctx.restore();
-    if (activeReplaySession) updateReplayCompositionFrame();
+    if (activeReplaySession) updateReplayCompositionFrame(activeReplaySession, forceRecordingFrame);
   }
 
   function replayRoundedRect(paint, x, y, width, height, radius) {
@@ -9578,8 +9641,7 @@
     paint.restore();
   }
 
-  function drawReplayComposition() {
-    const exportSettings = replayExportSettings || activeReplaySession?.exportSettings;
+  function drawReplayComposition(exportSettings) {
     if (exportSettings) {
       drawVideoExportComposition(exportSettings);
       return;
@@ -9716,12 +9778,16 @@
     }
   }
 
-  function updateReplayCompositionFrame(force = false) {
+  function updateReplayCompositionFrame(session, force = false) {
+    if (session.recorder.state !== "recording") return;
     const now = performance.now();
-    const renderFps = replayExportSettings?.fps || activeReplaySession?.exportSettings?.fps || REPLAY_RENDER_FPS;
-    if (!force && now - lastReplayCompositeAt < 1000 / renderFps - 1) return;
-    lastReplayCompositeAt = now;
-    drawReplayComposition();
+    if (!force && now + 1 < session.nextFrameAt) return;
+    const interval = 1000 / (session.exportSettings?.fps || REPLAY_RENDER_FPS);
+    // Keep the target cadence after a late paint, without queuing stale frames.
+    const elapsed = Math.max(0, now - session.nextFrameAt);
+    session.nextFrameAt += (1 + Math.floor((elapsed + 1) / interval)) * interval;
+    drawReplayComposition(session.exportSettings);
+    session.videoTrack.requestFrame?.();
   }
 
   function drawVoicePauseEffect() {
@@ -9802,8 +9868,8 @@
   }
 
   function drawArena(paint = ctx) {
-    if (ARENA_THEME === "stadium") {
-      drawStadiumArena(paint);
+    if (ARENA_THEME === "solaris") {
+      drawSolarisArena(paint);
       return;
     }
     if (ARENA_THEME === "duel") {
@@ -9860,223 +9926,35 @@
     drawCornerMark(ARENA_SIZE - BOUNDARY - 16, ARENA_SIZE - BOUNDARY - 16, -1, -1, "#ffd84d", paint);
   }
 
-  function drawStadiumArena(paint) {
-    const center = ARENA_SIZE / 2;
+  function drawSolarisArena(paint) {
     const min = BOUNDARY;
     const max = ARENA_SIZE - BOUNDARY;
-    const interior = max - min;
-    const pitchCornerRadius = 53;
     paint.save();
+    if (solarisArenaFloor.complete && solarisArenaFloor.naturalWidth) {
+      paint.drawImage(solarisArenaFloor, 0, 0, ARENA_SIZE, ARENA_SIZE);
+    } else {
+      paint.fillStyle = "#192331";
+      paint.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+      paint.fillStyle = "#283743";
+      paint.fillRect(min, min, max - min, max - min);
+    }
 
-    const stadiumBase = paint.createRadialGradient(center, center - 40, 35, center, center, ARENA_SIZE * 0.74);
-    stadiumBase.addColorStop(0, "#173841");
-    stadiumBase.addColorStop(0.58, "#10252e");
-    stadiumBase.addColorStop(1, "#07131c");
-    paint.fillStyle = stadiumBase;
-    paint.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-
-    // Tiered spectator bowl fills the dark margins around the track.
-    paint.save();
-    const bowl = paint.createLinearGradient(0, 0, 0, ARENA_SIZE);
-    bowl.addColorStop(0, "#294d69");
-    bowl.addColorStop(0.32, "#173a51");
-    bowl.addColorStop(0.7, "#122d40");
-    bowl.addColorStop(1, "#071923");
-    paint.fillStyle = bowl;
-    paint.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-    for (let tier = 0; tier < 8; tier += 1) {
-      const inset = 2 + tier * 3;
-      replayRoundedRect(
-        paint,
-        inset,
-        inset,
-        ARENA_SIZE - inset * 2,
-        ARENA_SIZE - inset * 2,
-        96 - tier * 2
-      );
-      paint.fillStyle = tier % 2
-        ? "rgba(89, 157, 184, 0.18)"
-        : "rgba(25, 69, 93, 0.22)";
-      paint.fill();
-      paint.strokeStyle = tier < 3
-        ? "rgba(184, 225, 235, 0.22)"
-        : "rgba(123, 189, 207, 0.13)";
-      paint.lineWidth = tier < 3 ? 1.4 : 0.9;
+    // Keep cell distances readable underneath translucent attack effects.
+    for (let cell = 1; cell < MAP_SIZE; cell += 1) {
+      const pos = min + cell * CELL_SIZE;
+      paint.lineWidth = cell % 5 === 0 ? 0.9 : 0.6;
+      paint.strokeStyle = cell % 5 === 0 ? "rgba(179,209,222,0.1)" : "rgba(179,209,222,0.055)";
+      paint.beginPath();
+      paint.moveTo(pos, min);
+      paint.lineTo(pos, max);
+      paint.moveTo(min, pos);
+      paint.lineTo(max, pos);
       paint.stroke();
     }
-
-    const crowdColors = ["#ffb27d", "#7fe5e3", "#ffd36c", "#ff8fa7", "#c7b2ff", "#eaf7fa"];
-    for (let index = 0; index < 112; index += 1) {
-      const x = 12 + (index * 13.7) % (ARENA_SIZE - 24);
-      const yTop = 5 + (index % 3) * 4.5;
-      const yBottom = ARENA_SIZE - 7 - (index % 3) * 4.5;
-      paint.fillStyle = colorWithAlpha(crowdColors[index % crowdColors.length], 0.32 + (index % 4) * 0.06);
-      paint.beginPath();
-      paint.arc(x, yTop, 1.2 + (index % 2) * 0.55, 0, Math.PI * 2);
-      paint.fill();
-      paint.beginPath();
-      paint.arc(ARENA_SIZE - x, yBottom, 1.1 + (index % 3) * 0.35, 0, Math.PI * 2);
-      paint.fill();
-    }
-    for (let index = 0; index < 86; index += 1) {
-      const y = 16 + (index * 17.1) % (ARENA_SIZE - 32);
-      const xLeft = 5 + (index % 3) * 4.5;
-      const xRight = ARENA_SIZE - 7 - (index % 3) * 4.5;
-      paint.fillStyle = colorWithAlpha(crowdColors[(index + 2) % crowdColors.length], 0.28 + (index % 3) * 0.07);
-      paint.beginPath();
-      paint.arc(xLeft, y, 1.1, 0, Math.PI * 2);
-      paint.fill();
-      paint.beginPath();
-      paint.arc(xRight, ARENA_SIZE - y, 1.1, 0, Math.PI * 2);
-      paint.fill();
-    }
-    paint.restore();
-
-    // Floodlight bloom at the four corners.
-    [
-      [10, 10],
-      [ARENA_SIZE - 10, 10],
-      [10, ARENA_SIZE - 10],
-      [ARENA_SIZE - 10, ARENA_SIZE - 10]
-    ].forEach(([x, y]) => {
-      const light = paint.createRadialGradient(x, y, 1, x, y, 82);
-      light.addColorStop(0, "rgba(236,255,255,0.34)");
-      light.addColorStop(0.25, "rgba(139,226,230,0.12)");
-      light.addColorStop(1, "rgba(139,226,230,0)");
-      paint.fillStyle = light;
-      paint.beginPath();
-      paint.arc(x, y, 82, 0, Math.PI * 2);
-      paint.fill();
-      paint.fillStyle = "#eefcff";
-      paint.beginPath();
-      paint.arc(x, y, 3, 0, Math.PI * 2);
-      paint.fill();
-    });
-
-    // Wide terracotta running track surrounds, but never overlaps, the 20 × 20 pitch.
-    replayRoundedRect(paint, 14, 14, ARENA_SIZE - 28, ARENA_SIZE - 28, 84);
-    const track = paint.createLinearGradient(0, 0, ARENA_SIZE, ARENA_SIZE);
-    track.addColorStop(0, "#c65f35");
-    track.addColorStop(0.5, "#e08349");
-    track.addColorStop(1, "#b85332");
-    paint.fillStyle = track;
-    paint.fill();
-    paint.strokeStyle = "rgba(255,226,190,0.55)";
-    paint.lineWidth = 2;
-    paint.stroke();
-
-    paint.save();
-    replayRoundedRect(paint, 18, 18, ARENA_SIZE - 36, ARENA_SIZE - 36, 80);
-    paint.clip();
-    for (let lane = 1; lane <= 4; lane += 1) {
-      replayRoundedRect(paint, 18 + lane * 5, 18 + lane * 5, ARENA_SIZE - 36 - lane * 10, ARENA_SIZE - 36 - lane * 10, 80 - lane * 4);
-      paint.strokeStyle = lane === 4 ? "rgba(255,248,227,0.78)" : "rgba(255,235,208,0.34)";
-      paint.lineWidth = lane === 4 ? 2 : 1;
-      paint.stroke();
-    }
-    paint.restore();
-
-    // Grass pitch.
-    paint.save();
-    replayRoundedRect(paint, min, min, interior, interior, pitchCornerRadius);
-    paint.clip();
-    const grass = paint.createLinearGradient(min, min, max, max);
-    grass.addColorStop(0, "#67b85b");
-    grass.addColorStop(0.5, "#58a951");
-    grass.addColorStop(1, "#469644");
-    paint.fillStyle = grass;
-    paint.fillRect(min, min, interior, interior);
-    const stripeHeight = interior / 10;
-    for (let stripe = 0; stripe < 10; stripe += 1) {
-      if (stripe % 2 === 0) continue;
-      paint.fillStyle = "rgba(229,255,183,0.055)";
-      paint.fillRect(min, min + stripe * stripeHeight, interior, stripeHeight);
-    }
-
-    // 20 × 20 competition grid.
-    for (let cell = 0; cell <= MAP_SIZE; cell += 1) {
-      const point = min + cell * CELL_SIZE;
-      const major = cell % 5 === 0;
-      paint.strokeStyle = major
-        ? "rgba(209,255,247,0.26)"
-        : "rgba(78,225,220,0.2)";
-      paint.lineWidth = major ? 1.15 : 0.7;
-      paint.beginPath();
-      paint.moveTo(point, min);
-      paint.lineTo(point, max);
-      paint.stroke();
-      paint.beginPath();
-      paint.moveTo(min, point);
-      paint.lineTo(max, point);
-      paint.stroke();
-    }
-
-    // Football pitch markings layered over the tactical grid.
-    paint.strokeStyle = "rgba(238,255,235,0.72)";
-    paint.lineWidth = 1.5;
-    paint.beginPath();
-    paint.moveTo(center, min);
-    paint.lineTo(center, max);
-    paint.stroke();
-    paint.beginPath();
-    paint.arc(center, center, 77, 0, Math.PI * 2);
-    paint.stroke();
-    paint.fillStyle = "rgba(242,255,224,0.9)";
-    paint.beginPath();
-    paint.arc(center, center, 4.5, 0, Math.PI * 2);
-    paint.fill();
-
-    const boxWidth = CELL_SIZE * 4.1;
-    const boxHeight = CELL_SIZE * 8.2;
-    paint.strokeRect(min + 2, center - boxHeight / 2, boxWidth, boxHeight);
-    paint.strokeRect(max - boxWidth - 2, center - boxHeight / 2, boxWidth, boxHeight);
-    paint.strokeRect(min + 2, center - CELL_SIZE * 2.6, CELL_SIZE * 1.55, CELL_SIZE * 5.2);
-    paint.strokeRect(max - CELL_SIZE * 1.55 - 2, center - CELL_SIZE * 2.6, CELL_SIZE * 1.55, CELL_SIZE * 5.2);
-
-    paint.fillStyle = "rgba(241,255,233,0.13)";
-    paint.font = "800 10px 'Trebuchet MS'";
-    paint.textAlign = "center";
-    paint.textBaseline = "middle";
-    paint.fillText("SOLARIS STADIUM · 20 × 20", center, min + 22);
-    paint.fillText("PLAY FAIR · BREAK LIMITS", center, max - 20);
-    paint.restore();
-
-    // Track/field divider and light rails.
-    paint.strokeStyle = "rgba(240,255,232,0.82)";
-    paint.lineWidth = 1.8;
-    replayRoundedRect(paint, min - 1, min - 1, interior + 2, interior + 2, pitchCornerRadius + 1);
-    paint.stroke();
-    const rail = paint.createLinearGradient(min, min, max, max);
-    rail.addColorStop(0, "#65ece8");
-    rail.addColorStop(0.48, "rgba(239,224,169,0.7)");
-    rail.addColorStop(1, "#ff7896");
-    paint.strokeStyle = rail;
-    paint.lineWidth = 2;
-    replayRoundedRect(paint, min + 4, min + 4, interior - 8, interior - 8, pitchCornerRadius - 4);
-    paint.stroke();
-
-    drawCornerMark(min + 21, min + 21, 1, 1, "#e7fff8", paint);
-    drawCornerMark(max - 21, min + 21, -1, 1, "#e7fff8", paint);
-    drawCornerMark(min + 21, max - 21, 1, -1, "#ffd8e0", paint);
-    drawCornerMark(max - 21, max - 21, -1, -1, "#ffd8e0", paint);
-
-    // Flags around the track.
-    [
-      [96, 17, "#ffd36b"],
-      [260, 16, "#7ee6e1"],
-      [510, 16, "#ff849d"],
-      [650, 18, "#8bdd78"],
-      [17, 310, "#7ee6e1"],
-      [703, 404, "#ff849d"]
-    ].forEach(([x, y, color], index) => {
-      paint.fillStyle = colorWithAlpha(color, 0.72);
-      paint.beginPath();
-      paint.moveTo(x, y);
-      paint.lineTo(x + (index % 2 ? -17 : 17), y + 5);
-      paint.lineTo(x, y + 16);
-      paint.closePath();
-      paint.fill();
-    });
+    // The inlaid line follows the square wall used for bounces and grapples.
+    paint.lineWidth = 1.1;
+    paint.strokeStyle = "rgba(151,210,213,0.34)";
+    paint.strokeRect(min, min, max - min, max - min);
     paint.restore();
   }
 
@@ -14215,7 +14093,7 @@
       audioMixNode.gain.value = 1;
       audioMixNode.connect(audioContext.destination);
     }
-    if (audioContext.state === "suspended") audioContext.resume();
+    if (audioContext.state === "suspended") void audioContext.resume().catch(() => {});
     return audioContext;
   }
 
@@ -14224,41 +14102,43 @@
     const context = ensureAudio();
     if (!context || !audioMixNode) return null;
     if (context.state !== "running") {
-      await Promise.race([
-        context.resume(),
-        new Promise((resolve) => setTimeout(resolve, 300))
-      ]);
-    }
-    if (replayAudioDestination) {
+      let timeout;
       try {
-        audioMixNode.disconnect(replayAudioDestination);
-      } catch {
-        // A previous recording may already have released its destination.
+        await Promise.race([
+          context.resume(),
+          new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Audio clock did not start")), 3000); })
+        ]);
+      } finally {
+        clearTimeout(timeout);
       }
     }
-    replayAudioDestination = context.createMediaStreamDestination();
-    audioMixNode.connect(replayAudioDestination);
-    return replayAudioDestination;
+    if (!soundEnabled) return null;
+    const destination = context.createMediaStreamDestination();
+    // Feed silent samples from the first frame, including gaps between voices and effects.
+    const silence = context.createConstantSource();
+    silence.offset.value = 0;
+    silence.connect(destination);
+    silence.start();
+    audioMixNode.connect(destination);
+    return { destination, silence, stream: destination.stream };
   }
 
-  function releaseReplayAudioTimeline(destination) {
-    if (!destination) return;
-    if (audioMixNode) {
-      try {
-        audioMixNode.disconnect(destination);
-      } catch {
-        // The destination may already be disconnected during recorder shutdown.
-      }
-    }
-    if (replayAudioDestination === destination) replayAudioDestination = null;
+  function releaseReplayAudioTimeline(timeline) {
+    if (!timeline || timeline.silence === null) return;
+    timeline.silence.stop();
+    timeline.silence.disconnect();
+    timeline.silence = null;
+    audioMixNode.disconnect(timeline.destination);
+    timeline.stream.getTracks().forEach((track) => track.stop());
   }
 
   function playSound(name) {
     if (!soundEnabled) return;
     const audio = ensureAudio();
     if (!audio) return;
-    const now = audio.currentTime;
-    const tone = (frequency, duration, type = "sine", volume = 0.035, endFrequency = frequency) => {
+    const eventTime = audio.currentTime;
+    const tone = (frequency, duration, type = "sine", volume = 0.035, endFrequency = frequency, delay = 0) => {
+      const now = eventTime + delay;
       const oscillator = audio.createOscillator();
       const gain = audio.createGain();
       oscillator.type = type;
@@ -14311,23 +14191,23 @@
       tone(540, 0.17, "triangle", 0.028, 90);
     } else if (name === "magnet") {
       tone(180, 0.28, "sine", 0.022, 420);
-    } else if (name === "pickup") {
-      tone(520, 0.08, "sine", 0.025, 780);
-      tone(780, 0.1, "sine", 0.02, 1040);
-    } else if (name === "roundWin") {
-      tone(330, 0.1, "triangle", 0.03, 440);
-      setTimeout(() => playSound("pickup"), 100);
+    } else if (name === "pickup" || name === "roundWin") {
+      const delay = name === "roundWin" ? 0.1 : 0;
+      if (name === "roundWin") tone(330, 0.1, "triangle", 0.03, 440);
+      tone(520, 0.08, "sine", 0.025, 780, delay);
+      tone(780, 0.1, "sine", 0.02, 1040, delay);
     } else if (name === "select") {
       tone(450, 0.045, "sine", 0.018, 580);
     } else if (name === "win") {
-      [330, 440, 660].forEach((frequency, index) => setTimeout(() => tone(frequency, 0.18, "triangle", 0.03, frequency * 1.08), index * 110));
+      [330, 440, 660].forEach((frequency, index) => tone(frequency, 0.18, "triangle", 0.03, frequency * 1.08, index * 0.11));
     } else if (name === "lose") {
-      [330, 260, 190].forEach((frequency, index) => setTimeout(() => tone(frequency, 0.18, "triangle", 0.025, frequency * 0.87), index * 120));
+      [330, 260, 190].forEach((frequency, index) => tone(frequency, 0.18, "triangle", 0.025, frequency * 0.87, index * 0.12));
     }
   }
 
   function setSound(enabled) {
     soundEnabled = enabled;
+    if (audioMixNode) audioMixNode.gain.value = enabled ? 1 : 0;
     if (!enabled) cancelVoicePlayback(true);
     dom.soundButton.setAttribute("aria-pressed", String(enabled));
     dom.soundButton.setAttribute("aria-label", enabled ? "关闭音效" : "开启音效");
@@ -14378,8 +14258,8 @@
   function setMapSize(value) {
     const selectedValue = String(value);
     const nextSize = selectedValue === "30" ? 30 : 20;
-    const nextTheme = selectedValue === "stadium20"
-      ? "stadium"
+    const nextTheme = selectedValue === "arena20"
+      ? "solaris"
       : selectedValue === "duel20"
         ? "duel"
         : "grid";
@@ -15256,10 +15136,14 @@
   }
 
   function discardReplayRecording(reason = "上一局尚未完成，录制已重置。") {
+    replayStartGeneration += 1;
     const session = activeReplaySession;
     if (!session) return;
-    session.discard = true;
-    session.discardReason = reason;
+    if (!session.finishing) {
+      session.discard = true;
+      session.discardReason = reason;
+    }
+    clearTimeout(session.endTimer);
     activeReplaySession = null;
     if (session.recorder.state !== "inactive") {
       try {
@@ -15275,6 +15159,8 @@
   async function startReplayRecording(meta, options = {}) {
     options = options || {};
     const exportSettings = options.exportSettings || null;
+    discardReplayRecording();
+    const generation = replayStartGeneration;
     if (!autoReplayEnabled && !options.force) {
       replayStatusMessage = "自动录制已关闭，本局不会生成回放。";
       updateReplayButton();
@@ -15285,24 +15171,23 @@
       updateReplayButton();
       return;
     }
-    discardReplayRecording();
     let stream;
     let recorder;
     let audioDestination = null;
     let selectedMimeType = "";
     try {
       selectedMimeType = preferredReplayMimeType();
-      replayExportSettings = exportSettings;
       audioDestination = await createReplayAudioTimeline();
-      lastReplayCompositeAt = 0;
-      updateReplayCompositionFrame(true);
+      if (generation !== replayStartGeneration) {
+        releaseReplayAudioTimeline(audioDestination);
+        return;
+      }
+      // Size the capture canvas and replace the previous round's image before attaching the track.
+      draw();
+      drawReplayComposition(exportSettings);
       const captureFps = exportSettings?.fps || REPLAY_RENDER_FPS;
-      const videoStream = replayCompositionCanvas.captureStream(captureFps);
-      const audioTracks = audioDestination?.stream.getAudioTracks() || [];
-      stream = audioTracks.length
-        ? new MediaStream([...videoStream.getVideoTracks(), ...audioTracks])
-        : videoStream;
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      stream = replayCompositionCanvas.captureStream(captureFps);
+      audioDestination?.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
       const recorderOptions = {
         videoBitsPerSecond: exportSettings
           ? exportSettings.fps >= 120 ? 32000000 : 18000000
@@ -15316,10 +15201,11 @@
         recorder = new MediaRecorder(stream);
       }
     } catch {
-      replayExportSettings = null;
       stream?.getVideoTracks().forEach((track) => track.stop());
       releaseReplayAudioTimeline(audioDestination);
-      replayStatusMessage = "对局录制启动失败，可能是浏览器不支持当前视频编码。";
+      if (generation !== replayStartGeneration) return;
+      replayStatusMessage = "音轨或视频编码器未就绪，本局录制启动失败。";
+      if (exportSettings) dom.videoExportStatus.textContent = replayStatusMessage;
       updateReplayButton();
       renderReplayList();
       return;
@@ -15329,6 +15215,8 @@
     const session = {
       recorder,
       stream,
+      videoTrack: stream.getVideoTracks()[0],
+      nextFrameAt: performance.now(),
       chunks: [],
       discard: false,
       hasAudio,
@@ -15372,11 +15260,11 @@
       }
     }, { once: true });
     recorder.addEventListener("stop", () => {
+      clearTimeout(session.endTimer);
       stream.getVideoTracks().forEach((track) => track.stop());
       releaseReplayAudioTimeline(audioDestination);
       if (activeReplaySession === session) {
         activeReplaySession = null;
-        replayExportSettings = null;
       }
       if (session.discard) {
         replayStatusMessage = session.discardReason || "本局录制已取消。";
@@ -15397,7 +15285,7 @@
             createdAt: Date.now(),
             meta: {
               ...session.meta,
-              durationMs: Math.round(performance.now() - session.startedAt)
+              durationMs: Math.round((session.stoppedAt || performance.now()) - session.startedAt)
             }
           };
           replayRecords.unshift(record);
@@ -15421,35 +15309,52 @@
       updateReplayButton();
       renderReplayList();
     });
+    let signalStarted;
+    const ready = new Promise((resolve) => { signalStarted = resolve; });
+    recorder.addEventListener("start", signalStarted, { once: true });
+    recorder.addEventListener("stop", signalStarted, { once: true });
     try {
       recorder.start();
+      draw(true);
     } catch {
+      session.discard = true;
+      session.discardReason = "对局录制启动失败，本局不会生成回放。";
+      if (recorder.state !== "inactive") recorder.stop();
       activeReplaySession = null;
-      replayExportSettings = null;
       stream.getVideoTracks().forEach((track) => track.stop());
       releaseReplayAudioTimeline(audioDestination);
-      replayStatusMessage = "对局录制启动失败，本局不会生成回放。";
+      replayStatusMessage = session.discardReason;
+      if (exportSettings) dom.videoExportStatus.textContent = replayStatusMessage;
       updateReplayButton();
       renderReplayList();
       return;
     }
     updateReplayButton();
     renderReplayList();
+    const startupTimer = setTimeout(() => {
+      if (activeReplaySession === session) {
+        const message = "录制器未能启动，请重新开始录制。";
+        discardReplayRecording(message);
+        if (exportSettings) dom.videoExportStatus.textContent = message;
+      }
+      signalStarted();
+    }, 4000);
+    await ready;
+    clearTimeout(startupTimer);
   }
 
   function finishReplayRecording(result = {}) {
     const session = activeReplaySession;
-    if (!session) return;
+    if (!session || session.finishing || session.recorder.state !== "recording") return;
     session.meta = { ...session.meta, ...result };
-    if (session.recorder.state !== "inactive") {
-      try {
-        session.recorder.stop();
-      } catch {
-        session.discard = true;
-        session.stream.getVideoTracks().forEach((track) => track.stop());
-        releaseReplayAudioTimeline(session.audioDestination);
-      }
-    }
+    session.finishing = true;
+    draw(true);
+    // Keep the winning hit and the short round-end sound in the same recording.
+    session.endTimer = setTimeout(() => {
+      if (session.recorder.state !== "recording") return;
+      session.stoppedAt = performance.now();
+      session.recorder.stop();
+    }, session.hasAudio ? 440 : 50);
   }
 
   function openReplayDialog() {
@@ -15513,7 +15418,7 @@
     const dt = simulatedDt / steps;
     lastFrame = now;
     updateVoiceCamera(realDt);
-    if (manualPaused) {
+    if (manualPaused || (state === "countdown" && openingRoundFighter === player)) {
       draw();
       requestAnimationFrame(frame);
       return;
@@ -15780,6 +15685,11 @@
     button.addEventListener("pointercancel", release);
     button.addEventListener("lostpointercapture", release);
   });
+
+  solarisArenaFloor.onload = () => {
+    if (ARENA_THEME === "solaris") drawArena(arenaLayerCtx);
+  };
+  solarisArenaFloor.src = canvasImageSource("assets/solaris-arena-floor.webp");
 
   FIGHTERS.filter((fighter) => fighter.image).forEach((fighter) => {
     const portrait = new Image();
