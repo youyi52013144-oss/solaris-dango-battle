@@ -36,8 +36,8 @@
       color: "#a88dff",
       dark: "#494078",
       symbol: "雷",
-      image: "assets/kakarot.png",
-      weaponImage: "assets/kakarot-weapon.png",
+      image: "assets/web/kakarot.webp",
+      weaponImage: "assets/web/kakarot-weapon.webp",
       hp: 1000,
       power: 1,
       speed: 8,
@@ -70,8 +70,8 @@
       color: "#ff9fc8",
       dark: "#9b4567",
       symbol: "羊",
-      image: "assets/anko.png",
-      altImage: "assets/anko-horned.png",
+      image: "assets/web/anko.webp",
+      altImage: "assets/web/anko-horned.webp",
       hp: 1000,
       power: 1,
       speed: 6,
@@ -106,10 +106,10 @@
       color: "#ffd66b",
       dark: "#7e632d",
       symbol: "析",
-      image: "assets/wanderer.png",
-      femaleImage: "assets/wanderer-female.png",
-      weaponImage: "assets/wanderer-weapon.png",
-      knifeImage: "assets/wanderer-knife.png",
+      image: "assets/web/wanderer.webp",
+      femaleImage: "assets/web/wanderer-female.webp",
+      weaponImage: "assets/web/wanderer-weapon.webp",
+      knifeImage: "assets/web/wanderer-knife.webp",
       hp: 1000,
       power: 1,
       speed: 8,
@@ -140,11 +140,11 @@
       color: "#a868ff",
       dark: "#3d2258",
       symbol: "湮",
-      image: "assets/wanderer.png",
-      altImage: "assets/wanderer-abyss-form.png",
-      femaleImage: "assets/wanderer-female.png",
-      femaleAltImage: "assets/wanderer-abyss-female.png",
-      weaponImage: "assets/wanderer-weapon.png",
+      image: "assets/web/wanderer.webp",
+      altImage: "assets/web/wanderer-abyss-form.webp",
+      femaleImage: "assets/web/wanderer-female.webp",
+      femaleAltImage: "assets/web/wanderer-abyss-female.webp",
+      weaponImage: "assets/web/wanderer-weapon.webp",
       hp: 1000,
       power: 1,
       speed: 8,
@@ -156,19 +156,18 @@
       attackCooldown: 1,
       attackRange: 2,
       ultimateType: "abyssBurst",
-      ultimateDamage: 150,
-      ultimateSeekRadius: 5,
+      ultimateDamage: 400,
+      ultimateScytheHits: 3,
       ultimateBlastRadius: 5,
-      ultimateHpThreshold: 500,
       ability: "湮灭万律",
       abilityIcon: "☾",
-      abilityDesc: "生命低于 500 且共鸣能量满时，敌人进入半径 5 格后触发；以该敌人为中心引爆半径 5 格的暗能量，造成 150 点伤害；若释放时处于恐怖镰刀人形态，该伤害提升 100%（300 点）。冷却 16 秒。",
+      abilityDesc: "在同一次恐怖镰刀人形态下普攻命中满 3 次，共鸣能量满且冷却就绪时立即自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 400 点特殊伤害。大招不吸血，冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
-      abyssScytheDamage: 100,
+      abyssScytheDamage: 75,
       abyssScytheRange: 3,
       abyssScytheCooldown: 1,
-      abyssScytheEnergyGain: 20,
+      abyssScytheEnergyGain: 10,
       abyssFormSpeed: 10,
       abyssDrainPerSecond: 10,
       abyssLifestealRatio: 0.5,
@@ -186,7 +185,7 @@
       symbol: "气",
       image: "assets/wanderer-aero-male.jpg",
       femaleImage: "assets/wanderer-aero-female.jpg",
-      weaponImage: "assets/wanderer-aero-weapon.png",
+      weaponImage: "assets/web/wanderer-aero-weapon.webp",
       hp: 1000,
       power: 1,
       speed: 8,
@@ -228,7 +227,7 @@
       color: "#9bdc82",
       dark: "#315b3a",
       symbol: "风",
-      image: "assets/jianxin.png",
+      image: "assets/web/jianxin.webp",
       hp: 1200,
       power: 1,
       speed: 5,
@@ -269,7 +268,7 @@
       color: "#d7e76d",
       dark: "#4e6b38",
       symbol: "芽",
-      image: "assets/verina-centered.png",
+      image: "assets/web/verina-centered.webp",
       hp: 500,
       power: 1,
       speed: 5,
@@ -302,9 +301,9 @@
       color: "#c481ad",
       dark: "#40233f",
       symbol: "锚",
-      image: "assets/brant.png",
-      weaponImage: "assets/brant-sword.png",
-      rangedWeaponImage: "assets/brant-gun.png",
+      image: "assets/web/brant.webp",
+      weaponImage: "assets/web/brant-sword.webp",
+      rangedWeaponImage: "assets/web/brant-gun.webp",
       hp: 880,
       power: 1,
       speed: 10,
@@ -352,8 +351,8 @@
       color: "#b18cff",
       dark: "#3b2868",
       symbol: "蜃",
-      image: "assets/cantarella.png",
-      weaponImage: "assets/cantarella-umbrella.png",
+      image: "assets/web/cantarella.webp",
+      weaponImage: "assets/web/cantarella-umbrella.webp",
       hp: 660,
       power: 1,
       speed: 3,
@@ -403,8 +402,8 @@
       color: "#f4c95d",
       dark: "#72511f",
       symbol: "汐",
-      image: "assets/jinhsi.png",
-      weaponImage: "assets/jinhsi-weapon.png",
+      image: "assets/web/jinhsi.webp",
+      weaponImage: "assets/web/jinhsi-weapon.webp",
       hp: 900,
       power: 1,
       speed: 6,
@@ -448,7 +447,7 @@
       color: "#ff697d",
       dark: "#5d2639",
       symbol: "心",
-      image: "assets/xin.png",
+      image: "assets/web/xin.webp",
       hp: 1050,
       power: 1,
       speed: 6,
@@ -497,10 +496,10 @@
       color: "#bc83ff",
       dark: "#4b2871",
       symbol: "电",
-      image: "assets/wanderer.png",
-      femaleImage: "assets/wanderer-female.png",
-      weaponImage: "assets/wanderer-conductive-shield.png",
-      rangedWeaponImage: "assets/wanderer-conductive-bow.png",
+      image: "assets/web/wanderer.webp",
+      femaleImage: "assets/web/wanderer-female.webp",
+      weaponImage: "assets/web/wanderer-conductive-shield.webp",
+      rangedWeaponImage: "assets/web/wanderer-conductive-bow.webp",
       hp: 1000,
       power: 1,
       speed: 8,
@@ -569,7 +568,7 @@
       color: "#ffc267",
       dark: "#7c4a1c",
       symbol: "符",
-      image: "assets/sigrika.png",
+      image: "assets/web/sigrika.webp",
       hp: 900,
       power: 1,
       speed: 7,
@@ -853,11 +852,11 @@
         "生命 1000、移动速度 8 格/秒；普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入恐怖镰刀人形态。",
         "恐怖镰刀人形态每秒消耗 10 点暗涌；暗涌归零时形态与下列三条效果一并移除。",
-        "效果1·镰刃：移速提升至 10 格/秒；普攻替换为半径 3 格的镰刀横扫，命中造成 100 点伤害并恢复 20 点暗涌，冷却 1 秒。",
+        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 75 点伤害并恢复 10 点暗涌，冷却 1 秒。",
         "效果2·追击：触碰地图边缘后调整一次行动方向为追击敌方单位；命中一次后恢复原来的直线移动方向，并使该效果进入 0.3 秒冷却。",
-        "效果3·吸血：自身造成的所有伤害为自己回复伤害量 50% 的生命；被护盾吸收的部分不计入回复。",
-        "湮灭万律需要生命低于 500 且共鸣能量满，敌人在半径 5 格内时触发。",
-        "以该敌人为中心引爆半径 5 格的暗能量，造成 150 点特殊伤害；若释放时处于镰刀人形态，该伤害提升 100%（300 点）。",
+        "恐怖镰刀人形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
+        "在同一次恐怖镰刀人形态下普攻命中满 3 次，共鸣能量满且冷却就绪时立即自动释放湮灭万律。退出形态时清空命中次数。",
+        "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 400 点特殊伤害。大招不吸血。",
         "湮灭万律冷却 16 秒。"
       ]
     },
@@ -1419,6 +1418,7 @@
   }
 
   function makeFighter(template, side, overrides = {}) {
+    loadFighterPortrait(template);
     const spawnLeft = side === 0;
     const angle = random(0, Math.PI * 2);
     const moveSpeed = template.speed * CELL_SIZE;
@@ -1515,6 +1515,7 @@
       timeSlowTimer: 0,
       abyssForm: false,
       abyssEnergy: 0,
+      abyssScytheHits: 0,
       abyssHoming: false,
       abyssHomingCooldown: 0,
       abyssSavedVx: 0,
@@ -1606,6 +1607,7 @@
       slot.className = "poster-fighter";
       if (fighter.image) {
         const portrait = document.createElement("img");
+        portrait.fetchPriority = "high";
         portrait.src = fighter.image;
         portrait.alt = "";
         if (fighter.image.endsWith(".jpg")) portrait.className = "round-portrait";
@@ -1647,7 +1649,7 @@
       button.innerHTML = `
         <span class="card-orb${visual.image ? " has-image" : ""}" aria-hidden="true">
           ${visual.image
-            ? `<img class="card-portrait" src="${visual.image}" alt="">`
+            ? `<img class="card-portrait" src="${visual.image}" alt="" loading="lazy" decoding="async">`
             : `<span>${fighter.symbol}</span>`}
         </span>
         <strong>${fighter.name.startsWith("漂泊者·") ? fighter.name.replace(/团子$/, "") : fighter.name}</strong>
@@ -1696,6 +1698,8 @@
     [player, enemy, ...multiFighters].forEach((fighter) => {
       if (!fighter || !WANDERER_FORM_IDS.has(fighter.template?.id)) return;
       const visual = templateById(fighter.template.id);
+      loadFighterPortrait(visual);
+      if (state !== "idle") loadBattleArtwork(visual);
       fighter.template = {
         ...fighter.template,
         image: visual.image,
@@ -1870,14 +1874,10 @@
     }
     // 这里可能收到战斗实例，也可能收到角色模板（角色面板），两者都要能安全取值。
     const labelTemplate = fighter.template || fighter;
-    if (
-      labelTemplate.ultimateType === "abyssBurst"
-      && Number.isFinite(fighter.hp)
-      && fighter.hp >= labelTemplate.ultimateHpThreshold
-    ) {
-      dom.abilityKey.textContent = "E";
-      dom.abilityLabel.textContent = "需生命 < 300";
-      dom.abilityButton.title = "生命低于 300 且共鸣能量满时才能释放";
+    if (labelTemplate.ultimateType === "abyssBurst") {
+      dom.abilityKey.textContent = "AUTO";
+      dom.abilityLabel.textContent = labelTemplate.ability;
+      dom.abilityButton.title = labelTemplate.abilityDesc;
       return;
     }
     if (
@@ -2446,6 +2446,7 @@
   function startMultiMatch() {
     const templates = multiIds.map(templateById);
     if (templates.length < 2) return;
+    templates.forEach(loadBattleArtwork);
     resetBattleTransient();
     multiFighters = templates.map((template, index) => {
       const fighter = makeFighter(template, index);
@@ -2496,6 +2497,7 @@
   function startRound() {
     const chosen = templateById(selectedId);
     const rival = templateById(enemyId);
+    [chosen, rival].forEach(loadBattleArtwork);
     player = makeFighter(chosen, 0);
     enemy = makeFighter(rival, 1);
     player.jinhsiRangeBonus = jinhsiMatchRangeBonuses.get(0) || 0;
@@ -4858,6 +4860,7 @@
   function exitAbyssForm(fighter) {
     if (!fighter.abyssForm) return;
     fighter.abyssForm = false;
+    fighter.abyssScytheHits = 0;
     fighter.abyssHoming = false;
     fighter.abyssEnergy = 0;
     fighter.abyssScytheSwing = 0;
@@ -4908,12 +4911,11 @@
       melee: conductive,
       conductiveStrike: conductive
     }) || 0;
-    // 效果1：镰刀命中恢复 10 点暗涌（生命回复由形态的吸血效果统一结算）。
     if (dealt > 0 && fighter.abyssForm) {
+      fighter.abyssScytheHits = Math.min(fighter.template.ultimateScytheHits, fighter.abyssScytheHits + 1);
       gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
     }
     releaseVortexLock(opponent, true);
-    // 效果2：命中一次后恢复原来的直线移动方向，并进入 0.8 秒冷却。
     if (dealt > 0) restoreAbyssTrajectory(fighter);
     effects.push({
       type: "abyssSlash",
@@ -4928,10 +4930,11 @@
     addLog(
       conductive
         ? `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害。`
-        : `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害${dealt > 0 ? "，回复 10 点暗涌" : ""}。`,
+        : `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害${dealt > 0 ? `，回复 ${fighter.template.abyssScytheEnergyGain} 点暗涌` : ""}。`,
       "ability"
     );
     playSound("sword");
+    if (dealt > 0 && fighter.abyssForm) tryAbyssUltimate(fighter);
   }
 
   function updateSummons(dt) {
@@ -7732,6 +7735,10 @@
     if (fighter.template.ultimateType === "autoThreshold") return;
     if (fighter.stunned > 0 || fighter.freeze > 0 || fighter.vortexLockTimer > 0) return;
     const canAutocast = mode !== "play" || fighter.side !== 0;
+    if (fighter.template.ultimateType === "abyssBurst") {
+      tryAbyssUltimate(fighter);
+      return;
+    }
     if (fighter.conductive) {
       if (canAutocast && canConductiveUseUltimate(fighter)) useAbility(fighter, opponent);
       return;
@@ -7772,6 +7779,16 @@
     }
   }
 
+  function canAbyssUseUltimate(fighter) {
+    return fighter.abyssForm && fighter.abyssScytheHits >= fighter.template.ultimateScytheHits
+      && fighter.energy >= 100 && fighter.abilityCooldown <= 0 && fighter.hp > 0
+      && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0;
+  }
+
+  function tryAbyssUltimate(fighter) {
+    if (canAbyssUseUltimate(fighter) && !fighter.voiceUltimatePending) useAbility(fighter, nearestOpponent(fighter));
+  }
+
   function canAeroUseUltimate(fighter) {
     return fighter.hp > 0
       && fighter.energy >= 100
@@ -7806,15 +7823,8 @@
       return;
     }
     if (fighter.abilityCooldown > 0 || (isAeroUltimate && !canAeroUseUltimate(fighter))) return;
-    if (
-      fighter.template.ultimateType === "abyssBurst"
-      && fighter.hp >= fighter.template.ultimateHpThreshold
-    ) return;
+    if (fighter.template.ultimateType === "abyssBurst" && !canAbyssUseUltimate(fighter)) return;
     if (fighter.template.ultimateType === "sigrikaSun" && !sigrikaUnlocked(fighter, 4)) return;
-    if (
-      fighter.template.ultimateType === "abyssBurst"
-      && distance(fighter, opponent) > fighter.template.ultimateSeekRadius * CELL_SIZE
-    ) return;
     if (fighter.template.ultimateType === "verinaBloom" && !hasVerinaVine(fighter)) return;
     if (
       fighter.template.ultimateType === "cantarellaMirage"
@@ -7863,15 +7873,11 @@
       const blastX = opponent.x;
       const blastY = opponent.y;
       const blastRadius = fighter.template.ultimateBlastRadius * CELL_SIZE;
-      // 镰刀人形态下伤害提升 100%。
-      const burstDamage = fighter.abyssForm
-        ? fighter.template.ultimateDamage * 2
-        : fighter.template.ultimateDamage;
       getDamageableUnits()
         .filter((target) => target.side !== fighter.side && target.hp > 0 && Math.hypot(target.x - blastX, target.y - blastY) <= blastRadius)
         .forEach((target) => {
-          applySpecialDamage(target, burstDamage, fighter, "湮灭万律", {
-            color: "#c878ff"
+          applySpecialDamage(target, fighter.template.ultimateDamage, fighter, "湮灭万律", {
+            color: "#c878ff", noLifesteal: true, ignoreVulnerability: true
           });
         });
       restoreAbyssTrajectory(fighter);
@@ -8101,8 +8107,7 @@
     }
     if (totalEffectiveDamage > 0) rewindConductiveHit(target, source);
     target.flash = options.noText ? Math.max(target.flash, 0.16) : (finalAmount > 0 ? 1 : 0.45);
-    // 效果3：恐怖镰刀人形态下，自身造成的所有伤害回复 50% 生命；护盾吸收的部分不计入。
-    if (source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
+    if (!options.noLifesteal && source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
       healAbyssDamage(source, rawHpDamage);
     }
     // 普通形态受击额外获得 20 点暗涌；镰刀形态下不再从受击获取。
@@ -8965,9 +8970,6 @@
       dom.enemyBrantGauge.querySelector("i").style.width = `${clamp(enemy.brantSpecialEnergy, 0, 100)}%`;
       dom.enemyBrantText.textContent = `${Math.round(enemy.brantSpecialEnergy)}`;
     }
-    const abyssTarget = player.template.ultimateType === "abyssBurst" ? nearestOpponent(player) : null;
-    const abyssInRange = player.template.ultimateType !== "abyssBurst"
-      || (abyssTarget && distance(player, abyssTarget) <= player.template.ultimateSeekRadius * CELL_SIZE);
     const verinaUnlocked = player.template.ultimateType !== "verinaBloom" || hasVerinaVine(player);
     const cantarellaUnlocked = player.template.ultimateType !== "cantarellaMirage"
       || player.cantarellaJellyDeaths >= player.template.jellyDeathsToUnlock;
@@ -8979,9 +8981,8 @@
     const ultimateAvailable = !player.template.transformThreshold
       && player.template.ultimateType !== "autoThreshold"
       && !player.charge
-      && !(player.template.ultimateType === "abyssBurst" && player.hp >= player.template.ultimateHpThreshold)
+      && player.template.ultimateType !== "abyssBurst"
       && !(player.template.ultimateType === "sigrikaSun" && player.sigrikaRunes < 4)
-      && abyssInRange
       && verinaUnlocked
       && verinaHealthReady
       && cantarellaUnlocked
@@ -9018,7 +9019,7 @@
       } else if (player.overclock > 0) {
         dom.battleStatus.textContent = `共鸣解放 ${player.overclock.toFixed(1)}s`;
       } else if (player.abyssForm) {
-        dom.battleStatus.textContent = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)}`;
+        dom.battleStatus.textContent = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 命中 ${player.abyssScytheHits}/${player.template.ultimateScytheHits}`;
       } else if (player.template.id === "06" && player.hp < 160) {
         dom.battleStatus.textContent = "生命低于 160 · 生命庭院锁定";
       } else if (player.template.id === "06" && hasVerinaVine(player)) {
@@ -14346,6 +14347,7 @@
   }
 
   function openArchive() {
+    if (!dom.archiveList.childElementCount) buildArchiveList();
     archiveSelectedId = getConfigId();
     renderArchive();
     if (!dom.fighterArchive.open) dom.fighterArchive.showModal();
@@ -14495,6 +14497,7 @@
 
   function prepareShowcaseTrainingFighter() {
     const template = templateById(showcaseTrainingFighterId);
+    loadBattleArtwork(template);
     resetBattleTransient();
     player = makeFighter(template, 0, {
       x: ARENA_SIZE / 2 - CELL_SIZE * 5.2,
@@ -14800,7 +14803,7 @@
       if (player.template.id === "02") {
         positionShowcaseTrainingTarget(3.8);
         if (!player.abyssForm) enterAbyssForm(player);
-        player.hp = Math.min(player.hp, player.template.ultimateHpThreshold - 1);
+        player.abyssScytheHits = player.template.ultimateScytheHits;
       }
       if (player.template.id === "03") {
         player.hp = Math.max(player.hp, 600);
@@ -15691,80 +15694,44 @@
   };
   solarisArenaFloor.src = canvasImageSource("assets/solaris-arena-floor.webp");
 
-  FIGHTERS.filter((fighter) => fighter.image).forEach((fighter) => {
-    const portrait = new Image();
-    portrait.src = canvasImageSource(fighter.image);
-    fighterPortraits.set(fighter.id, portrait);
-    if (WANDERER_FORM_IDS.has(fighter.id)) {
-      fighterPortraits.set(`${fighter.id}:male`, portrait);
-    }
-    if (fighter.altImage) {
-      const alternate = new Image();
-      alternate.src = canvasImageSource(fighter.altImage);
-      fighterPortraits.set(`${fighter.id}:alt`, alternate);
-      if (WANDERER_FORM_IDS.has(fighter.id)) {
-        fighterPortraits.set(`${fighter.id}:male:alt`, alternate);
-      }
-    }
-    if (fighter.femaleImage) {
-      const female = new Image();
-      female.src = canvasImageSource(fighter.femaleImage);
-      fighterPortraits.set(`${fighter.id}:female`, female);
-      if (fighter.femaleAltImage) {
-        const femaleAlternate = new Image();
-        femaleAlternate.src = canvasImageSource(fighter.femaleAltImage);
-        fighterPortraits.set(`${fighter.id}:female:alt`, femaleAlternate);
-      }
-    }
-  });
-  ["white-sheep", "black-sheep", "brant-chest"].forEach((name) => {
+  function loadCanvasImage(cache, key, path) {
+    if (!path || cache.has(key)) return;
     const image = new Image();
-    image.src = canvasImageSource(`assets/${name}.png`);
-    summonPortraits.set(name, image);
-  });
-  [
-    ["slash", "assets/wanderer-aero-slash.png"],
-    ["dash", "assets/wanderer-aero-dash.png"]
-  ].forEach(([name, source]) => {
-    const image = new Image();
-    image.src = canvasImageSource(source);
-    aeroEffectPortraits.set(name, image);
-  });
-  [
-    ["sun", "assets/sigrika-spirit.png"],
-    ["sunGold", "assets/sigrika-spirit-gold.png"],
-    ["fist", "assets/sigrika-fist.png"]
-  ].forEach(([name, source]) => {
-    const image = new Image();
-    image.src = canvasImageSource(source);
-    sigrikaSpiritPortraits.set(name, image);
-  });
-  FIGHTERS.filter((fighter) => fighter.weaponImage).forEach((fighter) => {
-    const weapon = new Image();
-    weapon.src = canvasImageSource(fighter.weaponImage);
-    weaponPortraits.set(fighter.id, weapon);
-    if (fighter.rangedWeaponImage) {
-      const rangedWeapon = new Image();
-      rangedWeapon.src = canvasImageSource(fighter.rangedWeaponImage);
-      weaponPortraits.set(`${fighter.id}:ranged`, rangedWeapon);
+    image.onerror = () => cache.delete(key);
+    cache.set(key, image);
+    image.src = canvasImageSource(path);
+  }
+
+  function loadFighterPortrait(template) {
+    loadCanvasImage(fighterPortraits, template.portraitKey || template.id, template.image);
+  }
+
+  function loadBattleArtwork(template) {
+    const id = template.id;
+    loadCanvasImage(fighterPortraits, template.altPortraitKey || `${id}:alt`, template.altImage);
+    loadCanvasImage(weaponPortraits, id, template.weaponImage);
+    loadCanvasImage(weaponPortraits, `${id}:ranged`, template.rangedWeaponImage);
+    loadCanvasImage(knifePortraits, id, template.knifeImage);
+    if (id === "anko-test") {
+      loadCanvasImage(summonPortraits, "white-sheep", "assets/web/white-sheep.webp");
+      loadCanvasImage(summonPortraits, "black-sheep", "assets/web/black-sheep.webp");
+    } else if (id === "04") {
+      loadCanvasImage(summonPortraits, "brant-chest", "assets/web/brant-chest.webp");
+    } else if (id === "08") {
+      loadCanvasImage(aeroEffectPortraits, "slash", "assets/web/wanderer-aero-slash.webp");
+      loadCanvasImage(aeroEffectPortraits, "dash", "assets/web/wanderer-aero-dash.webp");
+    } else if (id === "sigrika") {
+      loadCanvasImage(sigrikaSpiritPortraits, "sun", "assets/web/sigrika-spirit.webp");
+      loadCanvasImage(sigrikaSpiritPortraits, "sunGold", "assets/web/sigrika-spirit-gold.webp");
+      loadCanvasImage(sigrikaSpiritPortraits, "fist", "assets/web/sigrika-fist.webp");
     }
-  });
-  FIGHTERS.filter((fighter) => fighter.knifeImage).forEach((fighter) => {
-    const knife = new Image();
-    knife.src = canvasImageSource(fighter.knifeImage);
-    knifePortraits.set(fighter.id, knife);
-  });
+  }
 
   setArenaItemsEnabled(false);
   changeGameSpeed(0);
   createRoster();
-  buildArchiveList();
-  document.querySelector(".fighter-card")?.classList.add("is-selected");
-  syncRosterSelection();
   syncWandererFormState();
   syncPauseControl();
-  updateChosenPanel();
-  preparePreview();
   updateAutoReplayControl();
   updateReplayButton();
   renderReplayList();

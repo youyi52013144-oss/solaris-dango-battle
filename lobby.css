@@ -120,7 +120,7 @@ body {
   filter: drop-shadow(0 2px 1px #0b1228) drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 60%, transparent));
 }
 .poster-fighter .round-portrait { width: 80%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-.poster-fighter img:is([src$="/kakarot.png"], [src$="/anko.png"]) {
+.poster-fighter img:is([src$="/kakarot.webp"], [src$="/anko.webp"]) {
   align-self: end;
   height: auto;
   clip-path: polygon(0 0, 100% 0, 100% 92%, 69% 92%, 67% 98%, 61% 98%, 58% 92%, 0 92%);

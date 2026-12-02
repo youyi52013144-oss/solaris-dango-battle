@@ -154,7 +154,7 @@
   margin-inline: auto;
   clip-path: ellipse(49% 49%);
 }
-.card-portrait:is([src$="verina-centered.png"], [src$="jinhsi.png"], [src$="cantarella.png"]) { scale: 1.24; }
+.card-portrait:is([src$="verina-centered.webp"], [src$="jinhsi.webp"], [src$="cantarella.webp"]) { scale: 1.24; }
 .roster-grid .fighter-card strong,
 .roster-grid .fighter-card small { text-align: left; }
 .roster-grid .fighter-card strong {
