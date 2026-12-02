@@ -374,23 +374,25 @@
       jellyAttackRange: 2,
       jellyAttackCooldown: 2,
       jellyHealOnDeath: 10,
-      jellySpawnInterval: 2,
-      jellySpawnCount: 1,
-      jellyStartingCount: 3,
-      jellyDeathsToUnlock: 3,
-      jellyPoisonDuration: 5,
-      poisonDamageMultiplier: 1.5,
+      bottleCooldown: 10,
+      bottleHp: 150,
+      bottleStoreInterval: 2,
+      bottleCapacity: 5,
+      bottleBlastRange: 4,
+      bottleDamage: 60,
+      bottlePoisonStacks: 5,
+      jellyDeathsToUnlock: 5,
+      mirageJellyCount: 3,
+      poisonThreshold: 10,
+      fearDuration: 4,
       ultimateType: "cantarellaMirage",
       ultimateDuration: 8,
       ultimateCooldown: 18,
       mirageSlowMultiplier: 0.2,
       mirageBonusDamage: 170,
-      perceptionSearchRange: 8,
-      perceptionBlastRadius: 4,
-      perceptionDamage: 80,
       ability: "蜃境迷梦",
       abilityIcon: "梦",
-      abilityDesc: "累计死亡 3 只水母后解锁。开启 8 秒蜃境：所有单位移速降至 20%，敌方获得迷梦；迷梦单位首次受击追加 170 伤害，并解除该单位自身的迷梦与减速，蜃境及其他单位仍继续。若蜃境自然结束且期间未造成伤害，获得「感知汲取」：敌人进入半径 8 格后，在其位置引爆半径 4 格的水母爆炸，造成 80 伤害。冷却 18 秒。",
+      abilityDesc: "累计死亡 5 只己方水母后解锁。共鸣能量满时，在身边立即召唤 3 只水母并开启 8 秒蜃境。所有单位移速降至 20%，敌方获得迷梦。迷梦单位首次受击追加 170 点伤害，并解除自身的迷梦与减速。冷却 18 秒。",
       cooldown: 18
     },
     {
@@ -708,7 +710,6 @@
         "assets/voices/cantarella/attack-2.mp3",
         "assets/voices/cantarella/attack-3.mp3"
       ],
-      cantarellaPerception: ["assets/voices/cantarella/perception-1.mp3"],
       cantarellaSummon: ["assets/voices/cantarella/summon-1.mp3"],
       ultimate: [
         "assets/voices/cantarella/ultimate-1.mp3",
@@ -931,24 +932,22 @@
     },
     "05": {
       role: "召唤控场 / 蜃境减速",
-      range: "雨伞索敌半径 4 格；水母近战半径 2 格",
-      interval: "雨伞 4 秒 / 水母 2 秒 / 共鸣解放 18 秒",
+      range: "雨伞索敌 4 格 / 毒瓶爆炸 4 格 / 水母近战 2 格",
+      interval: "雨伞 4 秒 / 毒药瓶 10 秒 / 水母普攻 2 秒 / 共鸣解放 18 秒",
       mechanics: [
         "生命 660、移动速度 3 格/秒。",
         "敌人或可索敌召唤物进入半径 4 格后，坎特蕾拉沿攻击方向丢出雨伞。",
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
-        "登场时在身边召唤 3 只水母，此后每 2 秒召唤 1 只。",
+        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每个瓶子有 150 点生命，固定在原地，可被敌人索敌攻击，持续到被打破。",
+        "每个瓶子独立蓄养水母，每 2 秒存入 1 只，上限 5 只。瓶子破碎时释放其中全部水母，对半径 4 格内的敌人造成 60 点爆炸伤害并施加 5 层中毒。",
         "水母生命 30、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
-        "水母命中施加 5 秒中毒，重复命中刷新持续时间。中毒目标受到伞击和感知汲取的最终伤害提高 50%，迷梦追加伤害独立计算。",
+        "坎特蕾拉的雨伞每段命中、水母普攻每次命中，各施加 1 层中毒。层数保留至触发恐惧。累积至 10 层时清空层数，目标在接下来 4 秒内无法攻击，并强制远离施毒的坎特蕾拉，结束后恢复行动。",
         "每只水母死亡时为坎特蕾拉恢复 10 点生命，并累计蜃境解锁进度。",
-        "累计死亡 3 只水母后解锁蜃境迷梦；共鸣能量满时可以释放。",
+        "累计死亡 5 只己方水母后解锁蜃境迷梦。共鸣能量满时可以释放，开启时立即在身边召唤 3 只水母。",
         "蜃境持续 8 秒，使场上所有单位与期间后续召唤的水母移速降至 20%，敌方单位获得迷梦。",
-        "迷梦单位首次受击追加 170 点伤害，并解除该单位自身的迷梦与减速；蜃境、坎特蕾拉与其他单位的减速继续生效。",
-        "若蜃境持续期间没有对敌方造成伤害，结束时获得一次「感知汲取」。",
-        "感知汲取会替换普通攻击：敌人进入半径 8 格后，立即在其位置引爆半径 4 格的暗紫水母爆炸，造成 80 点范围特殊伤害。",
-        "感知汲取触发后失效，坎特蕾拉恢复雨伞普通攻击，直到下一次蜃境再次赋予该状态；冷却 18 秒。"
+        "迷梦单位首次受击追加 170 点伤害，并解除该单位自身的迷梦与减速。蜃境及其他单位的减速继续生效。"
       ]
     },
     "07": {
@@ -1305,6 +1304,7 @@
   let brantAnchors = [];
   let brantSequence = 0;
   let cantarellaJellies = [];
+  let cantarellaBottles = [];
   let cantarellaUmbrellas = [];
   let cantarellaSequence = 0;
   let jinhsiSkills = [];
@@ -1333,7 +1333,7 @@
   const attackVoiceBuffers = new Map();
   const voiceSequenceLabels = {
     intro: "出场", ultimate: "共鸣解放", deathSentence: "死告",
-    cantarellaPerception: "感知汲取", brantAnchor: "大船锚", death: "战败", victory: "胜利"
+    brantAnchor: "大船锚", death: "战败", victory: "胜利"
   };
   const voiceTriggerTimes = new Map();
   const VOICE_REPEAT_COOLDOWN_MS = 3000;
@@ -1400,7 +1400,8 @@
   const getActiveFighters = () => mode === "multi" ? multiFighters : [player, enemy].filter(Boolean);
   const getDamageableUnits = () => [
     ...getActiveFighters().filter((fighter) => fighter && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
-    ...cantarellaJellies.filter((unit) => unit.owner?.hp > 0 && unit.hp > 0)
+    ...cantarellaJellies.filter((unit) => unit.hp > 0),
+    ...cantarellaBottles.filter((unit) => unit.hp > 0)
   ];
 
   function nearestOpponent(fighter) {
@@ -1461,15 +1462,14 @@
       brantChestClock: template.brantChestInterval || 0,
       brantMeleeMode: false,
       brantAimAngle: 0,
-      cantarellaJellySpawnClock: template.jellySpawnInterval || 0,
+      cantarellaBottleCooldown: 0,
       cantarellaJellyDeaths: 0,
       cantarellaMirageTimer: 0,
-      cantarellaMirageDamageDealt: false,
       cantarellaMirageOwner: null,
-      cantarellaPerceptionReady: false,
       cantarellaSlowTimer: 0,
       cantarellaDreamed: false,
-      cantarellaPoisonTimer: 0,
+      cantarellaPoisonStacks: 0,
+      cantarellaFear: null,
       jinhsiAttackCount: 0,
       jinhsiEmpowered: false,
       jinhsiUltimateUnlocked: false,
@@ -1845,7 +1845,7 @@
     if (fighter.id === "05") {
       dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
       dom.abilityLabel.textContent = "蜃境迷梦";
-      dom.abilityButton.title = "累计死亡 3 只水母后，共鸣能量满时开启蜃境";
+      dom.abilityButton.title = `累计死亡 ${fighter.jellyDeathsToUnlock} 只己方水母后，共鸣能量满时可开启蜃境并召唤 ${fighter.mirageJellyCount} 只水母`;
       return;
     }
     if (fighter.id === "07") {
@@ -2320,7 +2320,6 @@
         "jinhsiDragonImpact",
         "aeroUltimateBurst",
         "abyssBurst",
-        "perceptionBlast",
         "deathSentenceLightning"
       ].includes(effect.type)
     ));
@@ -2418,6 +2417,7 @@
     brantAnchors = [];
     brantSequence = 0;
     cantarellaJellies = [];
+    cantarellaBottles = [];
     cantarellaUmbrellas = [];
     cantarellaSequence = 0;
     jinhsiSkills = [];
@@ -2463,7 +2463,6 @@
     [player, enemy].forEach(spawnWhiteSheep);
     multiFighters.slice(2).forEach(spawnWhiteSheep);
     setupVerinaPlants();
-    setupCantarellaJellies();
     multiFighters.forEach((fighter) => {
       if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
@@ -2505,7 +2504,6 @@
     resetBattleTransient();
     [player, enemy].forEach(spawnWhiteSheep);
     setupVerinaPlants();
-    setupCantarellaJellies();
     [player, enemy].forEach((fighter) => {
       if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
@@ -2588,6 +2586,7 @@
       playSound("fight");
       announce("开撞！", "#ffd84d");
       getActiveFighters().forEach((fighter) => {
+        if (fighter.template.id === "05") placeCantarellaBottle(fighter);
         if (fighter.template.id === "06" && !fighter.verinaInitialUltimateUsed) {
           fighter.verinaInitialUltimateUsed = true;
           executeVerinaBloom(fighter, true);
@@ -2731,7 +2730,7 @@
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp <= 0 || fighter.jinhsiAirborne) return;
       const opponent = nearestOpponent(fighter);
-      if (opponent) updateFighter(fighter, opponent, dt, false);
+      if (opponent || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
     });
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp > 0 && fighter.vortexLockTimer <= 0) updateStatuses(fighter, dt);
@@ -2889,6 +2888,14 @@
   }
 
   function updateFighter(fighter, opponent, dt, isPlayer) {
+    if (isCantarellaFeared(fighter)) {
+      if (fighter.vortexLockTimer <= 0) {
+        updateCantarellaFear(fighter, dt, getEffectiveMoveSpeed(fighter));
+        fighter.attackClock = Math.max(0, fighter.attackClock - dt * getActionSpeed(fighter));
+        fighter.abilityCooldown = Math.max(0, fighter.abilityCooldown - dt);
+      }
+      return;
+    }
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") {
       fighter.vx = 0;
       fighter.vy = 0;
@@ -3065,18 +3072,18 @@
   }
 
   function updateStatuses(fighter, dt) {
+    const canAttack = !isCantarellaFeared(fighter);
     fighter.freeze = Math.max(0, fighter.freeze - dt);
     fighter.stunned = Math.max(0, fighter.stunned - dt);
     fighter.frenzy = Math.max(0, fighter.frenzy - dt);
     fighter.timeForceTimer = Math.max(0, fighter.timeForceTimer - dt);
     fighter.timeSlowTimer = Math.max(0, fighter.timeSlowTimer - dt);
     fighter.verinaSlowTimer = Math.max(0, fighter.verinaSlowTimer - dt);
-    fighter.cantarellaPoisonTimer = Math.max(0, fighter.cantarellaPoisonTimer - dt);
     fighter.blackSlamClock = Math.max(0, fighter.blackSlamClock - dt);
     updateWandererHistory(fighter, dt);
     if (fighter.cantarellaMirageTimer > 0) {
       fighter.cantarellaMirageTimer = Math.max(0, fighter.cantarellaMirageTimer - dt);
-      if (fighter.cantarellaMirageTimer === 0) finishCantarellaMirage(fighter);
+      if (fighter.cantarellaMirageTimer === 0) clearCantarellaMirageStatuses(fighter);
     }
     if (fighter.cantarellaSlowTimer > 0) {
       fighter.cantarellaSlowTimer = Math.max(0, fighter.cantarellaSlowTimer - dt);
@@ -3090,6 +3097,7 @@
         if (
           state === "playing"
           && pendingTarget?.hp > 0
+          && canAttack
           && fighter.hp > 0
           && fighter.stunned <= 0
           && fighter.freeze <= 0
@@ -3105,6 +3113,7 @@
       fighter.template.id === "07"
       && fighter.hp > 0
       && fighter.jinhsiSkillUnlocked
+      && canAttack
       && fighter.jinhsiUltimatePhase === "idle"
       && fighter.stunned <= 0
       && fighter.freeze <= 0
@@ -3113,22 +3122,22 @@
       beginJinhsiSkill(fighter);
     }
     if (fighter.template.id === "08") updateWandererAeroState(fighter, dt);
-    if (fighter.conductive) updateConductiveState(fighter, dt);
+    if (fighter.conductive && canAttack) updateConductiveState(fighter, dt);
     fighter.ultimateCooldown = Math.max(0, fighter.ultimateCooldown - dt);
     if (fighter.template.id === "03" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (fighter.skillClock === 0) {
+      if (fighter.skillClock === 0 && canAttack) {
         spawnWindField(fighter);
         fighter.skillClock = fighter.template.skillCooldown;
       }
-      if (fighter.charge) {
+      if (fighter.charge && canAttack) {
         fighter.charge.timer = Math.max(0, fighter.charge.timer - dt);
         if (fighter.charge.timer === 0) resolveJianxinCharge(fighter);
       }
     }
     if (fighter.template.id === "06" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (fighter.skillClock === 0) {
+      if (fighter.skillClock === 0 && canAttack) {
         spawnVerinaPlant(fighter, fighter.x, fighter.y, false);
         fighter.skillClock = fighter.template.skillCooldown;
       }
@@ -3137,6 +3146,7 @@
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
       if (
         fighter.skillClock === 0
+        && canAttack
         && fighter.heartBarrierWindup <= 0
         && fighter.stunned <= 0
         && fighter.freeze <= 0
@@ -3156,6 +3166,7 @@
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
       if (
         fighter.skillClock === 0
+        && canAttack
         && !fighter.sigrikaAirborne
         && fighter.stunned <= 0
         && fighter.freeze <= 0
@@ -3173,7 +3184,7 @@
         }
       }
     }
-    if (fighter.template.id === "kakarot-test" && fighter.specialEnergy >= 3 && fighter.deathSentenceClock > 0) {
+    if (canAttack && fighter.template.id === "kakarot-test" && fighter.specialEnergy >= 3 && fighter.deathSentenceClock > 0) {
       fighter.deathSentenceClock = Math.max(0, fighter.deathSentenceClock - dt);
       if (fighter.deathSentenceClock === 0 && fighter.hp > 0 && state === "playing") {
         triggerDeathSentence(fighter, nearestOpponent(fighter));
@@ -3181,6 +3192,7 @@
     }
     if (
       fighter.template.ultimateType === "autoThreshold"
+      && canAttack
       && fighter.overclock <= 0
       && fighter.hp > 0
       && fighter.hp < fighter.template.ultimateThreshold
@@ -3216,6 +3228,7 @@
     }
     if (
       fighter.template.transformThreshold
+      && canAttack
       && !fighter.horned
       && fighter.hp < fighter.template.transformThreshold
       && !fighter.voiceUltimatePending
@@ -3235,7 +3248,7 @@
       }
       activateAnkoHornedForm(fighter);
     }
-    if (fighter.horned) tryStartBlackSheepSlam(fighter);
+    if (fighter.horned && canAttack) tryStartBlackSheepSlam(fighter);
 
     function activateAnkoHornedForm(fighter) {
       if (fighter.hp <= 0 || fighter.horned) return;
@@ -3390,7 +3403,7 @@
 
   function pinBrantBigAnchorFighters() {
     getActiveFighters().forEach((fighter) => {
-      if (!fighter || fighter.template.id !== "04" || !fighter.brantBigAnchorLock) return;
+      if (!fighter || fighter.template.id !== "04" || !fighter.brantBigAnchorLock || isCantarellaFeared(fighter)) return;
       fighter.x = ARENA_SIZE / 2;
       fighter.y = ARENA_SIZE / 2;
       fighter.vx = 0;
@@ -3484,7 +3497,7 @@
   }
 
   function getEffectiveMoveSpeed(fighter) {
-    if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return 0;
+    if (fighter.template.id === "04" && fighter.brantBigAnchorLock && !isCantarellaFeared(fighter)) return 0;
     let baseSpeed = fighter.moveSpeed;
     if (fighter.template.id === "02" && fighter.abyssForm) baseSpeed = fighter.template.abyssFormSpeed * CELL_SIZE;
     let multiplier = fighter.frenzy > 0 ? 1.24 : 1;
@@ -3534,7 +3547,7 @@
   }
 
   function updateWandererCombatState(fighter, opponent, dt) {
-    if (fighter.knifeCount <= 0) return;
+    if (fighter.knifeCount <= 0 || isCantarellaFeared(fighter)) return;
     fighter.knifeAngle = (fighter.knifeAngle + (Math.PI * 2 / 3) * dt) % (Math.PI * 2);
     fighter.knifeHitLocks = fighter.knifeHitLocks.map((remaining) => Math.max(0, remaining - dt));
     if (state !== "playing") return;
@@ -3594,7 +3607,7 @@
     if (fighter.aeroUltimateTimer > 0) {
       fighter.aeroUltimateTimer = Math.max(0, fighter.aeroUltimateTimer - dt);
       fighter.aeroStrikeClock -= dt;
-      if (fighter.aeroStrikeClock <= 0 && fighter.aeroDashTimer <= 0) {
+      if (!isCantarellaFeared(fighter) && fighter.aeroStrikeClock <= 0 && fighter.aeroDashTimer <= 0) {
         startAeroStrike(fighter);
         fighter.aeroStrikeClock = fighter.template.aeroStrikeInterval;
       }
@@ -3610,6 +3623,7 @@
 
     fighter.aeroDashClock = Math.max(0, fighter.aeroDashClock - dt);
     fighter.aeroWindUnlockTimer = Math.max(0, fighter.aeroWindUnlockTimer - dt);
+    if (isCantarellaFeared(fighter)) return;
     if (fighter.aeroAirTimer > 0) {
       fighter.aeroAirTimer = Math.max(0, fighter.aeroAirTimer - dt);
       if (fighter.aeroAirSecondClock > 0) {
@@ -3923,6 +3937,7 @@
   }
 
   function beginConductivePush(fighter, target, angle) {
+    if (target.isPoisonBottle) return;
     const config = fighter.template.conductive;
     const speed = config.pushSpeed * CELL_SIZE;
     const vx = Math.cos(angle) * speed;
@@ -4322,7 +4337,7 @@
     // White Sheep, sprouts/vines, and other summons continue to act normally.
     return [
       ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
-      ...cantarellaJellies.filter((unit) => unit.owner?.hp > 0 && unit.hp > 0)
+      ...cantarellaJellies.filter((unit) => unit.hp > 0)
     ];
   }
 
@@ -4427,7 +4442,7 @@
 
       if (field.life > 0) {
         getDamageableUnits().forEach((target) => {
-          if (target === field.owner || target.side === field.owner.side || target.hp <= 0 || target.knockback) return;
+          if (target.side === field.owner.side || target.hp <= 0 || target.knockback || target.isPoisonBottle) return;
           const dx = field.x - target.x;
           const dy = field.y - target.y;
           const dist = Math.hypot(dx, dy);
@@ -4588,7 +4603,7 @@
   }
 
   function startWindKnockback(target, angle, stunDuration, travelSpeed) {
-    if (!target || target.hp <= 0) return;
+    if (!target || target.hp <= 0 || target.isPoisonBottle) return;
     const nx = Math.cos(angle);
     const ny = Math.sin(angle);
     const minX = BOUNDARY + target.r;
@@ -5161,7 +5176,7 @@
     if (fighter.brantSpecialEnergy > previous) {
       spawnDamageText(fighter.x, fighter.y - fighter.r, `+${amount} 船锚`, "#d7749b", true);
     }
-    if (previous < fighter.template.brantSpecialMax && fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax) {
+    if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax && !isCantarellaFeared(fighter)) {
       startBrantAirborne(fighter);
     }
   }
@@ -5234,6 +5249,10 @@
       const resumeSpeed = getEffectiveMoveSpeed(owner);
       owner.vx = (owner.brantBigAnchorResumeX / directionLength) * resumeSpeed;
       owner.vy = (owner.brantBigAnchorResumeY / directionLength) * resumeSpeed;
+      if (owner.cantarellaFear) {
+        owner.cantarellaFear.resumeVx = owner.vx;
+        owner.cantarellaFear.resumeVy = owner.vy;
+      }
     }
     if (!anchor.owner || anchor.owner.hp <= 0) return;
     const radiusX = (isBig ? anchor.owner.template.brantBigRadiusX : anchor.owner.template.brantSmallRadiusX) * CELL_SIZE;
@@ -5277,6 +5296,9 @@
     const brantAirborneDt = dt / Math.max(0.01, gameSpeed);
     const brants = getActiveFighters().filter((fighter) => fighter.template.id === "04" && fighter.hp > 0);
     brants.forEach((fighter) => {
+      if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax && !isCantarellaFeared(fighter)) {
+        startBrantAirborne(fighter);
+      }
       if (fighter.brantUltimateTimer > 0) {
         fighter.brantUltimateTimer = Math.max(0, fighter.brantUltimateTimer - dt);
         if (fighter.brantUltimateTimer === 0) {
@@ -5284,11 +5306,11 @@
         }
       }
       fighter.brantChestClock -= dt;
-      if (fighter.brantChestClock <= 0) {
+      if (fighter.brantChestClock <= 0 && !isCantarellaFeared(fighter)) {
         spawnBrantChest(fighter);
         fighter.brantChestClock = getBrantChestInterval(fighter);
       }
-      if (fighter.brantAirborneTimer > 0) {
+      if (fighter.brantAirborneTimer > 0 && !isCantarellaFeared(fighter)) {
         fighter.brantAirborneTimer = Math.max(0, fighter.brantAirborneTimer - brantAirborneDt);
         if (fighter.brantAirborneTimer === 0) finishBrantAirborne(fighter);
       }
@@ -5300,6 +5322,7 @@
       const owner = chest.owner;
       const picked = owner
         && owner.hp > 0
+        && !isCantarellaFeared(owner)
         && distance(owner, chest) <= chest.r + owner.r * 0.25;
       if (picked && state === "playing") {
         playAttackVoice(owner, "brantChest");
@@ -5323,24 +5346,46 @@
     }
   }
 
-  function setupCantarellaJellies() {
-    getActiveFighters().forEach((owner) => {
-      if (owner.template.id !== "05") return;
-      owner.cantarellaJellyDeaths = 0;
-      for (let index = 0; index < owner.template.jellyStartingCount; index += 1) {
-        spawnCantarellaJelly(owner, index);
-      }
-    });
+  function placeCantarellaBottle(owner) {
+    if (state !== "playing" || owner.hp <= 0 || isCantarellaFeared(owner)) return;
+    owner.cantarellaBottleCooldown = owner.template.bottleCooldown;
+    const bottle = {
+      id: ++cantarellaSequence, isPoisonBottle: true, owner, side: owner.side,
+      template: { id: "cantarella-bottle", name: "毒药瓶", color: "#bf88e7" },
+      x: owner.x, y: owner.y, vx: 0, vy: 0, r: 12,
+      hp: owner.template.bottleHp, maxHp: owner.template.bottleHp,
+      shield: 0, flash: 0, age: 0, stored: 0, broken: false
+    };
+    cantarellaBottles.push(bottle);
+    playAttackVoice(owner, "cantarellaSummon");
+    spawnBurst(bottle.x, bottle.y, "#d49bfa", 8, 80);
+    return bottle;
   }
 
-  function spawnCantarellaJelly(owner, initialIndex = null) {
-    if (!owner || owner.hp <= 0 || owner.template.id !== "05") return;
-    const angle = initialIndex === null
-      ? random(0, Math.PI * 2)
-      : -Math.PI / 2 + initialIndex * Math.PI * 2 / owner.template.jellyStartingCount;
-    const orbit = CELL_SIZE * (initialIndex === null ? random(1.8, 3.2) : 2.2);
-    const x = clamp(owner.x + Math.cos(angle) * orbit, BOUNDARY + 12, ARENA_SIZE - BOUNDARY - 12);
-    const y = clamp(owner.y + Math.sin(angle) * orbit, BOUNDARY + 12, ARENA_SIZE - BOUNDARY - 12);
+  function breakCantarellaBottle(bottle) {
+    if (bottle.broken) return;
+    bottle.broken = true;
+    bottle.hp = 0;
+    const owner = bottle.owner;
+    const radius = owner.template.bottleBlastRange * CELL_SIZE;
+    effects.push({ type: "ring", x: bottle.x, y: bottle.y, radius, growth: 0,
+      life: 0.38, maxLife: 0.38, color: "#cc8bfa", width: 3 });
+    spawnBurst(bottle.x, bottle.y, "#ca8fea", 24, 220);
+    for (const target of getDamageableUnits()) {
+      if (target.hp <= 0 || target.side === bottle.side || distance(bottle, target) > radius) continue;
+      const dealt = applySpecialDamage(target, owner.template.bottleDamage, owner, "毒瓶爆裂", {
+        color: "#d493ff", noEnergy: true
+      });
+      if (dealt > 0 && target.hp > 0) applyCantarellaPoison(target, owner, owner.template.bottlePoisonStacks);
+    }
+    for (let i = 0; i < bottle.stored; i++) {
+      spawnCantarellaJelly(owner, bottle.x, bottle.y, i * Math.PI * 2 / bottle.stored, owner.template.jellyRadius * 1.7);
+    }
+  }
+
+  function spawnCantarellaJelly(owner, originX = owner.x, originY = owner.y, angle = random(0, Math.PI * 2), orbit = CELL_SIZE * 1.35) {
+    const x = clamp(originX + Math.cos(angle) * orbit, BOUNDARY + 12, ARENA_SIZE - BOUNDARY - 12);
+    const y = clamp(originY + Math.sin(angle) * orbit, BOUNDARY + 12, ARENA_SIZE - BOUNDARY - 12);
     const activeMirage = getActiveFighters().find((fighter) => (
       fighter.template.id === "05" && fighter.cantarellaMirageTimer > 0
     ));
@@ -5374,7 +5419,8 @@
       cantarellaSlowTimer: activeMirage?.cantarellaMirageTimer || 0,
       cantarellaDreamed: Boolean(activeMirage && activeMirage.side !== owner.side),
       cantarellaMirageOwner: activeMirage || null,
-      cantarellaPoisonTimer: 0,
+      cantarellaPoisonStacks: 0,
+      cantarellaFear: null,
       heartLanternSlow: 0,
       heartLanternSlowTimer: 0,
       defeated: false,
@@ -5402,16 +5448,50 @@
     spawnBurst(x, y, "#c79cff", 12, 110);
   }
 
-  function summonCantarellaJellies(owner) {
-    playAttackVoice(owner, "cantarellaSummon");
-    for (let index = 0; index < owner.template.jellySpawnCount; index += 1) {
-      spawnCantarellaJelly(owner);
+  function isCantarellaFeared(unit) {
+    return Boolean(unit?.cantarellaFear);
+  }
+
+  function applyCantarellaPoison(target, owner, stacks) {
+    if (target.hp <= 0 || target.side === owner.side || state !== "playing") return;
+    target.cantarellaPoisonStacks = (target.cantarellaPoisonStacks || 0) + stacks;
+    if (target.cantarellaPoisonStacks < owner.template.poisonThreshold) return;
+    target.cantarellaPoisonStacks = 0;
+    const previous = target.cantarellaFear;
+    target.cantarellaFear = {
+      owner, remaining: owner.template.fearDuration,
+      resumeVx: previous?.resumeVx ?? target.vx,
+      resumeVy: previous?.resumeVy ?? target.vy
+    };
+    spawnDamageText(target.x, target.y - target.r, "恐惧", "#ebafff", true);
+    spawnBurst(target.x, target.y, "#ce8dff", 16, 150);
+  }
+
+  function updateCantarellaFear(unit, dt, speed = 0) {
+    const fear = unit.cantarellaFear;
+    if (!fear) return;
+    const elapsed = Math.min(dt, fear.remaining);
+    if (speed > 0 && !(unit.freeze > 0 || unit.stunned > 0)) {
+      const dx = unit.x - fear.owner.x;
+      const dy = unit.y - fear.owner.y;
+      const heading = dx || dy ? Math.atan2(dy, dx) : Math.atan2(fear.resumeVy, fear.resumeVx);
+      unit.vx = Math.cos(heading) * speed;
+      unit.vy = Math.sin(heading) * speed;
+      const bounds = timeStopTeleportBounds(unit.r);
+      unit.x = clamp(unit.x + unit.vx * elapsed, bounds.minX, bounds.maxX);
+      unit.y = clamp(unit.y + unit.vy * elapsed, bounds.minY, bounds.maxY);
+    }
+    fear.remaining -= elapsed;
+    if (fear.remaining <= 1e-8) {
+      unit.vx = fear.resumeVx;
+      unit.vy = fear.resumeVy;
+      unit.cantarellaFear = null;
     }
   }
 
   function performCantarellaJellyAttack(unit, target) {
     const owner = unit.owner;
-    if (!owner || owner.hp <= 0 || !target || target.hp <= 0) return;
+    if (!owner || !target || target.hp <= 0 || isCantarellaFeared(unit)) return;
     unit.attackClock = owner.template.jellyAttackCooldown;
     unit.attackAngle = Math.atan2(target.y - unit.y, target.x - unit.x);
     const range = owner.template.jellyAttackRange * CELL_SIZE;
@@ -5445,7 +5525,7 @@
           noEnergy: true
         });
         if (dealt > 0 && candidate.hp > 0) {
-          candidate.cantarellaPoisonTimer = owner.template.jellyPoisonDuration;
+          applyCantarellaPoison(candidate, owner, 1);
         }
         spawnBurst(candidate.x, candidate.y, "#c38fff", 8, 120);
       });
@@ -5453,18 +5533,27 @@
   }
 
   function updateCantarellaSystem(dt) {
+    for (let i = cantarellaBottles.length - 1; i >= 0; i--) {
+      const bottle = cantarellaBottles[i];
+      if (bottle.broken) {
+        cantarellaBottles.splice(i, 1);
+        continue;
+      }
+      const config = bottle.owner.template;
+      bottle.age += dt;
+      bottle.stored = Math.min(config.bottleCapacity, Math.floor((bottle.age + 1e-9) / config.bottleStoreInterval));
+      bottle.flash = Math.max(0, bottle.flash - dt * 5);
+      updateCantarellaFear(bottle, dt);
+    }
     const owners = getActiveFighters().filter((fighter) => fighter.template.id === "05" && fighter.hp > 0);
     owners.forEach((owner) => {
-      owner.cantarellaJellySpawnClock -= dt;
-      if (owner.cantarellaJellySpawnClock <= 0) {
-        summonCantarellaJellies(owner);
-        owner.cantarellaJellySpawnClock += owner.template.jellySpawnInterval;
-      }
+      owner.cantarellaBottleCooldown = Math.max(0, owner.cantarellaBottleCooldown - dt);
+      if (owner.cantarellaBottleCooldown < 1e-8 && owner.vortexLockTimer <= 0 && owner.stunned <= 0 && owner.freeze <= 0) placeCantarellaBottle(owner);
     });
 
     for (let i = cantarellaJellies.length - 1; i >= 0; i -= 1) {
       const unit = cantarellaJellies[i];
-      if (!unit.owner || unit.owner.hp <= 0 || unit.hp <= 0) {
+      if (unit.hp <= 0) {
         cantarellaJellies.splice(i, 1);
         continue;
       }
@@ -5473,10 +5562,16 @@
       unit.stunned = Math.max(0, unit.stunned - dt);
       unit.freeze = Math.max(0, unit.freeze - dt);
       unit.attackClock = Math.max(0, unit.attackClock - dt);
-      unit.cantarellaPoisonTimer = Math.max(0, unit.cantarellaPoisonTimer - dt);
       if (unit.cantarellaSlowTimer > 0) {
         unit.cantarellaSlowTimer = Math.max(0, unit.cantarellaSlowTimer - dt);
         if (unit.cantarellaSlowTimer === 0) unit.cantarellaDreamed = false;
+      }
+      const speed = unit.owner.template.jellySpeed * CELL_SIZE
+        * (unit.cantarellaSlowTimer > 0 ? unit.owner.template.mirageSlowMultiplier : 1)
+        * (unit.heartLanternSlowTimer > 0 ? 1 - unit.heartLanternSlow : 1);
+      if (isCantarellaFeared(unit)) {
+        updateCantarellaFear(unit, dt, speed);
+        continue;
       }
       if (unit.knockback) {
         const travelTime = Math.min(dt, unit.knockback.timer);
@@ -5497,9 +5592,6 @@
         const dy = target.y - unit.y;
         const dist = Math.hypot(dx, dy) || 1;
         const attackRange = unit.owner.template.jellyAttackRange * CELL_SIZE;
-        const speed = unit.owner.template.jellySpeed * CELL_SIZE
-          * (unit.cantarellaSlowTimer > 0 ? unit.owner.template.mirageSlowMultiplier : 1)
-          * (unit.heartLanternSlowTimer > 0 ? 1 - unit.heartLanternSlow : 1);
         if (dist > attackRange * 0.82) {
           unit.vx = (dx / dist) * speed;
           unit.vy = (dy / dist) * speed;
@@ -5522,7 +5614,7 @@
   function resolveCantarellaJellyCollisions() {
     const fighters = getActiveFighters().filter((fighter) => fighter.hp > 0);
     cantarellaJellies.forEach((unit) => {
-      if (!unit.owner || unit.owner.hp <= 0 || unit.hp <= 0 || unit.vortexLockTimer > 0) return;
+      if (unit.hp <= 0 || unit.vortexLockTimer > 0) return;
       fighters.forEach((fighter) => {
         const dx = unit.x - fighter.x;
         const dy = unit.y - fighter.y;
@@ -5622,12 +5714,12 @@
         if (Math.hypot(target.x - umbrella.x, target.y - umbrella.y) > umbrella.r + target.r) return;
         umbrella.hitCounts.set(target, hits + 1);
         umbrella.hitCooldowns.set(target, 0.16);
-        applyDamage(target, owner.template.attackDamage, owner, "伞击", {
+        const dealt = applyDamage(target, owner.template.attackDamage, owner, "伞击", {
           color: "#d6c1ff",
-          ranged: true,
-          cantarellaAttack: true
+          ranged: true
         });
-        if (target.hp > 0) {
+        if (dealt > 0) applyCantarellaPoison(target, owner, 1);
+        if (target.hp > 0 && !target.isPoisonBottle) {
           target.x = clamp(target.x + Math.cos(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
           target.y = clamp(target.y + Math.sin(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
         }
@@ -5675,7 +5767,7 @@
       && owner.cantarellaJellyDeaths >= owner.template.jellyDeathsToUnlock
     ) {
       announce(`${owner.template.name} · 蜃境解锁`, "#d5b8ff", 1.2);
-      addLog(`${owner.template.name} 已献祭 3 只水母，共鸣解放「蜃境迷梦」解锁。`, "ability");
+      addLog(`${owner.template.name} 的己方水母累计死亡 ${owner.template.jellyDeathsToUnlock} 只，共鸣解放「蜃境迷梦」解锁。`, "ability");
       playSound("timeStop");
     }
   }
@@ -5683,7 +5775,11 @@
   function startCantarellaMirage(fighter) {
     const duration = fighter.template.ultimateDuration;
     fighter.cantarellaMirageTimer = duration;
-    fighter.cantarellaMirageDamageDealt = false;
+    const jellyCount = fighter.template.mirageJellyCount;
+    for (let i = 0; i < jellyCount; i += 1) {
+      const angle = -Math.PI / 2 + i * 2 * Math.PI / jellyCount;
+      spawnCantarellaJelly(fighter, fighter.x, fighter.y, angle);
+    }
     getDamageableUnits().forEach((unit) => {
       if (!unit || unit.hp <= 0) return;
       unit.cantarellaSlowTimer = Math.max(unit.cantarellaSlowTimer || 0, duration);
@@ -5703,32 +5799,8 @@
     });
     spawnBurst(fighter.x, fighter.y, "#c9a1ff", 46, 320);
     screenShake = Math.max(screenShake, 7);
-    addLog(`${fighter.template.name} 展开蜃境：全场减速 80%，敌方进入迷梦。`, "ability");
+    addLog(`${fighter.template.name} 展开蜃境并召唤 ${jellyCount} 只水母。全场减速 80%，敌方进入迷梦。`, "ability");
     playSound("timeStop");
-  }
-
-  function finishCantarellaMirage(fighter) {
-    if (!fighter || fighter.hp <= 0) return;
-    if (!fighter.cantarellaMirageDamageDealt && state === "playing") {
-      fighter.cantarellaPerceptionReady = true;
-      effects.push({
-        type: "ring",
-        x: fighter.x,
-        y: fighter.y,
-        radius: 14,
-        growth: 420,
-        life: 0.7,
-        maxLife: 0.7,
-        color: "#d29cff",
-        width: 7
-      });
-      spawnBurst(fighter.x, fighter.y, "#d29cff", 28, 220);
-      announce(`${fighter.template.name} · 感知汲取`, "#e3c2ff", 1.2);
-      addLog(`${fighter.template.name} 的蜃境期间未造成伤害，获得「感知汲取」。`, "ability");
-      playSound("timeStop");
-    }
-    clearCantarellaMirageStatuses(fighter);
-    fighter.cantarellaMirageDamageDealt = false;
   }
 
   function clearCantarellaMirageStatuses(fighter) {
@@ -5739,56 +5811,6 @@
       unit.cantarellaDreamed = false;
       unit.cantarellaSlowTimer = 0;
     });
-  }
-
-  function triggerCantarellaPerception(fighter, target) {
-    if (!fighter?.cantarellaPerceptionReady || !target || target.hp <= 0 || state !== "playing") return;
-    fighter.cantarellaPerceptionReady = false;
-    fighter.attackClock = fighter.template.attackCooldown;
-    const voiceEntries = voiceEntriesFor([fighter], "cantarellaPerception")
-      .map((entry) => ({ ...entry, focus: false }));
-    if (voiceEntries.length) {
-      enqueueVoiceSequence(voiceEntries, {
-        pauseGame: true,
-        onComplete: () => executeCantarellaPerception(fighter, target)
-      });
-      return;
-    }
-    executeCantarellaPerception(fighter, target);
-  }
-
-  function executeCantarellaPerception(fighter, target) {
-    if (!fighter || !target || target.hp <= 0 || state !== "playing") return;
-    const x = target.x;
-    const y = target.y;
-    const radius = fighter.template.perceptionBlastRadius * CELL_SIZE;
-    effects.push({
-      type: "perceptionBlast",
-      x,
-      y,
-      radius,
-      life: 0.9,
-      maxLife: 0.9,
-      color: "#8d43d9"
-    });
-    getDamageableUnits()
-      .filter((unit) => (
-        unit.hp > 0
-        && unit.side !== fighter.side
-        && Math.hypot(unit.x - x, unit.y - y) <= radius + unit.r * 0.15
-      ))
-      .forEach((unit) => {
-        applySpecialDamage(unit, fighter.template.perceptionDamage, fighter, "感知汲取", {
-          color: "#bd78ff",
-          cantarellaAttack: true
-        });
-        spawnBurst(unit.x, unit.y, "#ad66f2", 18, 210);
-      });
-    spawnBurst(x, y, "#a45ee8", 44, 330);
-    screenShake = Math.max(screenShake, 10);
-    announce(`${fighter.template.name} · 感知汲取`, "#e3c2ff", 1);
-    addLog(`${fighter.template.name} 在敌人位置引爆水母幻影，造成 ${fighter.template.perceptionDamage} 点范围伤害。`, "ability");
-    playSound("abyss");
   }
 
   function performJinhsiSlash(fighter, opponent) {
@@ -5951,8 +5973,13 @@
     for (let i = jinhsiSkills.length - 1; i >= 0; i -= 1) {
       const skill = jinhsiSkills[i];
       const owner = skill.owner;
-      if (!owner || owner.hp <= 0) {
+      if (!owner || owner.hp <= 0 || (skill.phase === "channel" && isCantarellaFeared(owner))) {
         if (owner?.jinhsiUltimatePhase === "skillChannel") owner.jinhsiUltimatePhase = "idle";
+        if (owner?.cantarellaFear) {
+          const speed = getEffectiveMoveSpeed(owner);
+          owner.cantarellaFear.resumeVx = skill.resumeX * speed;
+          owner.cantarellaFear.resumeVy = skill.resumeY * speed;
+        }
         jinhsiSkills.splice(i, 1);
         continue;
       }
@@ -6017,6 +6044,11 @@
           owner.jinhsiAirborne = false;
         }
         jinhsiUltimates.splice(i, 1);
+        continue;
+      }
+      if (isCantarellaFeared(owner)) {
+        ultimate.castX = owner.x;
+        ultimate.castY = owner.y;
         continue;
       }
       ultimate.timer = Math.max(0, ultimate.timer - dt);
@@ -6372,7 +6404,7 @@
     heartBarriers.push(barrier);
     const units = [
       ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
-      ...cantarellaJellies.filter((unit) => unit.owner?.hp > 0 && unit.hp > 0),
+      ...cantarellaJellies.filter((unit) => unit.hp > 0),
       ...summonUnits.filter((unit) => unit.owner?.hp > 0)
     ];
     units.forEach((unit) => {
@@ -6422,7 +6454,7 @@
     if (!heartBarriers.length) return;
     const units = [
       ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
-      ...cantarellaJellies.filter((unit) => unit.owner?.hp > 0 && unit.hp > 0 && unit.vortexLockTimer <= 0),
+      ...cantarellaJellies.filter((unit) => unit.hp > 0 && unit.vortexLockTimer <= 0),
       ...summonUnits.filter((unit) => unit.owner?.hp > 0)
     ];
     heartBarriers.forEach((barrier) => {
@@ -6472,14 +6504,14 @@
   function updateHeartSystem(dt) {
     const physicalUnits = [
       ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
-      ...cantarellaJellies.filter((unit) => unit.owner?.hp > 0 && unit.hp > 0)
+      ...cantarellaJellies.filter((unit) => unit.hp > 0)
     ];
     physicalUnits.forEach((unit) => {
       unit.heartLanternSlowTimer = Math.max(0, (unit.heartLanternSlowTimer || 0) - dt);
     });
 
     getActiveFighters().forEach((fighter) => {
-      if (fighter.template.id !== "09" || !fighter.heartBarrierPending) return;
+      if (fighter.template.id !== "09" || !fighter.heartBarrierPending || isCantarellaFeared(fighter)) return;
       fighter.heartBarrierWindup = Math.max(0, fighter.heartBarrierWindup - dt);
       fighter.vx = 0;
       fighter.vy = 0;
@@ -7079,6 +7111,7 @@
     updateSigrikaSuns(dt);
     for (let i = sigrikaKicks.length - 1; i >= 0; i -= 1) {
       const kick = sigrikaKicks[i];
+      if (isCantarellaFeared(kick.owner)) continue;
       kick.timer -= dt;
       if (kick.timer > 0) continue;
       sigrikaKicks.splice(i, 1);
@@ -7094,7 +7127,7 @@
             addLog(`${fighter.template.name} 未能在时限内踢出强化踢击，日灵辅助结束，恢复常规移动。`, "system");
           }
         }
-        if (fighter.sigrikaRunes < 6) return;
+        if (fighter.sigrikaRunes < 6 || isCantarellaFeared(fighter)) return;
         fighter.sigrikaSunClock -= dt;
         if (fighter.sigrikaSunClock > 0) return;
         fighter.sigrikaSunClock = fighter.template.sigrikaSunInterval;
@@ -7250,19 +7283,10 @@
   }
 
   function tryBasicAttack(fighter, opponent) {
+    if (isCantarellaFeared(fighter)) return;
     if (fighter.freeze > 0 || fighter.stunned > 0 || fighter.vortexLockTimer > 0 || fighter.charge || fighter.knockback) return;
     if (fighter.aeroAirTimer > 0 || fighter.aeroUltimateTimer > 0) return;
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") return;
-    if (fighter.template.id === "05" && fighter.cantarellaPerceptionReady) {
-      const target = nearestOpponent(fighter) || opponent;
-      if (
-        target
-        && distance(fighter, target) <= fighter.template.perceptionSearchRange * CELL_SIZE + target.r * 0.15
-      ) {
-        triggerCantarellaPerception(fighter, target);
-      }
-      return;
-    }
     if (fighter.attackClock > 0 || fighter.template.attackType === "none") return;
     if (fighter.template.id === "sigrika" && !sigrikaUnlocked(fighter, 1)) return;
     if (fighter.conductive) {
@@ -7711,6 +7735,7 @@
   }
 
   function handleAbility(fighter, opponent, dt) {
+    if (isCantarellaFeared(fighter)) return;
     if (fighter.trainingDummy) return;
     if (fighter.template.transformThreshold) return;
     if (fighter.template.ultimateType === "autoThreshold") return;
@@ -7783,7 +7808,7 @@
   }
 
   function useAbility(fighter = player, opponent = enemy, options = {}) {
-    if (!fighter || !opponent || state !== "playing") return;
+    if (!fighter || !opponent || state !== "playing" || isCantarellaFeared(fighter)) return;
     if (fighter.conductive) {
       if (!canConductiveUseUltimate(fighter)) return;
       fighter.abilityCooldown = fighter.template.ultimateCooldown;
@@ -8014,9 +8039,6 @@
     }
     const conductiveBonus = options.conductiveStrike && source?.conductive?.phase === "surge";
     if (conductiveBonus) finalAmount += source.template.conductive.surgeDamage;
-    if (options.cantarellaAttack && target.cantarellaPoisonTimer > 0) {
-      finalAmount *= source.template.poisonDamageMultiplier;
-    }
     if (target.cantarellaDreamed && !options.ignoreDream) {
       const dreamBonus = source?.template.mirageBonusDamage || 170;
       finalAmount += dreamBonus;
@@ -8066,14 +8088,6 @@
       }
     }
 
-    if (
-      source?.template.id === "05"
-      && source.cantarellaMirageTimer > 0
-      && target.side !== source.side
-      && finalAmount + absorbed > 0
-    ) {
-      source.cantarellaMirageDamageDealt = true;
-    }
     if (target.trainingDummy) showcaseTrainingDamage += finalAmount;
     const hpBeforeHit = target.hp;
     target.hp = target.trainingInvulnerable
@@ -8136,6 +8150,10 @@
       screenShake = Math.max(screenShake, 3.2);
     }
     if (target.hp <= 0 && state === "playing") {
+      if (target.isPoisonBottle) {
+        breakCantarellaBottle(target);
+        return totalEffectiveDamage;
+      }
       if (target.isJellyfish) {
         defeatCantarellaJelly(target);
         return totalEffectiveDamage;
@@ -8171,6 +8189,10 @@
       : Math.max(0, target.hp - Math.max(1, amount));
     spawnDamageText(target.x, target.y - target.r, Math.round(amount), color);
     if (target.hp <= 0 && state === "playing") {
+      if (target.isPoisonBottle) {
+        breakCantarellaBottle(target);
+        return amount;
+      }
       if (target.isJellyfish) {
         defeatCantarellaJelly(target);
         return amount;
@@ -8765,6 +8787,7 @@
       const activeEntries = (state === "idle" ? [] : multiFighters).map((fighter) => {
         let status = "";
         if (fighter.vortexLockTimer > 0) status = "乱流";
+        else if (isCantarellaFeared(fighter)) status = "恐惧";
         else if (timeStopOwner === fighter && timeStopTimer > 0) status = "时停";
         else if (fighter.knockback) status = "击飞";
         else if (fighter.charge) status = "蓄力";
@@ -8774,7 +8797,6 @@
         else if (fighter.template.id === "04" && fighter.brantBigAnchorLock) status = "落锚定身";
         else if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) status = "空中";
         else if (fighter.template.id === "04" && fighter.brantUltimateTimer > 0) status = "加速";
-        else if (fighter.template.id === "05" && fighter.cantarellaPerceptionReady) status = "感知汲取";
         else if (fighter.template.id === "05" && fighter.cantarellaMirageTimer > 0) status = "蜃境";
         else if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase === "skillChannel") status = "定界";
         else if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") status = "腾空";
@@ -8960,6 +8982,7 @@
     const conductiveUnlocked = !player.conductive || canConductiveUseUltimate(player);
     const verinaHealthReady = player.template.ultimateType !== "verinaBloom" || player.hp >= 160;
     const ultimateAvailable = !player.template.transformThreshold
+      && !isCantarellaFeared(player)
       && player.template.ultimateType !== "autoThreshold"
       && !player.charge
       && player.template.ultimateType !== "abyssBurst"
@@ -8985,6 +9008,8 @@
     if (state === "playing" && !voicePauseActive) {
       if (player.vortexLockTimer > 0) {
         dom.battleStatus.textContent = `时间乱流锁定 ${player.vortexLockTimer.toFixed(1)}s`;
+      } else if (isCantarellaFeared(player)) {
+        dom.battleStatus.textContent = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
       } else if (player.charge) {
         dom.battleStatus.textContent = `风障蓄力 ${player.charge.timer.toFixed(1)}s`;
       } else if (player.knockback) {
@@ -9013,12 +9038,10 @@
         dom.battleStatus.textContent = `绳索巡航 ${player.brantAirborneTimer.toFixed(1)}s · ${Math.round(player.template.brantAirborneDodgeChance * 100)}% 闪避`;
       } else if (player.template.id === "04" && player.brantUltimateTimer > 0) {
         dom.battleStatus.textContent = `船长狂想 ${player.brantUltimateTimer.toFixed(1)}s`;
-      } else if (player.template.id === "05" && player.cantarellaPerceptionReady) {
-        dom.battleStatus.textContent = "感知汲取 · 半径 8 格";
       } else if (player.template.id === "05" && player.cantarellaMirageTimer > 0) {
         dom.battleStatus.textContent = `蜃境迷梦 ${player.cantarellaMirageTimer.toFixed(1)}s`;
       } else if (player.template.id === "05" && player.cantarellaJellyDeaths < player.template.jellyDeathsToUnlock) {
-        dom.battleStatus.textContent = `水母献祭 ${player.cantarellaJellyDeaths}/${player.template.jellyDeathsToUnlock}`;
+        dom.battleStatus.textContent = `水母死亡 ${player.cantarellaJellyDeaths}/${player.template.jellyDeathsToUnlock}`;
       } else if (player.template.id === "07" && player.jinhsiUltimatePhase === "charge") {
         dom.battleStatus.textContent = "天光蓄势 · 停滞";
       } else if (player.template.id === "07" && player.jinhsiUltimatePhase === "airborne") {
@@ -9232,6 +9255,7 @@
     drawSigrikaGround();
     drawTrails();
     drawSummons();
+    drawCantarellaBottles();
     drawCantarellaJellies();
     if (mode !== "multi") drawContactLink();
     drawConductiveHooks();
@@ -9302,7 +9326,10 @@
     }
     if (id === "05") {
       const mirage = fighter.cantarellaMirageTimer > 0 ? ` · 蜃境 ${fighter.cantarellaMirageTimer.toFixed(1)}s` : "";
-      return `水母献祭 ${fighter.cantarellaJellyDeaths}/3${mirage}`;
+      const required = fighter.template.jellyDeathsToUnlock;
+      return fighter.cantarellaJellyDeaths >= required
+        ? `蜃境已解锁${mirage}`
+        : `水母死亡 ${fighter.cantarellaJellyDeaths}/${required}`;
     }
     if (id === "06") {
       const plants = verinaPlants.filter((item) => item.owner === fighter).length;
@@ -9350,7 +9377,8 @@
     if (fighter.stunned > 0) states.push("眩晕");
     if (fighter.freeze > 0) states.push("冻结");
     if (fighter.cantarellaSlowTimer > 0) states.push("减速");
-    if (fighter.cantarellaPoisonTimer > 0) states.push("中毒");
+    if (fighter.cantarellaPoisonStacks > 0) states.push(`中毒 ${fighter.cantarellaPoisonStacks} 层`);
+    if (isCantarellaFeared(fighter)) states.push("恐惧");
     if (fighter.conductive && fighter.conductive.phase !== "normal") states.push(getConductiveStatus(fighter));
     if (fighter.aeroUltimateTimer > 0) states.push("飘渺无相");
     if (fighter.aeroAirTimer > 0) states.push("升空免疫");
@@ -10574,9 +10602,69 @@
     });
   }
 
+  function drawCantarellaBottles() {
+    for (const bottle of cantarellaBottles) {
+      if (bottle.hp <= 0) continue;
+      const capacity = bottle.owner.template.bottleCapacity;
+      const t = visualTime + bottle.id;
+      ctx.save();
+      ctx.translate(bottle.x, bottle.y);
+      ctx.fillStyle = "rgba(17, 7, 31, 0.55)";
+      ctx.beginPath();
+      ctx.ellipse(0, 10, 12, 3.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cut-glass flask. The liquid level and the five pearls both show the stored brood.
+      ctx.beginPath();
+      ctx.moveTo(-4, -12);
+      ctx.lineTo(4, -12);
+      ctx.lineTo(4, -7);
+      ctx.bezierCurveTo(6, -4, 13, -2, 12, 4);
+      ctx.bezierCurveTo(11, 13, -11, 13, -12, 4);
+      ctx.bezierCurveTo(-13, -2, -6, -4, -4, -7);
+      ctx.closePath();
+      ctx.fillStyle = bottle.flash > 0.6 ? "#e9cfff" : "#35274e";
+      ctx.fill();
+      ctx.strokeStyle = "#d4aeef";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.save();
+      ctx.clip();
+      const surface = 6 - 10 * bottle.stored / capacity;
+      const liquid = ctx.createLinearGradient(0, surface, 0, 11);
+      liquid.addColorStop(0, "#e5a3f5");
+      liquid.addColorStop(0.33, "#b36bcc");
+      liquid.addColorStop(1, "#654bac");
+      ctx.fillStyle = liquid;
+      ctx.fillRect(-12, surface, 24, 14);
+      ctx.fillStyle = "rgba(255,237,255,0.72)";
+      for (let i = 0; i < bottle.stored; i++) {
+        const angle = i * 2.4 + t * 0.7;
+        ctx.beginPath();
+        ctx.arc(Math.cos(angle) * 7, (surface + 9) / 2 + Math.sin(angle) * 1.7, 1.25, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.fillStyle = "#b9986d";
+      ctx.fillRect(-3.5, -16, 7, 4);
+      ctx.fillStyle = "#e8d4ed";
+      ctx.fillRect(-5.2, -13, 10.4, 2);
+      ctx.fillStyle = "#312138";
+      ctx.fillRect(-12, 15, 24, 2.5);
+      ctx.fillStyle = "#d5acee";
+      ctx.fillRect(-12, 15, 24 * bottle.hp / bottle.maxHp, 2.5);
+      for (let i = 0; i < capacity; i++) {
+        ctx.fillStyle = i < bottle.stored ? "#efc5ff" : "#685875";
+        ctx.fillRect((i - (capacity - 1) / 2) * 4.4 - 1.5, 19, 3, 2.5);
+      }
+      drawCantarellaPoison(bottle, bottle.r, t);
+      ctx.restore();
+    }
+  }
+
   function drawCantarellaJellies() {
     cantarellaJellies.forEach((unit) => {
-      if (!unit.owner || unit.owner.hp <= 0 || unit.hp <= 0) return;
+      if (unit.hp <= 0) return;
       const bob = Math.sin(visualTime * 2.7 + unit.phase) * 2.5;
       const slowTint = unit.cantarellaSlowTimer > 0;
       const r = unit.r * 1.18;
@@ -11629,20 +11717,22 @@
   }
 
   function drawCantarellaPoison(unit, radius, t) {
-    if (unit.cantarellaPoisonTimer <= 0) return;
+    const stacks = unit.cantarellaPoisonStacks || 0;
+    const fear = unit.cantarellaFear;
+    if (!stacks && !fear) return;
     ctx.save();
-    const fade = Math.min(1, unit.cantarellaPoisonTimer / 0.35);
     const opacity = ctx.globalAlpha;
     ctx.lineWidth = 1;
     ctx.shadowColor = "#a253f2";
     ctx.shadowBlur = 5;
-    for (let i = 0; i < 6; i += 1) {
-      const rise = (t * 0.65 + i / 6) % 1;
+    const bubbles = stacks > 0 ? 2 + Math.ceil(stacks / 2) : 0;
+    for (let i = 0; i < bubbles; i += 1) {
+      const rise = (t * 0.65 + i / bubbles) % 1;
       const side = i % 2 === 0 ? -1 : 1;
       const x = side * (radius + 5 + Math.sin(rise * Math.PI) * (3 + i % 3 * 2));
       const y = radius * (0.85 - rise * 2);
       const size = 2.3 + i % 3 + rise;
-      ctx.globalAlpha = opacity * fade * Math.sin(rise * Math.PI);
+      ctx.globalAlpha = opacity * Math.sin(rise * Math.PI);
       ctx.fillStyle = "rgba(127, 47, 195, 0.56)";
       ctx.strokeStyle = "#d892ff";
       ctx.beginPath();
@@ -11654,6 +11744,17 @@
       ctx.arc(x - size * 0.3, y - size * 0.35, size * 0.25, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = opacity;
+    ctx.shadowBlur = 0;
+    ctx.font = "bold 10px sans-serif";
+    ctx.textAlign = "center";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#231831";
+    ctx.fillStyle = fear ? "#facfff" : "#dab2ff";
+    const label = [fear && "恐惧", stacks && `毒×${stacks}`].filter(Boolean).join(" ");
+    const y = -radius - 8;
+    ctx.strokeText(label, 0, y);
+    ctx.fillText(label, 0, y);
     ctx.restore();
   }
 
@@ -11959,26 +12060,6 @@
       ctx.restore();
     }
 
-    if (fighter.template.id === "05" && fighter.cantarellaPerceptionReady) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = `rgba(190, 121, 255, ${0.48 + Math.sin(t * 5) * 0.16})`;
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#9847e4";
-      ctx.shadowBlur = 14;
-      ctx.setLineDash([4, 5]);
-      ctx.lineDashOffset = -visualTime * 20;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius + 14 + Math.sin(t * 3.7) * 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(232, 199, 255, 0.9)";
-      ctx.font = "800 7px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.fillText("感知汲取", 0, -radius - 15);
-      ctx.restore();
-    }
-
     if (fighter.cantarellaDreamed) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
@@ -12259,33 +12340,6 @@
   }
 
   function drawCantarellaWeapon(fighter, radius, t) {
-    if (fighter.cantarellaPerceptionReady) {
-      const orbRadius = radius * 0.34;
-      ctx.save();
-      ctx.translate(radius * 0.78, radius * 0.08);
-      ctx.globalCompositeOperation = "lighter";
-      ctx.shadowColor = "#a75bff";
-      ctx.shadowBlur = 9;
-      const orb = ctx.createRadialGradient(-orbRadius * 0.25, -orbRadius * 0.3, 1, 0, 0, orbRadius);
-      orb.addColorStop(0, "#efd9ff");
-      orb.addColorStop(0.42, "#b36de8");
-      orb.addColorStop(1, "rgba(76, 29, 130, 0.1)");
-      ctx.fillStyle = orb;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, orbRadius, orbRadius * 0.86, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(214, 166, 255, 0.75)";
-      ctx.lineWidth = 1.1;
-      for (let i = -1; i <= 1; i += 1) {
-        const sway = Math.sin(t * 4 + i) * 2;
-        ctx.beginPath();
-        ctx.moveTo(i * orbRadius * 0.38, orbRadius * 0.5);
-        ctx.quadraticCurveTo(i * orbRadius * 0.55 + sway, orbRadius * 1.1, i * orbRadius * 0.2, orbRadius * 1.62);
-        ctx.stroke();
-      }
-      ctx.restore();
-      return;
-    }
     const umbrella = weaponPortraits.get("05");
     if (!umbrella?.complete || !umbrella.naturalWidth) return;
     const size = radius * 1.42;
@@ -13567,51 +13621,6 @@
           ctx.arc(effect.x, effect.y, effect.radius + progress * (18 + i * 13), 0, Math.PI * 2);
           ctx.stroke();
         }
-      } else if (effect.type === "perceptionBlast") {
-        const progress = 1 - alpha;
-        const radius = effect.radius * (0.32 + progress * 0.68);
-        ctx.translate(effect.x, effect.y);
-        ctx.globalCompositeOperation = "lighter";
-        const bloom = ctx.createRadialGradient(0, 0, 3, 0, 0, radius);
-        bloom.addColorStop(0, `rgba(244, 216, 255, ${alpha * 0.88})`);
-        bloom.addColorStop(0.22, `rgba(174, 91, 238, ${alpha * 0.55})`);
-        bloom.addColorStop(0.62, `rgba(96, 39, 157, ${alpha * 0.3})`);
-        bloom.addColorStop(1, "rgba(49, 13, 89, 0)");
-        ctx.fillStyle = bloom;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#e0aaff", alpha * 0.9);
-        ctx.lineWidth = 4 * alpha + 1;
-        ctx.shadowColor = "#9b4cff";
-        ctx.shadowBlur = 18;
-        for (let i = 0; i < 3; i += 1) {
-          ctx.beginPath();
-          ctx.arc(0, 0, radius * (0.48 + i * 0.2), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        for (let i = 0; i < 6; i += 1) {
-          const angle = i / 6 * Math.PI * 2 + progress * 0.7;
-          const distance = radius * (0.42 + progress * 0.58);
-          const size = 9 + progress * 8;
-          ctx.save();
-          ctx.translate(Math.cos(angle) * distance, Math.sin(angle) * distance);
-          ctx.rotate(angle + Math.PI / 2);
-          ctx.globalAlpha = alpha * 0.75;
-          ctx.fillStyle = "#8b47ce";
-          ctx.beginPath();
-          ctx.ellipse(0, 0, size, size * 0.82, 0, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "#d2a0ff";
-          ctx.lineWidth = 1.2;
-          for (let tentacle = -1; tentacle <= 1; tentacle += 1) {
-            ctx.beginPath();
-            ctx.moveTo(tentacle * size * 0.35, size * 0.45);
-            ctx.quadraticCurveTo(tentacle * size * 0.55, size * 1.05, tentacle * size * 0.2, size * 1.55);
-            ctx.stroke();
-          }
-          ctx.restore();
-        }
       } else if (effect.type === "jinhsiDragonAscent") {
         const progress = 1 - alpha;
         const eased = progress * progress * (3 - 2 * progress);
@@ -14503,7 +14512,6 @@
     });
     [player, enemy].forEach(spawnWhiteSheep);
     setupVerinaPlants();
-    setupCantarellaJellies();
     if (player.template.id === "sigrika") {
       // 演示模式直接给满符文，便于展示完整技能组。
       player.sigrikaRunes = player.template.sigrikaRuneTotal;
@@ -14607,6 +14615,7 @@
   }
 
   function triggerShowcaseTrainingBasic() {
+    if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相期间锁定普攻。";
@@ -14658,6 +14667,7 @@
   }
 
   function triggerShowcaseTrainingSkill() {
+    if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相期间锁定技能。";
@@ -14711,9 +14721,8 @@
         description = "船锚能量充满，布兰特进入绳索巡航状态。";
         break;
       case "05":
-        summonCantarellaJellies(player);
-        launchCantarellaUmbrella(player, enemy);
-        description = "召唤水母，同时向木桩丢出旋转雨伞。";
+        placeCantarellaBottle(player);
+        description = "在脚下放置毒药瓶，药瓶每 2 秒存蓄 1 只水母。";
         break;
       case "06":
         spawnVerinaPlant(player, player.x, player.y, false);
@@ -14756,6 +14765,7 @@
   }
 
   function triggerShowcaseTrainingUltimate() {
+    if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相正在持续。";
