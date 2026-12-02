@@ -818,7 +818,7 @@
       range: "白咩爆炸半径 5 格；黑咩索敌半径 2 格 / 命中半径 4 格",
       interval: "白咩 5 秒 / 黑咩 2 秒",
       mechanics: [
-        "安可自身不进行普通攻击，但仍会受到和造成碰撞伤害。",
+        "安可自身不进行普通攻击。",
         "白咩是独立单位，不可被索敌，拥有自己的位置、移动和攻击计时。",
         "白咩每 3 秒发射火球，命中或触边后造成 30 点伤害，并在半径 5 格的圆形范围爆炸。",
         "爆炸留下半径 5 格的圆形爆炎弹坑，持续 4 秒，每 0.5 秒造成 10 点伤害。",
@@ -883,7 +883,7 @@
       interval: "风场 8 秒 / 共鸣解放 30 秒",
       mechanics: [
         "生命 1200，开局没有护盾；后续获得的护盾优先吸收伤害，破碎后淡绿色风屏障消失。",
-        "自身不进行普通攻击，但碰撞仍然会造成和承受 20 点伤害。",
+        "自身不进行普通攻击。",
         "每 8 秒在脚下生成半径 8 格的圆形风场，持续 5 秒。",
         "风场以 6 格/秒牵引敌人向中心移动，敌人可用自身移速向外对抗。",
         "风场结束时爆炸，对仍处于范围内的敌人造成 50 点特殊伤害。",
@@ -3367,21 +3367,6 @@
       addResonanceEnergy(enemy, 20);
       spawnEnergyGain(player, 20);
       spawnEnergyGain(enemy, 20);
-      const collisionDamage = 20;
-      applyDamage(player, collisionDamage, enemy, "碰撞", {
-        color: enemy.template.color,
-        noEnergy: true,
-        quiet: true,
-        melee: true
-      });
-      if (state === "playing") {
-        applyDamage(enemy, collisionDamage, player, "碰撞", {
-          color: player.template.color,
-          noEnergy: true,
-          quiet: true,
-          melee: true
-        });
-      }
 
       const contactX = player.x + nx * player.r;
       const contactY = player.y + ny * player.r;
@@ -3479,10 +3464,6 @@
             addResonanceEnergy(second, 20);
             spawnEnergyGain(first, 20);
             spawnEnergyGain(second, 20);
-            applyDamage(first, 20, second, "碰撞", { color: second.template.color, noEnergy: true, quiet: true, melee: true });
-            if (state === "playing") {
-              applyDamage(second, 20, first, "碰撞", { color: first.template.color, noEnergy: true, quiet: true, melee: true });
-            }
             const contactX = first.x + nx * first.r;
             const contactY = first.y + ny * first.r;
             spawnBurst(contactX, contactY, "#fff3bd", 8, 120);
