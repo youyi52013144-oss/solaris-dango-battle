@@ -3702,7 +3702,7 @@
     fighter.aeroDashSpeed = speedCells;
     fighter.aeroDashTimer = distanceCells / speedCells;
     effects.push({
-      type: "aeroDashBurst",
+      type: "aeroDashBurst", aeroFx: "dash",
       fighter,
       x: fighter.x,
       y: fighter.y,
@@ -3754,6 +3754,7 @@
     const color = fighter.template.color;
     effects.push({
       type: "aeroSlash",
+      ...(fighter.template.id === "08" ? { aeroFx: "slash" } : {}),
       fighter,
       x: slashX,
       y: slashY,
@@ -3773,6 +3774,7 @@
         applyDamage(target, damage, fighter, label, { color, melee: true });
         effects.push({
           type: "aeroHit",
+          ...(fighter.template.id === "08" ? { aeroFx: "impact" } : {}),
           x: target.x,
           y: target.y,
           angle,
@@ -3780,9 +3782,9 @@
           maxLife: 0.38,
           color
         });
-        spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220);
+        spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220, fighter.template.id === "08" ? "aero" : undefined);
       });
-    spawnBurst(fighter.x, fighter.y, color, 18, 180);
+    spawnBurst(fighter.x, fighter.y, color, 18, 180, fighter.template.id === "08" ? "aero" : undefined);
     playSound(second ? "blade" : "sword");
   }
 
@@ -3793,7 +3795,7 @@
       ? Math.atan2(target.y - fighter.y, target.x - fighter.x)
       : (fighter.aeroDashAngle || random(0, Math.PI * 2));
     const trail = {
-      type: "aeroGreenTrail",
+      type: "aeroGreenTrail", aeroFx: "path",
       points: [{ x: fighter.x, y: fighter.y }],
       active: true,
       life: 2,
@@ -3808,7 +3810,7 @@
     fighter.aeroDashHitIds = new Set();
     fighter.aeroDashTrail = trail;
     effects.push({
-      type: "aeroDashBurst",
+      type: "aeroDashBurst", aeroFx: "dash",
       fighter,
       x: fighter.x,
       y: fighter.y,
@@ -3837,13 +3839,14 @@
       effects.push({
         type: "aeroHit",
         x: hit.unit.x,
+        aeroFx: "impact",
         y: hit.unit.y,
         angle: fighter.aeroDashAngle,
         life: 0.34,
         maxLife: 0.34,
         color: "#72efb5"
       });
-      spawnBurst(hit.unit.x, hit.unit.y, "#72efb5", 14, 200);
+      spawnBurst(hit.unit.x, hit.unit.y, "#72efb5", 14, 200, "aero");
     });
   }
 
@@ -7688,6 +7691,7 @@
     }
     const duration = isKakarot ? fighter.weaponSwingMax : (empowered ? 0.62 : 0.42);
     const sweep = {
+      ...(isAero ? { aeroFx: "sweep" } : {}),
       type: "sweep",
       fighter,
       range,
@@ -7712,7 +7716,7 @@
         color: fighter.template.color,
         melee: true
       }) || 0;
-      spawnBurst(target.x, target.y, fighter.template.color, empowered ? 30 : 16, empowered ? 280 : 180);
+      spawnBurst(target.x, target.y, fighter.template.color, empowered ? 30 : 16, empowered ? 280 : 180, isAero ? "aero" : undefined);
     }
     if (isKakarot && totalDamage > 0 && state === "playing") {
       gainKakarotSpecialEnergy(fighter, opponent);
@@ -7998,13 +8002,14 @@
       fighter.aeroDashTimer = 0;
       endAeroStrike(fighter);
       effects.push({
-        type: "aeroUltimateBurst",
+        type: "aeroUltimateBurst", aeroFx: "release",
         fighter,
         life: 0.85,
         maxLife: 0.85,
         color: "#72efb5"
       });
       effects.push({
+        aeroFx: "wave",
         type: "ring",
         x: fighter.x,
         y: fighter.y,
@@ -8015,7 +8020,7 @@
         color: "#a8ffdc",
         width: 9
       });
-      spawnBurst(fighter.x, fighter.y, "#72efb5", 54, 360);
+      spawnBurst(fighter.x, fighter.y, "#72efb5", 54, 360, "aero");
       screenShake = 12;
       playSound("windup");
     } else if (isJinhsiUltimate) {
@@ -8110,6 +8115,7 @@
     ) {
       spawnDamageText(target.x, target.y - target.r, "闪避", "#a8ffdc", true);
       effects.push({
+        aeroFx: "dodge", aeroHeading: target.aeroDashAngle,
         type: "ring",
         x: target.x,
         y: target.y,
@@ -8771,7 +8777,7 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
-      if (voicePauseActive && (effect.havocFx === "sweep" || effect.fighter?.kakarotSweep === effect)) continue;
+      if (voicePauseActive && (effect.aeroFx === "sweep" || effect.havocFx === "sweep" || effect.fighter?.kakarotSweep === effect)) continue;
       effect.life -= dt;
       if (effect.type === "ring") effect.radius += effect.growth * dt;
       if (effect.type === "fire") effect.radius += 36 * dt;
@@ -9261,7 +9267,7 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" ? { type: style } : {}),
+        ...(style === "spectro" || style === "havoc" || style === "aero" ? { type: style } : {}),
         color
       });
     }
@@ -10332,34 +10338,12 @@
         ctx.stroke();
         ctx.restore();
       }
-      if (
-        fighter.template.id === "08"
-        && (fighter.aeroAirTimer > 0 || fighter.aeroDashTimer > 0)
-        && fighter.trail.length > 1
-      ) {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = "rgba(114,239,181,0.34)";
-        ctx.lineWidth = fighter.r * 0.72;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        fighter.trail.forEach((point, index) => {
-          if (index === 0) ctx.moveTo(point.x, point.y);
-          else ctx.lineTo(point.x, point.y);
-        });
-        ctx.stroke();
-        ctx.strokeStyle = "rgba(230,255,242,0.22)";
-        ctx.lineWidth = fighter.r * 0.18;
-        ctx.stroke();
-        ctx.restore();
+      if (fighter.template.id === "08" && (fighter.aeroAirTimer > 0 || fighter.aeroDashTimer > 0 || fighter.aeroUltimateTimer > 0)) {
+        aeroVfx.wake(fighter);
+        return;
       }
       fighter.trail.forEach((point) => {
-        const specialTrail = fighter.template.id === "08" && (
-          fighter.aeroAirTimer > 0
-          || fighter.aeroDashTimer > 0
-          || fighter.aeroUltimateTimer > 0
-        );
-        const alpha = clamp(point.life / point.maxLife, 0, 1) * (specialTrail ? 0.3 : 0.15);
+        const alpha = clamp(point.life / point.maxLife, 0, 1) * 0.15;
         ctx.fillStyle = colorWithAlpha(fighter.template.color, alpha);
         ctx.beginPath();
         ctx.arc(point.x, point.y, point.r * (point.life / point.maxLife), 0, Math.PI * 2);
@@ -12887,6 +12871,7 @@
     ctx.fill();
     ctx.restore();
 
+    if (fighter.template.id === "08") aeroVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "02" && fighter.abyssForm) havocVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "kakarot-test" && fighter.overclock > 0) {
       kakarotVfx.mantle(fighter, radius, t);
@@ -12999,7 +12984,7 @@
       if (jinhsiWeaponInFront) drawJinhsiWeapon(fighter, radius, t);
       if (fighter.jinhsiEmpowered) drawJinhsiDragonOrbit(fighter, radius, t);
     } else if (fighter.template.id === "08") {
-      drawAeroUltimateAura(fighter, radius, t);
+      aeroVfx.orbit(fighter, radius, t);
       drawAeroWeapon(fighter, radius, t);
     } else if (fighter.conductive) {
       drawConductiveWeapon(fighter, radius, t);
@@ -13768,67 +13753,472 @@
     }
   }
 
-  function drawAeroUltimateAura(fighter, radius, t) {
-    if (fighter.aeroUltimateTimer <= 0 && fighter.aeroDashTimer <= 0 && fighter.aeroAirTimer <= 0) return;
-    const ultimateActive = fighter.aeroUltimateTimer > 0;
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    if (ultimateActive) {
-      const pulse = 1 + Math.sin(t * 5.3) * 0.06;
-      const aura = ctx.createRadialGradient(0, 0, radius * 0.65, 0, 0, radius + 24);
-      aura.addColorStop(0, "rgba(114,239,181,0)");
-      aura.addColorStop(0.68, "rgba(114,239,181,0.11)");
-      aura.addColorStop(1, "rgba(114,239,181,0)");
-      ctx.fillStyle = aura;
-      ctx.beginPath();
-      ctx.arc(0, 0, (radius + 24) * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(190,255,225,0.74)";
-      ctx.lineWidth = 2;
-      ctx.shadowColor = "#72efb5";
-      ctx.shadowBlur = 16;
-      ctx.setLineDash([9, 8]);
-      ctx.lineDashOffset = -visualTime * 28;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius + 13 + Math.sin(t * 4.5) * 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+  // 漂泊者·气动 (08)。全部动画采样原有特效寿命、角色计时与实际移动点。
+  const aeroVfx = (() => {
+    const pi = Math.PI, turn = pi * 2;
+    const jade = "#49f5bd", frost = "#dbfff5", white = "#fffffa", gold = "#ffeaa3";
+    const portion = x => clamp(x, 0, 1);
+    const ease = v => 1 - (1 - portion(v)) ** 3;
+    const count = (full, low) => LOW_POWER_DEVICE ? low : full;
+
+    function light(x, y, r, color, strength) {
+      if (r < 0.1 || strength <= 0) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, colorWithAlpha(color, strength));
+      g.addColorStop(1, colorWithAlpha(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    if ((ultimateActive || fighter.aeroDashTimer > 0) && aeroEffectPortraits.get("dash")?.complete) {
-      const sword = aeroEffectPortraits.get("dash");
-      const swordCount = ultimateActive ? 2 : 1;
-      for (let index = 0; index < swordCount; index += 1) {
-        const orbitAngle = t * 2.8 + index * Math.PI;
-        const orbitRadius = radius + 18 + Math.sin(t * 3.4 + index) * 3;
-        const swordWidth = radius * 1.35;
-        const swordHeight = swordWidth * (sword.naturalHeight / sword.naturalWidth);
+
+    function ray(x, y, a, len, width, color) {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - dx * len, y - dy * len);
+      ctx.lineTo(x - dy * width, y + dx * width);
+      ctx.lineTo(x + dx * len, y + dy * len);
+      ctx.lineTo(x + dy * width, y - dx * width);
+      ctx.fill();
+    }
+
+    function flash(x, y, a, size) {
+      light(x, y, size, jade, 0.68);
+      ray(x, y, a, size, size * 0.085, white);
+      ray(x, y, a + pi / 2, size * 0.64, size * 0.062, gold);
+    }
+
+    // A folded leaf catches a different colour on each face.
+    function leaf(x, y, a, size, warm) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(size, size);
+      ctx.beginPath();
+      ctx.moveTo(-0.6, 0.05);
+      ctx.quadraticCurveTo(-0.12, -0.36, 0.62, -0.17);
+      ctx.quadraticCurveTo(0.04, 0.4, -0.6, 0.05);
+      ctx.fillStyle = warm ? gold : "#9affcf";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(-0.6, 0.05);
+      ctx.lineTo(0.62, -0.17);
+      ctx.quadraticCurveTo(0.04, 0.4, -0.6, 0.05);
+      ctx.fillStyle = warm ? "#df9d47" : "#13bba3";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Two curved edges, tapering to a point at either end.
+    function curl(r, a, span, width, color) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a, a + span);
+      const n = count(20, 12);
+      for (let i = n - 1; i >= 0; i--) {
+        const k = i / n, dir = a + span * k;
+        const d = r - width * Math.sin(pi * k) * (0.4 + k);
+        ctx.lineTo(Math.cos(dir) * d, Math.sin(dir) * d);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    // A lengthwise gust. The outer strands curve away while the axis stays on the hit line.
+    function ribbon(start, end, y, bend, w, color) {
+      const d = end - start;
+      ctx.beginPath();
+      ctx.moveTo(start, y);
+      ctx.bezierCurveTo(start + d * 0.32, y - bend - w, start + d * 0.77, y + bend - w * 0.58, end, y);
+      ctx.bezierCurveTo(start + d * 0.75, y + bend + w * 0.55, start + d * 0.32, y - bend + w * 0.58, start, y);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function mote(p) {
+      const a = Math.atan2(p.vy, p.vx);
+      if (p.size > 3.42) {
         ctx.save();
-        ctx.translate(Math.cos(orbitAngle) * orbitRadius, Math.sin(orbitAngle) * orbitRadius);
-        ctx.rotate(orbitAngle + Math.PI);
-        ctx.globalAlpha = ultimateActive ? 0.9 : 0.58;
-        ctx.shadowColor = "#baffdf";
-        ctx.shadowBlur = ultimateActive ? 18 : 11;
-        ctx.drawImage(sword, -swordWidth / 2, -swordHeight / 2, swordWidth, swordHeight);
+        ctx.globalCompositeOperation = "source-over";
+        leaf(p.x, p.y, a + (p.maxLife - p.life) * 5, p.size * 2.64, p.size > 4.16);
+        ctx.restore();
+      } else {
+        ray(p.x, p.y, a, p.size * 2.7, p.size * 0.39, p.size < 2 ? gold : "#8ceede");
+      }
+    }
+
+    function sweep(e, p) {
+      const f = e.fighter, r = e.range;
+      const target = nearestOpponent(f);
+      const aim = target ? Math.atan2(target.y - f.y, target.x - f.x) : Math.atan2(f.vy, f.vx);
+      const phase = f.weaponSwing > 0 ? 1 - f.weaponSwing / f.weaponSwingMax : p;
+      const tip = aim + turn * phase, span = 1 + 3.95 * ease(p * 1.7);
+      ctx.translate(f.x, f.y);
+      ctx.rotate(clamp(f.tilt, -0.13, 0.13));
+      const g = ctx.createRadialGradient(0, 0, r * 0.53, 0, 0, r);
+      g.addColorStop(0, "rgba(14,95,168,0)");
+      g.addColorStop(0.47, "rgba(6,129,201,0.55)");
+      g.addColorStop(0.8, "#168fdc");
+      g.addColorStop(1, "#9bfcff");
+      curl(r, tip - span, span, r * 0.4, g);
+      curl(r, tip - span * 0.89, span * 0.96, r * 0.09, white);
+      curl(r * 0.87, tip - span * 1.08, span, r * 0.078, "#69efff");
+      curl(r * 0.77, tip - span * 0.72, span * 0.79, r * 0.04, frost);
+      curl(r * 1.05, tip - span * 0.74, span * 0.58, 1.6, gold);
+      for (let i = 1; i <= count(7, 4); ++i) {
+        const a = tip - i * 0.7 - p * 1.3, d = r * (0.83 + (i % 3) * 0.13 + p * 0.12);
+        leaf(d * Math.cos(a), d * Math.sin(a), a + 1.25, 6 + i * 0.83, i % 4 === 0);
+      }
+      flash(r * Math.cos(tip), r * Math.sin(tip), tip + 1.35, r * 0.35);
+    }
+
+    function slash(e, p) {
+      const len = ARENA_SIZE / Math.SQRT2;
+      const width = CELL_SIZE * 1.05, peak = Math.sin(pi * ease(p));
+      const side = e.mirror ? -1 : 1;
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.angle);
+      ctx.scale(1, side);
+      const g = ctx.createLinearGradient(-len, 0, len, 0);
+      g.addColorStop(0, "rgba(0,192,165,0)");
+      g.addColorStop(0.15, "#0d5ca9");
+      g.addColorStop(0.49, "#49c6ff");
+      g.addColorStop(0.85, "#1b85ec");
+      g.addColorStop(1, "rgba(0,182,182,0)");
+      const d = width * (0.31 + 0.48 * peak);
+      const haze = ctx.createLinearGradient(0, -width * 2, 0, width * 2);
+      haze.addColorStop(0, "rgba(28,108,247,0)");
+      haze.addColorStop(0.5, "rgba(16,141,255,0.62)");
+      haze.addColorStop(1, "rgba(28,108,247,0)");
+      ctx.fillStyle = haze;
+      ctx.fillRect(-len, -width * 2, len * 2, width * 4);
+      ribbon(-len, len, 0, 0, d * 1.47, g);
+      ribbon(-len, len, 0, 0, d * 0.57, "#a7fcff");
+      ray(0, 0, 0, len, 6.8 + peak * 4.5, white);
+      ray(0, 0, 0, len, (5.2 + peak * 2) * (1 - ease((p - 0.23) * 2.4)), "#052967");
+      for (const sign of [-1, 1]) {
+        ctx.save();
+        ctx.scale(sign, sign);
+        const k = 0.58 + p * 0.37;
+        ribbon(-len * k, len, d * 0.74, d * 2.6, d * 0.43, "#57c7ff");
+        ribbon(-len * k, len, d * 0.9, d * 2.6, 2.4, frost);
+        ribbon(-len * 0.88, len * 0.6, d * 0.88, -d * 1.75, 1.55, "#c7fffe");
+        ribbon(-len * 0.68, len * 0.39, d * 1.14, -d * 2.35, 1.15, "#a0efff");
+        ctx.restore();
+      }
+      // The white glint travels in the prescribed order: upper left first, upper right second.
+      const head = len * (2 * ease(p * 1.37) - 1);
+      light(head, 0, width * 2.42, "#48bfff", 0.77);
+      ray(head, 0, 0, width * 3.1, 3.35, white);
+      ray(head, 0, 1.26, width * 0.86, 1.35, frost);
+      for (let i = 0; i < count(31, 17); ++i) {
+        const q = (i * 0.618034 + p * 0.15) % 1;
+        const x = (q * 2 - 1) * len * 0.94;
+        const y = (i % 2 ? 1 : -1) * width * (0.18 + (i % 7) * 0.16 + p * 1.42);
+        if (i % 3) ray(x, y, 0, 9 + i % 6 * 6, 0.92, i % 4 ? frost : gold);
+        else leaf(x, y, p * 3.3 + i, 9 + i % 5 * 2, i % 4 === 0);
+      }
+    }
+
+    function impact(e, p) {
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.angle);
+      const r = 15 + 37 * ease(p);
+      for (let i = 0; i < 8; i++) {
+        const a = i * 2.4, d = r * (0.65 + i % 3 * 0.21);
+        ray(Math.cos(a) * d, Math.sin(a) * d, a, 12 * (1 - p), 1.32, i % 3 ? frost : gold);
+      }
+      flash(0, 0, 0.08, 42 * (1 - p) ** 2);
+    }
+
+    function dodge(e, p) {
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.aeroHeading);
+      ctx.scale(0.48, 1);
+      for (const a of [0, pi]) {
+        curl(e.radius * 0.7, a + p, 2.79, 6, jade);
+        curl(e.radius * 0.74, a + p + 0.27, 2.46, 2, white);
+      }
+      ctx.scale(1 / 0.48, 1);
+      for (let i = -1; i <= 1; i++) {
+        ribbon(-e.radius, e.radius * 0.6, i * 11, 9 * i, 1.7, frost);
+      }
+    }
+
+    function dash(e, p) {
+      const r = e.fighter.r, spread = ease(p * 1.45);
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.angle);
+      ctx.save();
+      ctx.scale(0.38, 1);
+      const radius = r * (0.54 + spread * 1.4);
+      for (const a of [0, pi]) {
+        curl(radius, a + 2.4 * p, 2.85, r * 0.32, "#0a8aca");
+        curl(radius, a + 2.4 * p + 0.2, 2.68, r * 0.15, frost);
+        curl(radius * 1.16, a + 2.2 * p, 1.89, 2.7, "#5ddfff");
+      }
+      ctx.restore();
+      for (let i = 0; i < count(10, 6); ++i) {
+        const side = i % 2 ? 1 : -1;
+        const x = -r * (0.25 + spread * (i % 4 + 1) * 0.43);
+        const y = r * side * (0.45 + spread * 0.17 * (i % 7));
+        ray(x, y, -side * 0.23, r * 0.53, 0.93, i % 4 ? frost : gold);
+        if (i % 3 === 0) leaf(x, y, -side * (p * 3 + 0.5), 9, false);
+      }
+    }
+
+    function wake(f) {
+      const points = f.trail;
+      if (points.length < 2) return;
+      ctx.save();
+      const active = f.aeroDashTimer > 0, r = f.r;
+      const tail = points[0];
+      const g = ctx.createLinearGradient(tail.x, tail.y, f.x, f.y);
+      g.addColorStop(0, "rgba(37,214,184,0)");
+      g.addColorStop(0.58, active ? "rgba(40,232,198,0.55)" : "rgba(38,213,178,0.22)");
+      g.addColorStop(1, "#c6ffec");
+      ctx.beginPath();
+      ctx.moveTo(tail.x, tail.y);
+      for (let i = 1; i < points.length; ++i) ctx.lineTo(points[i].x, points[i].y);
+      ctx.lineTo(f.x, f.y);
+      ctx.strokeStyle = g;
+      ctx.lineJoin = "round";
+      ctx.lineWidth = r * (active ? 0.53 : 0.19);
+      ctx.stroke();
+      if (active) {
+        // Short after-images are taken from the recorded path, even when a wall cuts it short.
+        const image = fighterPortraits.get(f.template.portraitKey || f.template.id);
+        if (image?.complete && image.naturalWidth && !LOW_POWER_DEVICE) {
+          let gap = 0;
+          for (let i = points.length - 1; i >= 0; --i) {
+            const pt = points[i], d = Math.hypot(f.x - pt.x, f.y - pt.y);
+            if (d < gap + r * 1.3 || d > r * 6.2) continue;
+            gap = d;
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.globalAlpha = 0.32 * (1 - d / (r * 6.3));
+            drawFighterPortrait(image, r * 0.91);
+            ctx.restore();
+          }
+        }
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.aeroDashAngle);
+        const length = Math.min(r * 6.2, Math.hypot(f.x - tail.x, f.y - tail.y));
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.scale(1, side);
+          ribbon(-length, r * 0.8, r * 0.72, r * 0.81, 4.7, jade);
+          ribbon(-length * 1.15, r, r * 0.75, r * 0.84, 1.8, white);
+          ribbon(-length * 0.82, r * 0.28, r * 0.99, -r * 0.49, 1.1, gold);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+
+    function path(e) {
+      const pts = e.points;
+      if (pts.length < 2) return;
+      // One full second, one fading second. Only recorded segments carry the bright core.
+      ctx.globalAlpha = portion(e.life);
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; ++i) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.strokeStyle = "rgba(5,107,101,0.57)";
+      ctx.lineWidth = 9;
+      ctx.stroke();
+      ctx.strokeStyle = "#41ebaa";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.strokeStyle = frost;
+      ctx.lineWidth = 1.65;
+      ctx.stroke();
+      const a = pts[0], b = pts[pts.length - 1], dx = b.x - a.x, dy = b.y - a.y;
+      const d = Math.hypot(dx, dy);
+      if (d < 14) return;
+      ctx.translate(a.x, a.y);
+      ctx.rotate(Math.atan2(dy, dx));
+      if (e.active) {
+        ray(d / 2, 0, 0, d / 2, 5.3, "#a4faff");
+        ray(d / 2, 0, 0, d / 2, 2.8, "#11448e");
+      }
+      const wave = Math.sin(visualTime * 5) * 7;
+      ribbon(0, d, 0, 26 + wave, 2.7, "#50fac3");
+      ribbon(0, d, 0, -21 + wave, 1.25, "#a0fedd");
+      for (let i = 0; i < Math.min(7, Math.floor(d / 53)); ++i) {
+        const k = (i * 0.382 + visualTime * 0.45) % 1;
+        const y = (i % 2 ? 1 : -1) * Math.sin(k * pi) * (5 + (i % 3) * 4);
+        leaf(d * k, y, Math.sin(i + k * turn) * 0.51, 7 + (i % 4), i % 4 === 0);
+      }
+    }
+
+    function mantle(f, r, t) {
+      const ultimate = f.aeroUltimateTimer > 0;
+      const airborne = f.aeroAirTimer > 0, dashActive = f.aeroDashTimer > 0;
+      if (!ultimate && !airborne && !dashActive && !f.aeroWind) return;
+      ctx.save();
+      if (airborne) {
+        const lift = 1 - f.aeroAirTimer / f.template.aeroAirDuration;
+        ctx.save();
+        ctx.translate(0, r + 9);
+        ctx.scale(1, 0.29);
+        light(0, 0, r * 2, "#2475ff", 0.71);
+        for (let i = 0; i < 3; i++) {
+          const a = t * 5.3 + turn * i / 3;
+          curl(r * 1.63, a, 1.9, r * 0.34, "#65e5ff");
+          curl(r * 1.71, a, 1.52, 3.1, white);
+        }
+        ctx.restore();
+        ctx.save();
+        ctx.rotate(-pi / 2);
+        for (const s of [-1, 1]) {
+          ribbon(-r * 1.3, r * 2.87, r * 0.69 * s, r * 1.42 * s, 5.8, "#1c90e0");
+          ribbon(-r * 1.4, r * 2.98, r * 0.72 * s, r * 1.44 * s, 1.7, frost);
+        }
+        ctx.restore();
+        for (let i = 0; i < count(9, 5); i++) {
+          const q = (lift * 1.7 + i * 0.382) % 1;
+          const x = Math.sin(i * 2.4 + q * 3) * (1.2 + 0.48 * q) * r;
+          const y = r * (1.4 - q * 3.25);
+          ctx.globalAlpha = Math.sin(pi * q);
+          leaf(x, y, q * 3 - 2.5, 10, i % 4 === 0);
+          ray(x, y + 10, 1.69, 13, 0.69, frost);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (ultimate || dashActive || airborne) {
+        light(0, 0, r * 2.43, "#20fbc1", 0.42);
+        const a = ultimate ? t * 3.16 * f.aeroOrbitDirection : t * 4.45;
+        for (const offset of [0, pi]) {
+          curl(r + 9, a + offset, 2.12, 4.7, jade);
+          curl(r + 11, a + offset + 0.23, 2.05, 1.6, frost);
+          if (ultimate) curl(r + 16, a + offset + 0.97, 1.2, 1.45, gold);
+        }
+      } else {
+        // Represent each actual 50 wind charge with one leaf. Full wind gets a short gathering current.
+        const full = f.aeroWind >= f.template.aeroWindMax;
+        const progress = full ? 1 - portion(f.aeroWindUnlockTimer / f.template.aeroWindUnlockDelay) : 0;
+        for (let i = 0; i < (full ? 2 : 1); ++i) {
+          const a = 2.6 + i * pi + (full ? 0.78 * t + progress * turn : 0.17 * Math.sin(t * 3));
+          const d = r + 7 + (full ? (1 - progress) * 6 : 0);
+          curl(d, a - (full ? 2.45 : 1.12), full ? 2.45 : 1.12, full ? 3.3 : 2, jade);
+          light(d * Math.cos(a), d * Math.sin(a), 13, jade, 0.59);
+          leaf(d * Math.cos(a), d * Math.sin(a), a + 1.28, 13.5, false);
+        }
+      }
+      ctx.restore();
+    }
+
+    // Keep the character's original paired wind sprites and follow the actual orbit direction.
+    function orbit(f, r, t) {
+      const ult = f.aeroUltimateTimer > 0, dashActive = f.aeroDashTimer > 0;
+      if (!ult && !dashActive) return;
+      const img = aeroEffectPortraits.get("dash");
+      if (!img?.complete || !img.naturalWidth) return;
+      const w = r * (ult ? 1.55 : 1.25), h = w * img.naturalHeight / img.naturalWidth;
+      for (let i = 0; i < (ult ? 2 : 1); i++) {
+        const a = dashActive ? f.aeroDashAngle + pi / 2 + pi * i : t * 3.16 * f.aeroOrbitDirection + i * pi + 2.1;
+        const d = r + 14 + 2.7 * Math.sin(t * 5);
+        ctx.save();
+        ctx.rotate(a);
+        ctx.translate(d, 0);
+        ctx.rotate((dashActive ? -pi / 2 - i * pi : pi / 2 * f.aeroOrbitDirection) - 0.8);
+        ctx.globalAlpha = ult ? 0.94 : 0.74;
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
         ctx.restore();
       }
     }
-    if (fighter.aeroDashTimer > 0) {
-      const trailLength = radius * 3.2;
-      ctx.translate(-Math.cos(fighter.aeroDashAngle) * trailLength * 0.5, -Math.sin(fighter.aeroDashAngle) * trailLength * 0.5);
-      ctx.rotate(fighter.aeroDashAngle);
-      const trail = ctx.createLinearGradient(-trailLength / 2, 0, trailLength / 2, 0);
-      trail.addColorStop(0, "rgba(114,239,181,0)");
-      trail.addColorStop(0.55, "rgba(114,239,181,0.28)");
-      trail.addColorStop(1, "rgba(230,255,242,0.72)");
-      ctx.strokeStyle = trail;
-      ctx.lineWidth = radius * 0.42;
-      ctx.beginPath();
-      ctx.moveTo(-trailLength / 2, 0);
-      ctx.lineTo(trailLength / 2, 0);
-      ctx.stroke();
+
+    // Activation is visual only. The cutting line belongs to the later, recorded dash.
+    function eye(e, p) {
+      if (p >= 0.63) return;
+      const f = e.fighter, r = f.r, female = f.template.portraitKey === "08:female";
+      const strength = Math.sin(pi * (0.18 + 0.82 * p / 0.63));
+      ctx.translate(f.x, f.y);
+      ctx.rotate(clamp(f.tilt, -0.13, 0.13));
+      ctx.translate(r * (female ? -0.04 : 0.035), r * (female ? 0.31 : 0.42));
+      ctx.rotate(-0.106);
+      ctx.globalAlpha = strength;
+      light(0, 0, r * 0.67, "#0076ff", 0.94);
+      light(0, 0, r * 0.47, "#45edff", 1);
+      const length = r * (1 + 3.72 * ease(p * 3.8));
+      for (const side of [-1, 1]) {
+        ribbon(0, length, 0, side * (8 + 22 * p), 3.4, "#53cbff");
+        ribbon(0, length * 1.06, 0, side * (9 + 22 * p), 1.1, white);
+      }
+      ray(length * 0.45, 0, 0, length * 0.62, 1.33, frost);
+      ray(0, 0, 0, r * 0.58, 2.1, white);
+      ray(0, 0, 1.5, r * 0.4, 1, white);
     }
-    ctx.restore();
-  }
+
+    function release(e, p) {
+      const f = e.fighter, r = f.r, k = ease(p * 2.1);
+      const flare = Math.sin(pi * portion((p - 0.13) / 0.87));
+      const reach = r * (2.3 + 3.2 * k);
+      ctx.translate(f.x, f.y);
+      light(0, 0, reach * 1.43, "#032366", 0.76);
+      light(0, 0, reach, "#0d8aff", 0.68 * flare);
+      ctx.save();
+      ctx.rotate(-0.19);
+      ctx.scale(1, 0.21);
+      light(0, 0, reach * 1.23, "#6ee7ff", 0.59 * flare);
+      ctx.restore();
+      // Interleaved arcs of air gather around the caster, then peel apart.
+      ctx.save();
+      ctx.rotate(-0.29 + 0.46 * p);
+      ctx.scale(1, 0.51 + 0.16 * flare);
+      for (let i = 0; i < count(7, 5); i++) {
+        const q = i * 0.37, a = q + 3.8 * p + (i % 2) * pi;
+        ctx.globalAlpha = (1 - p * p) * (i % 3 === 0 ? 1 : 0.67);
+        const d = reach * (0.52 + 0.066 * i + 0.09 * Math.sin(q + p * turn));
+        curl(d, a, 2.91, 2 + flare * (i % 3 === 0 ? 15 : 4), i % 2 ? "#168bff" : "#48dfef");
+        curl(d + 1.3, a + 0.14, 2.76, i % 3 === 0 ? 3.5 : 1.2, frost);
+      }
+      ctx.restore();
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, s);
+        ctx.rotate(-0.48 + 0.38 * k);
+        const start = -reach * 0.12, stop = reach * 1.18;
+        for (let i = 0; i < count(6, 4); i++) {
+          const bend = reach * (0.44 + 0.16 * i) * (1.32 - k * 0.54);
+          ribbon(start, stop - i * 5, -i * 3, bend, i === 0 ? 15 * flare : 1.62, i === 0 ? "#40baff" : "#9aeaff");
+        }
+        ribbon(start, stop, 0, reach * 0.44 * (1.32 - k * 0.54), 2.35, white);
+        ctx.restore();
+      }
+      for (let i = 0; i < count(18, 10); i++) {
+        const a = i * 2.4 + k * 1.5 + p * 0.8;
+        const d = reach * (0.45 + (i % 6) * 0.124);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d * 0.76;
+        if (i % 4 === 0) flash(x, y, -0.27, 5 + 7 * flare);
+        else ray(x, y, a + 1.19, 5 + 9 * flare, 1.4, i % 3 ? frost : "#65deff");
+      }
+    }
+
+    function wave(e, p) {
+      const d = 22 + 138 * ease(p * 1.32);
+      ctx.translate(e.x, e.y);
+      ctx.scale(1, 0.65);
+      for (const a of [0, pi]) {
+        curl(d, a + p * 3.3, 2.86, 7, "#468eff");
+        curl(d, a + p * 3.3, 2.54, 2, frost);
+        curl(d * 0.89, a + p * 4.1, 1.64, 2.4, "#57f1d7");
+      }
+    }
+
+    const layers = { sweep, slash, impact, dash, path, release, wave, dodge };
+    function draw(e, p, behind) {
+      const layer = behind ? (e.aeroFx === "impact" ? null : layers[e.aeroFx])
+        : (e.aeroFx === "release" ? eye : e.aeroFx === "impact" ? impact : null);
+      if (!layer) return;
+      ctx.save();
+      ctx.globalAlpha = 1 - p * p;
+      layer(e, p);
+      ctx.restore();
+    }
+
+    return { draw, mantle, orbit, wake, mote };
+  })();
 
   function drawJinhsiDragonOrbit(fighter, radius, t) {
     const dragonCount = 3;
@@ -14350,6 +14740,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "aero") {
+        aeroVfx.mote(particle);
+        return;
+      }
       if (particle.type === "havoc") {
         havocVfx.mote(particle);
         return;
@@ -14539,6 +14933,10 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
+      if (effect.aeroFx) {
+        aeroVfx.draw(effect, 1 - alpha, front);
+        return;
+      }
       // Keep the large silhouettes behind portraits, except for the thin thrust flash.
       if (effect.havocFx || effect.type === "abyssBurst") {
         if (front || effect.havocFx === "thrust") {
@@ -14830,85 +15228,6 @@
           ctx.beginPath();
           ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
           ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
-          ctx.stroke();
-        }
-      } else if (effect.type === "aeroGreenTrail") {
-        const fade = effect.life >= 1 ? 1 : clamp(effect.life, 0, 1);
-        const points = effect.points || [];
-        if (points.length >= 2) {
-          ctx.globalCompositeOperation = "lighter";
-          ctx.lineCap = "round";
-          ctx.lineJoin = "round";
-          ctx.shadowColor = effect.color;
-          ctx.shadowBlur = 10;
-          ctx.globalAlpha = fade * 0.58;
-          ctx.strokeStyle = "rgba(89,231,169,0.82)";
-          ctx.lineWidth = 5.5;
-          ctx.beginPath();
-          points.forEach((point, index) => {
-            if (index === 0) ctx.moveTo(point.x, point.y);
-            else ctx.lineTo(point.x, point.y);
-          });
-          ctx.stroke();
-          ctx.globalAlpha = fade * 0.55;
-          ctx.strokeStyle = "rgba(224,255,240,0.88)";
-          ctx.lineWidth = 1.4;
-          ctx.shadowBlur = 4;
-          ctx.stroke();
-        }
-      } else if (effect.type === "aeroDashBurst") {
-        if (!effect.fighter) return;
-        const progress = 1 - alpha;
-        ctx.translate(effect.x, effect.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 22;
-        const trailLength = effect.length * (0.5 + progress * 0.26);
-        const trail = ctx.createLinearGradient(-trailLength, 0, 20, 0);
-        trail.addColorStop(0, "rgba(114,239,181,0)");
-        trail.addColorStop(0.62, colorWithAlpha(effect.color, alpha * 0.42));
-        trail.addColorStop(1, colorWithAlpha("#f0fff8", alpha * 0.9));
-        ctx.strokeStyle = trail;
-        ctx.lineWidth = 18 * alpha + 3;
-        ctx.lineCap = "round";
-        ctx.beginPath();
-        ctx.moveTo(-trailLength, 0);
-        ctx.lineTo(18, 0);
-        ctx.stroke();
-        ctx.fillStyle = colorWithAlpha("#dcfff0", alpha * 0.76);
-        ctx.beginPath();
-        ctx.moveTo(50, 0);
-        ctx.lineTo(10, -12);
-        ctx.lineTo(18, 0);
-        ctx.lineTo(10, 12);
-        ctx.closePath();
-        ctx.fill();
-      } else if (effect.type === "aeroUltimateBurst") {
-        if (!effect.fighter) return;
-        const progress = 1 - alpha;
-        const radius = effect.fighter.r + 20 + progress * 110;
-        ctx.globalCompositeOperation = "lighter";
-        const burst = ctx.createRadialGradient(
-          effect.fighter.x,
-          effect.fighter.y,
-          3,
-          effect.fighter.x,
-          effect.fighter.y,
-          radius
-        );
-        burst.addColorStop(0, colorWithAlpha("#f4fff8", alpha * 0.86));
-        burst.addColorStop(0.24, colorWithAlpha("#72efb5", alpha * 0.5));
-        burst.addColorStop(1, "rgba(27,101,75,0)");
-        ctx.fillStyle = burst;
-        ctx.beginPath();
-        ctx.arc(effect.fighter.x, effect.fighter.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#c9ffe4", alpha * 0.9);
-        ctx.lineWidth = 5 * alpha + 1;
-        for (let ring = 0; ring < 3; ring += 1) {
-          ctx.beginPath();
-          ctx.arc(effect.fighter.x, effect.fighter.y, radius * (0.42 + ring * 0.22), 0, Math.PI * 2);
           ctx.stroke();
         }
       } else if (effect.type === "abyssSlash") {
@@ -15463,7 +15782,16 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.color === "#c878ff") {
+      if (text.color === "#72efb5" || text.color === "#a8ffdc") {
+        const wind = text.text.endsWith(" 风息");
+        const x = text.x + text.drift * (1 - alpha);
+        const y = wind ? Math.max(12, text.y - 31) : text.y;
+        ctx.strokeStyle = "#083236";
+        ctx.lineWidth = 2.55;
+        ctx.strokeText(text.text, x, y);
+        ctx.fillStyle = wind ? "#96ffca" : "#bdfff0";
+        ctx.fillText(text.text, x, y);
+      } else if (text.color === "#c878ff") {
         ctx.strokeStyle = "#2c103e";
         ctx.lineWidth = 2.5;
         ctx.strokeText(text.text, text.x + text.drift * (1 - alpha), text.y);
