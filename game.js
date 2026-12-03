@@ -1036,52 +1036,6 @@
   const arenaLayer = document.createElement("canvas");
   const arenaLayerCtx = arenaLayer.getContext("2d");
   const solarisArenaFloor = new Image();
-  const heartWheelSprite = document.createElement("canvas");
-  const heartWheelSpriteCtx = heartWheelSprite.getContext("2d");
-  heartWheelSprite.width = 64;
-  heartWheelSprite.height = 64;
-  heartWheelSpriteCtx.translate(32, 32);
-  const heartWheelGlow = heartWheelSpriteCtx.createRadialGradient(0, 0, 2, 0, 0, 29);
-  heartWheelGlow.addColorStop(0, "rgba(255, 226, 230, 0.26)");
-  heartWheelGlow.addColorStop(0.46, "rgba(255, 72, 101, 0.16)");
-  heartWheelGlow.addColorStop(1, "rgba(255, 72, 101, 0)");
-  heartWheelSpriteCtx.fillStyle = heartWheelGlow;
-  heartWheelSpriteCtx.beginPath();
-  heartWheelSpriteCtx.arc(0, 0, 29, 0, Math.PI * 2);
-  heartWheelSpriteCtx.fill();
-  heartWheelSpriteCtx.shadowColor = "#ff425d";
-  heartWheelSpriteCtx.shadowBlur = 9;
-  heartWheelSpriteCtx.strokeStyle = "#ff506a";
-  heartWheelSpriteCtx.fillStyle = "rgba(255, 74, 101, 0.32)";
-  heartWheelSpriteCtx.lineWidth = 3;
-  heartWheelSpriteCtx.beginPath();
-  for (let tooth = 0; tooth < 12; tooth += 1) {
-    const radius = tooth % 2 ? 7 : 11.5;
-    const angle = tooth * Math.PI / 6;
-    const x = Math.cos(angle) * radius;
-    const y = Math.sin(angle) * radius;
-    if (tooth === 0) heartWheelSpriteCtx.moveTo(x, y);
-    else heartWheelSpriteCtx.lineTo(x, y);
-  }
-  heartWheelSpriteCtx.closePath();
-  heartWheelSpriteCtx.fill();
-  heartWheelSpriteCtx.stroke();
-  heartWheelSpriteCtx.shadowBlur = 0;
-  heartWheelSpriteCtx.strokeStyle = "rgba(255, 235, 235, 0.94)";
-  heartWheelSpriteCtx.lineWidth = 1.4;
-  heartWheelSpriteCtx.beginPath();
-  heartWheelSpriteCtx.arc(0, 0, 5.5, 0, Math.PI * 2);
-  heartWheelSpriteCtx.stroke();
-  heartWheelSpriteCtx.beginPath();
-  heartWheelSpriteCtx.moveTo(-4.5, 0);
-  heartWheelSpriteCtx.lineTo(4.5, 0);
-  heartWheelSpriteCtx.moveTo(0, -4.5);
-  heartWheelSpriteCtx.lineTo(0, 4.5);
-  heartWheelSpriteCtx.stroke();
-  heartWheelSpriteCtx.fillStyle = "#ffd6da";
-  heartWheelSpriteCtx.beginPath();
-  heartWheelSpriteCtx.arc(0, 0, 1.8, 0, Math.PI * 2);
-  heartWheelSpriteCtx.fill();
   const replayCompositionCanvas = document.createElement("canvas");
   const replayCompositionCtx = replayCompositionCanvas.getContext("2d");
   const dom = {
@@ -5459,7 +5413,7 @@
     for (const target of getDamageableUnits()) {
       if (target.hp <= 0 || target.side === bottle.side || (!full && distance(bottle, target) > radius)) continue;
       const dealt = applySpecialDamage(target, damage, owner, "毒瓶爆裂", {
-        cantarellaContact: { x: target.x, y: target.y }, color: "#d493ff", noEnergy: true
+        hitContact: { x: target.x, y: target.y }, color: "#d493ff", noEnergy: true
       });
       if (dealt > 0 && target.hp > 0) applyCantarellaPoison(target, owner, owner.template.bottlePoisonStacks);
     }
@@ -5617,7 +5571,7 @@
       .forEach((candidate) => {
         const contact = { x: candidate.x, y: candidate.y };
         const dealt = applyDamage(candidate, owner.template.jellyAttackDamage, owner, "水母半圆击", {
-          cantarellaContact: contact,
+          hitContact: contact,
           color: "#c38fff",
           melee: true,
           noEnergy: true
@@ -5825,7 +5779,7 @@
           parasolAngle: Math.atan2(target.y - umbrella.y, target.x - umbrella.x)
         };
         const dealt = applyDamage(target, owner.template.attackDamage, owner, "伞击", {
-          cantarellaContact: contact,
+          hitContact: contact,
           color: "#d6c1ff",
           ranged: true
         });
@@ -6469,12 +6423,12 @@
     if (type === "green") {
       spawnHeartBamboos(owner);
       announce(`${owner.template.name} · 翠竹环心`, "#9ee38a", 1);
-      addLog(`${owner.template.name} 在身边培育 5 柄环绕自身旋转的细竹。`, "ability");
+      addLog(`${owner.template.name} 在施放点周围布下 ${owner.template.heartBambooCount} 柄固定的细竹。`, "ability");
       playSound("windup");
     } else if (type === "blue") {
       startHeartBlueLine(owner);
       announce(`${owner.template.name} · 纵线降临`, "#75bfff", 1);
-      addLog(`${owner.template.name} 记录当前纵向轴线，并生成一个半径 4 格的蓝色障碍。`, "ability");
+      addLog(`${owner.template.name} 锁定当前纵线，半径 ${owner.template.heartBlueRadius} 格的蓝色机关开始下落。`, "ability");
       playSound("timeStop");
     } else {
       spawnHeartLantern(owner);
@@ -6664,6 +6618,7 @@
       if (!target) continue;
       reflectHeartUnit(target, bamboo.x, bamboo.y, "#8ee17e");
       applySpecialDamage(target, bamboo.owner.template.heartBambooDamage, bamboo.owner, "心竹", {
+        hitContact: { x: target.x, y: target.y },
         color: "#8ee17e",
         noEnergy: true,
         quiet: true
@@ -6694,13 +6649,15 @@
         if ((obstacle.hitCooldowns.get(unit) || 0) > 0) return;
         if (Math.hypot(unit.x - obstacle.x, unit.y - obstacle.y) > obstacle.radius + unit.r) return;
         obstacle.hitCooldowns.set(unit, 1);
+        const contact = { x: unit.x, y: unit.y };
         reflectHeartUnit(unit, obstacle.x, obstacle.y, "#75bfff");
         applySpecialDamage(unit, obstacle.owner.template.heartBlueDamage, obstacle.owner, "心界障碍", {
+          hitContact: contact,
           color: "#75bfff",
           noEnergy: true,
           quiet: true
         });
-        spawnBurst(unit.x, unit.y, "#9bcfff", 18, 210);
+        spawnBurst(contact.x, contact.y, "#9bcfff", 18, 210);
       });
       if (obstacle.y > ARENA_SIZE - BOUNDARY) heartBlueObstacles.splice(index, 1);
       if (state !== "playing") break;
@@ -6725,12 +6682,14 @@
         unit.heartLanternSlowTimer = Math.max(unit.heartLanternSlowTimer || 0, 0.16);
         if ((lantern.damageCooldowns.get(unit) || 0) > 0) return;
         lantern.damageCooldowns.set(unit, lantern.owner.template.heartLanternTick);
+        const contact = { x: unit.x, y: unit.y };
         applySpecialDamage(unit, lantern.owner.template.heartLanternDamage, lantern.owner, "赤灯灼心", {
+          hitContact: contact,
           color: "#ff8d8d",
           noEnergy: true,
           quiet: true
         });
-        spawnBurst(unit.x, unit.y, "#ffb0a8", 12, 170);
+        spawnBurst(contact.x, contact.y, "#ffb0a8", 12, 170);
       });
       if (lantern.distanceTraveled >= perimeter * lantern.laps) heartLanterns.splice(index, 1);
       if (state !== "playing") break;
@@ -8261,7 +8220,7 @@
       spawnEnergyGain(source, recovery);
     }
     // A conductive rewind can move the target before hit feedback is emitted.
-    const contact = options.cantarellaContact || target;
+    const contact = options.hitContact || target;
     if (finalAmount > 0 && !options.noText) {
       spawnDamageText(contact.x, contact.y - target.r, Math.round(finalAmount), options.color || source?.template.color || "#ffffff", false, source?.template.id === "03", source?.template.id === "04");
     }
@@ -8288,7 +8247,7 @@
         size: 15,
         color: "#ffffff",
         type: "flash",
-        ...(options.cantarellaContact?.parasolAngle != null ? {
+        ...(options.hitContact?.parasolAngle != null ? {
           parasolImpact: {
             x: contact.x - target.r * Math.cos(contact.parasolAngle),
             y: contact.y - target.r * Math.sin(contact.parasolAngle),
@@ -8719,23 +8678,27 @@
         projectile.r
       );
       if (blockingBarrier) {
-        const hitX = projectile.x < blockingBarrier.x
-          ? blockingBarrier.x - blockingBarrier.halfWidth
-          : blockingBarrier.x + blockingBarrier.halfWidth;
         if (projectile.kind === "fireball") {
-          projectile.x = hitX;
+          projectile.x = projectile.x < blockingBarrier.x
+            ? blockingBarrier.x - blockingBarrier.halfWidth
+            : blockingBarrier.x + blockingBarrier.halfWidth;
           explodeFireball(projectile, false);
         } else {
+          const side = previousX < blockingBarrier.x ? -1 : 1;
+          const hitX = blockingBarrier.x + side * blockingBarrier.halfWidth;
+          const dx = projectile.x - previousX;
+          const fraction = dx ? clamp((hitX + side * projectile.r - previousX) / dx, 0, 1) : 0;
+          const hitY = previousY + (projectile.y - previousY) * fraction;
           effects.push({
             type: "impact",
             x: hitX,
-            y: projectile.y,
+            y: hitY,
             radius: projectile.r + 7,
             life: 0.24,
             maxLife: 0.24,
             color: "#ff8fa2"
           });
-          spawnBurst(hitX, projectile.y, "#ff9eaf", 12, 175);
+          spawnBurst(hitX, hitY, "#ff9eaf", 12, 175);
         }
         projectiles.splice(i, 1);
         continue;
@@ -8775,6 +8738,7 @@
         } else {
           const damageHandler = projectile.category === DAMAGE_CATEGORIES.SPECIAL ? applySpecialDamage : applyDamage;
           damageHandler(target, projectile.damage, projectile.owner, projectile.label || (projectile.kind === "brantShot" ? "船长手枪" : "弹丸"), {
+            ...(projectile.kind === "heartWheel" ? { hitContact: { x: target.x, y: target.y } } : {}),
             color: projectile.color,
             brantAttack: Boolean(projectile.brantAttack)
           });
@@ -9452,6 +9416,7 @@
     drawEffects(false);
     drawSigrikaImpact();
     jinhsiVfx.countdowns();
+    heartVfx.foreground();
     drawFloatingTexts();
     drawVoicePauseEffect();
     ctx.restore();
@@ -12853,228 +12818,632 @@
   }
 
   function drawHeartSystem() {
-    heartBlueLines.forEach((line) => {
-      const alpha = clamp(line.life / line.maxLife, 0, 1);
-      ctx.save();
-      const lineGradient = ctx.createLinearGradient(line.x - 9, 0, line.x + 9, 0);
-      lineGradient.addColorStop(0, "rgba(83, 167, 255, 0)");
-      lineGradient.addColorStop(0.46, `rgba(95, 184, 255, ${0.16 * alpha})`);
-      lineGradient.addColorStop(0.5, `rgba(168, 224, 255, ${0.82 * alpha})`);
-      lineGradient.addColorStop(0.54, `rgba(95, 184, 255, ${0.16 * alpha})`);
-      lineGradient.addColorStop(1, "rgba(83, 167, 255, 0)");
-      ctx.fillStyle = lineGradient;
-      ctx.fillRect(line.x - 10, BOUNDARY, 20, ARENA_SIZE - BOUNDARY * 2);
-      ctx.strokeStyle = `rgba(130, 211, 255, ${0.72 * alpha})`;
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([8, 9]);
-      ctx.lineDashOffset = -visualTime * 42;
-      ctx.beginPath();
-      ctx.moveTo(line.x, BOUNDARY);
-      ctx.lineTo(line.x, ARENA_SIZE - BOUNDARY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.restore();
-    });
-
-    heartBlueObstacles.forEach((obstacle) => {
-      const pulse = 1 + Math.sin(visualTime * 3.2 + obstacle.phase) * 0.035;
-      ctx.save();
-      ctx.translate(obstacle.x, obstacle.y);
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(0, 0, obstacle.radius * 0.45, 0, 0, obstacle.radius * 0.78 * pulse);
-      glow.addColorStop(0, "rgba(94, 186, 255, 0.04)");
-      glow.addColorStop(0.68, "rgba(86, 169, 255, 0.12)");
-      glow.addColorStop(0.9, "rgba(155, 222, 255, 0.3)");
-      glow.addColorStop(1, "rgba(108, 190, 255, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.radius * 0.82 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(174, 228, 255, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 8]);
-      ctx.lineDashOffset = -visualTime * 25;
-      ctx.beginPath();
-      ctx.arc(0, 0, obstacle.radius * 0.82, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.rotate(visualTime * 0.8 + obstacle.phase);
-      for (let index = 0; index < 3; index += 1) {
-        ctx.beginPath();
-        ctx.arc(0, 0, obstacle.radius * (0.28 + index * 0.16), index * 2.1, index * 2.1 + 1.5);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(214, 243, 255, 0.8)";
-      ctx.beginPath();
-      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    });
-
-    heartBamboos.forEach((bamboo) => {
-      const sway = Math.sin(visualTime * 2.2 + bamboo.phase) * 2;
-      ctx.save();
-      ctx.translate(bamboo.x, bamboo.y);
-      ctx.rotate(bamboo.angle * 0.12);
-      ctx.globalAlpha = 0.86;
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, bamboo.r * 2.2);
-      glow.addColorStop(0, "rgba(150, 238, 124, 0.24)");
-      glow.addColorStop(1, "rgba(83, 171, 86, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, bamboo.r * 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#91d97b";
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#79cf78";
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.moveTo(-2, 17);
-      ctx.quadraticCurveTo(sway, 1, sway * 0.7, -24);
-      ctx.stroke();
-      ctx.lineWidth = 1;
-      for (let index = 0; index < 3; index += 1) {
-        const y = -13 + index * 9;
-        const side = index % 2 ? 1 : -1;
-        ctx.beginPath();
-        ctx.ellipse(sway * 0.65 + side * 7, y, 6, 2.1, side * 0.55, 0, Math.PI * 2);
-        ctx.fillStyle = index % 2 ? "#b8ed9e" : "#8dd979";
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "rgba(215, 255, 196, 0.62)";
-      ctx.font = "700 6px 'Microsoft YaHei'";
-      ctx.textAlign = "center";
-      ctx.fillText("竹", 0, -31);
-      ctx.restore();
-    });
-
-    heartLanterns.forEach((lantern) => {
-      const bounds = heartSkillBounds(lantern.owner);
-      const perimeter = (bounds.maxX - bounds.minX + bounds.maxY - bounds.minY) * 2;
-      const progress = clamp(lantern.distanceTraveled / Math.max(1, perimeter * lantern.laps), 0, 1);
-      const radius = lantern.owner.template.heartLanternRadius * CELL_SIZE;
-      const alpha = clamp((1 - progress) * 8, 0.2, 1);
-      const bob = Math.sin(visualTime * 3.2 + lantern.phase) * 3;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const field = ctx.createRadialGradient(lantern.x, lantern.y, 4, lantern.x, lantern.y, radius);
-      field.addColorStop(0, `rgba(255, 123, 115, ${0.14 * alpha})`);
-      field.addColorStop(0.7, `rgba(255, 83, 91, ${0.07 * alpha})`);
-      field.addColorStop(0.94, `rgba(255, 205, 138, ${0.18 * alpha})`);
-      field.addColorStop(1, "rgba(255, 171, 120, 0)");
-      ctx.fillStyle = field;
-      ctx.beginPath();
-      ctx.arc(lantern.x, lantern.y, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = `rgba(255, 190, 166, ${0.34 * alpha})`;
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 8]);
-      ctx.lineDashOffset = -visualTime * 18;
-      ctx.beginPath();
-      ctx.arc(lantern.x, lantern.y, radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.translate(lantern.x, lantern.y + bob);
-      ctx.fillStyle = `rgba(255, 100, 102, ${0.94 * alpha})`;
-      ctx.strokeStyle = "rgba(255, 215, 163, 0.9)";
-      ctx.lineWidth = 1.4;
-      ctx.shadowColor = "#ff5d68";
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, 10, 14, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#ffd477";
-      ctx.fillRect(-7, -14, 14, 3);
-      ctx.fillRect(-6, 12, 12, 2);
-      ctx.strokeStyle = "rgba(255, 177, 137, 0.7)";
-      ctx.beginPath();
-      ctx.moveTo(0, 14);
-      ctx.quadraticCurveTo(5, 20, -1, 25);
-      ctx.stroke();
-      ctx.restore();
-    });
-
-    heartBarriers.forEach((barrier) => {
-      const alpha = clamp(barrier.life / barrier.maxLife, 0.16, 1);
-      const left = barrier.x - barrier.halfWidth;
-      const right = barrier.x + barrier.halfWidth;
-      ctx.save();
-      const lockedLeft = right;
-      const lockedWidth = ARENA_SIZE - BOUNDARY - lockedLeft;
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(lockedLeft, BOUNDARY, lockedWidth, ARENA_SIZE - BOUNDARY * 2);
-      ctx.clip();
-      const lockedShade = ctx.createLinearGradient(lockedLeft, 0, ARENA_SIZE - BOUNDARY, 0);
-      lockedShade.addColorStop(0, `rgba(75, 16, 35, ${0.3 * alpha})`);
-      lockedShade.addColorStop(0.55, `rgba(35, 9, 20, ${0.2 * alpha})`);
-      lockedShade.addColorStop(1, `rgba(10, 5, 12, ${0.3 * alpha})`);
-      ctx.fillStyle = lockedShade;
-      ctx.fillRect(lockedLeft, BOUNDARY, lockedWidth, ARENA_SIZE - BOUNDARY * 2);
-      ctx.strokeStyle = `rgba(255, 132, 153, ${0.52 * alpha})`;
-      ctx.lineWidth = 1.35;
-      ctx.setLineDash([8, 10]);
-      ctx.lineDashOffset = visualTime * 28;
-      for (let offset = -ARENA_SIZE; offset <= lockedWidth + ARENA_SIZE; offset += 38) {
-        ctx.beginPath();
-        ctx.moveTo(lockedLeft + offset, BOUNDARY);
-        ctx.lineTo(lockedLeft + offset + ARENA_SIZE, ARENA_SIZE - BOUNDARY);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = `rgba(255, 187, 169, ${0.36 * alpha})`;
-      ctx.setLineDash([4, 13]);
-      ctx.lineDashOffset = -visualTime * 22;
-      for (let y = BOUNDARY + 28; y < ARENA_SIZE - BOUNDARY; y += 46) {
-        ctx.beginPath();
-        ctx.moveTo(lockedLeft, y);
-        ctx.lineTo(ARENA_SIZE - BOUNDARY, y);
-        ctx.stroke();
-      }
-      ctx.setLineDash([]);
-      ctx.fillStyle = `rgba(255, 216, 202, ${0.78 * alpha})`;
-      ctx.font = "900 14px 'Microsoft YaHei'";
-      ctx.textAlign = "center";
-      ctx.fillText("封锁区域", lockedLeft + lockedWidth / 2, ARENA_SIZE / 2 - 6);
-      ctx.font = "800 9px 'Trebuchet MS'";
-      ctx.fillText("NO ENTRY", lockedLeft + lockedWidth / 2, ARENA_SIZE / 2 + 12);
-      ctx.restore();
-      const barrierGradient = ctx.createLinearGradient(left, 0, right, 0);
-      barrierGradient.addColorStop(0, "rgba(255, 106, 127, 0)");
-      barrierGradient.addColorStop(0.24, `rgba(255, 106, 127, ${0.18 * alpha})`);
-      barrierGradient.addColorStop(0.5, `rgba(255, 224, 175, ${0.46 * alpha})`);
-      barrierGradient.addColorStop(0.76, `rgba(255, 106, 127, ${0.18 * alpha})`);
-      barrierGradient.addColorStop(1, "rgba(255, 106, 127, 0)");
-      ctx.fillStyle = barrierGradient;
-      ctx.fillRect(left - 10, BOUNDARY, barrier.halfWidth * 2 + 20, ARENA_SIZE - BOUNDARY * 2);
-      ctx.strokeStyle = `rgba(255, 213, 179, ${0.9 * alpha})`;
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#ff667e";
-      ctx.shadowBlur = 18;
-      ctx.beginPath();
-      ctx.moveTo(barrier.x, BOUNDARY);
-      ctx.lineTo(barrier.x, ARENA_SIZE - BOUNDARY);
-      ctx.stroke();
-      ctx.strokeStyle = `rgba(255, 115, 132, ${0.52 * alpha})`;
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([7, 9]);
-      ctx.lineDashOffset = -visualTime * 34;
-      ctx.beginPath();
-      ctx.moveTo(left, BOUNDARY);
-      ctx.lineTo(left, ARENA_SIZE - BOUNDARY);
-      ctx.moveTo(right, BOUNDARY);
-      ctx.lineTo(right, ARENA_SIZE - BOUNDARY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = `rgba(255, 229, 188, ${0.72 * alpha})`;
-      ctx.font = "800 8px 'Microsoft YaHei'";
-      ctx.textAlign = "center";
-      ctx.fillText(`心界屏障 ${Math.ceil(barrier.life)}s`, barrier.x, BOUNDARY + 16);
-      ctx.restore();
-    });
+    heartVfx.world();
   }
+
+  // 09 · 心。整个模块只读对局对象，所有装饰均由现有位置、阶段和时钟驱动。
+  const heartVfx = (() => {
+    const {sin,cos,PI:pi} = Math, tau=2*pi, mid=ARENA_SIZE/2, far=ARENA_SIZE-BOUNDARY;
+    const ink="#241223", red="#ea294a", vermilion="#ff5353", blush="#ff96a5", gold="#ffca79", ivory="#fff3cf";
+    const jade="#4fd69b", mint="#c4ffbc", cyan="#9ef6ff", azure="#459dff";
+    const tint=colorWithAlpha, unit=v=>clamp(v,0,1), out=v=>1-(1-unit(v))**3, sides=[-1,1];
+    const motes=new Set(["#ff5b73","#ff6b83","#b8f3a6","#9bcfff","#ffb0a8","#ff9eaf"]);
+    const labels=new Set(["#ff5b73","#8ee17e","#75bfff","#ff8d8d"]);
+    const rings=new Set(["#ff9cad","#88dd79","#8ee17e","#75bfff","#ff8191","#ff9aaa","#ff6f84"]);
+    function fill(c) { ctx.fillStyle=c;ctx.fill(); }
+    function line(c,w) { ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke(); }
+    function path(...xy) {
+      ctx.beginPath();ctx.moveTo(xy[0],xy[1]);
+      for(let i=2;i<xy.length;i+=2)ctx.lineTo(xy[i],xy[i+1]);
+    }
+    function oval(x,y,r,h=r,a=0,start=0,end=tau) {
+      ctx.beginPath();ctx.ellipse(x,y,r,h,a,start,end);
+    }
+    function ramp(x,y,ex,ey,...colors) {
+      const g=ctx.createLinearGradient(x,y,ex,ey);
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));return g;
+    }
+    function glow(x,y,r,c,k) {
+      const g=ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,tint(c,k));g.addColorStop(0.42,tint(c,k*0.45));g.addColorStop(1,tint(c,0));
+      ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r);
+    }
+    function diamond(x,y,rx,ry,c,a=0,edge) {
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);
+      path(0,-ry,rx,0,0,ry,-rx,0);ctx.closePath();fill(c);
+      if(edge)line(edge,1);ctx.restore();
+    }
+    function star(x,y,r,c,a=0) {
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);
+      path(0,-r);ctx.quadraticCurveTo(0.09*r,-0.08*r,0.72*r,0);
+      ctx.quadraticCurveTo(0.09*r,0.08*r,0,r);ctx.quadraticCurveTo(-0.09*r,0.08*r,-0.72*r,0);
+      ctx.quadraticCurveTo(-0.09*r,-0.08*r,0,-r);fill(c);ctx.restore();
+    }
+    function band(r,a,span,w,c) {
+      ctx.save();ctx.rotate(a);ctx.beginPath();ctx.arc(0,0,r,0,span);
+      for(let i=15;i>=0;i--) {
+        const v=i/16,d=r-w*sin(v*pi)*(1.36-v*0.7);
+        ctx.lineTo(d*cos(v*span),d*sin(v*span));
+      }
+      ctx.closePath();fill(c);ctx.restore();
+    }
+    function leaf(x,y,length,w,a,c,vein=false) {
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);
+      path(0,0);ctx.bezierCurveTo(0.28*length,-w,0.62*length,-w*0.91,length,-w*0.41);
+      ctx.quadraticCurveTo(length*0.67,-w*0.3,length*0.46,w*0.17);
+      ctx.quadraticCurveTo(length*0.16,w*0.51,0,0);fill(c);
+      if(vein){path(0,0);ctx.quadraticCurveTo(length*0.46,-w*0.5,length*0.91,-w*0.42);line("#fffbc5a4",0.53);}
+      ctx.restore();
+    }
+    function blossom(x,y,r,a,c) {
+      ctx.save();ctx.translate(x,y);ctx.rotate(a);
+      for(let i=0;i<5;i++) {
+        path(0,0);ctx.bezierCurveTo(-0.54*r,-0.55*r,-0.22*r,-0.97*r,0,-r);
+        ctx.bezierCurveTo(0.21*r,-0.96*r,0.56*r,-0.57*r,0,0);fill(c);ctx.rotate(tau/5);
+      }
+      oval(0,0,r*0.26);fill(ink);star(0,0,r*0.4,ivory);ctx.restore();
+    }
+    // The red wheels are drawn at the projectile, never at its intended target.
+    function wheel(u) {
+      const r=u.r, t=visualTime, spin=t*8.25+u.phase;
+      const delay=u.owner.template.heartWheelDelay, q=unit(1-u.delay/delay);
+      const flight=unit((u.owner.template.heartWheelLife-u.life-delay)*11);
+      ctx.save();ctx.globalCompositeOperation="source-over";ctx.shadowBlur=0;
+      ctx.translate(u.x,u.y);ctx.rotate(Math.atan2(u.vy,u.vx));
+      if(u.activated && flight>0) {
+        const len=flight*Math.min(62,Math.hypot(u.vx,u.vy)*0.106);
+        const sway=sin(11*t+u.phase)*3.2;
+        const ribbon=ramp(-len,0,1,0,"#ed133700","#d4214477","#ff5c69dd","#fff0b8");
+        path(-len,sway);ctx.bezierCurveTo(-len*0.61,-5,-23,-3,0,-5);
+        ctx.lineTo(0,5);ctx.bezierCurveTo(-20,2,-len*0.52,5,-len,sway);
+        fill(ribbon);
+        for(const s of sides) {
+          path(-len,sway+s*4);ctx.bezierCurveTo(-len*0.4,-s*5,-15,s*9,0,s*3);
+          line(ramp(-len,0,0,0,"#ffe28d00",s<0?blush:gold,ivory),0.93);
+        }
+      }
+      ctx.rotate(spin);ctx.scale(0.76+0.24*q,0.76+0.24*q);
+      glow(0,0,r*2.8,red,0.75);
+      oval(0,0,r);fill("#490f29cb");line("#ff3359",2.6);
+      oval(0,0,r*0.67);line(ivory,0.97);
+      for(let i=0;i<6;i++) {
+        path(-1,-r*0.84);ctx.quadraticCurveTo(0.7,-r*1.37,r*0.81,-r*1.4);
+        ctx.quadraticCurveTo(r*0.32,-r*1.16,r*0.51,-r*0.78);
+        fill(i%2?"#ff6570":"#fc384d");
+        path(-1,-r*0.92);ctx.quadraticCurveTo(1,-r*1.37,r*0.8,-r*1.4);line(i%2?ivory:gold,0.93);
+        ctx.rotate(pi/3);
+      }
+      blossom(0,0,r*0.58,-spin*1.5,gold);star(0,0,3.8,ivory,-spin);
+      if(!u.activated) {
+        oval(0,0,r+5,r+5,0,0,q*tau);line("#ffe0a3",1);
+        star(0,-r-5,4,ivory);
+      }
+      ctx.restore();
+    }
+    function bamboo(b) {
+      const t=visualTime+b.phase,r=b.r, s=clamp(r/16,0.8,1.1);
+      ctx.save();ctx.translate(b.x,b.y);
+      glow(0,0,r*1.92,jade,0.4);
+      oval(0,0,r);fill("#10373587");line("#a1ffbfbb",1.24);
+      for(let i=0;i<3;i++)band(r-2,t*0.4+i*tau/3,1.65,2.35,i===1?ivory:jade);
+      oval(0,5,r*0.76,r*0.26);fill("#06352caf");line("#9ff49c99",0.92);
+      ctx.scale(s,s);ctx.lineCap="round";
+      const wind=sin(t*1.85)*0.052+cos(b.angle)*0.15;
+      ctx.rotate(wind);
+      const shaft=ramp(-4,0,4,0,"#095042","#43ac71","#cdffa6","#3fbc83","#116656");
+      for(let j=0;j<3;j++) {
+        const y=7-13*j;
+        path(-3.9,y,-3.55,y-12,3.55,y-12,3.9,y);ctx.closePath();fill(shaft);line("#123e34",0.72);
+        oval(0,y-12.5,4.52,1.32);fill("#153d34");line(mint,0.83);
+        path(-3.7,y-10.7,3.6,y-10.7);line("#dce884",0.95);
+      }
+      for(let i=0;i<3;i++) {
+        const sign=i===1?-1:1,y=-5-i*12;
+        ctx.save();ctx.translate(0,y);ctx.scale(sign,1);ctx.rotate(0.09*sin(t*2.76+i)-0.07*i);
+        path(0,0);ctx.quadraticCurveTo(9,-10,18,-8);line("#aee796",1.05);
+        leaf(6,-5,14,4.3,-1+i*0.13,mint,true);
+        leaf(10,-7,15,4.9,-0.27,"#69da91",true);
+        leaf(13,-8,13,4.5,0.72+0.16*sin(t*2),jade,true);
+        ctx.restore();
+      }
+      path(-4,0,4,-3);line("#ffdd88",1.55);diamond(0,-1,2.1,3.3,"#b03830",0,ivory);
+      for(let i=0;i<3;i++) {
+        const p=(t*0.32+0.33*i)%1;
+        star(14*sin(4*p+i*3),4-38*p,2.8*sin(pi*p),ivory,t*0.53);
+      }
+      ctx.restore();
+    }
+    function axis(o) {
+      const t=visualTime+o.phase, fade=0.45+0.55*unit(o.life/0.38);
+      const h=far-BOUNDARY;
+      ctx.save();ctx.translate(o.x,BOUNDARY);ctx.globalAlpha*=fade;
+      ctx.fillStyle=ramp(-15,0,15,0,"#2f82ff00","#578cfa22","#b0f5ff8b","#418bfa25","#4196ff00");
+      ctx.fillRect(-15,0,30,h);
+      ctx.setLineDash([8,9]);ctx.lineDashOffset=-t*48;
+      path(0,0,0,h);line("#affaffce",1.32);ctx.setLineDash([]);
+      for(let i=0;i<9;i++) {
+        const y=((i/9+t*0.21)%1)*h;
+        path(-5,y,0,y+6,5,y);line("#8cf1ffc0",1.23);
+      }
+      const pulse=1-unit(o.spawnClock);
+      for(const s of sides) {
+        path(s*27,1,s*9,1,0,10);line("#498bdc",4);line(cyan,1.24);
+        diamond(s*30,1,3,3,ivory);
+      }
+      diamond(0,2,6,10,"#224d85",0,cyan);
+      if(o.life>o.spawnClock)star(0,2,6+10*pulse,ivory);
+      ctx.restore();
+    }
+    function blue(o) {
+      const t=visualTime+o.phase,r=o.radius;
+      ctx.save();ctx.translate(o.x,o.y);
+      const l=Math.min(o.y-BOUNDARY,1.66*r);
+      if(l>2) {
+        const flow=ramp(0,-l,0,0,"#4fcbff00","#3d9bff39","#6de6ffab");
+        for(let i=-2;i<=2;i++) {
+          const x=r*i*0.31;
+          path(x,-l,x-0.12*r,0,x+0.12*r,0);fill(flow);
+          path(x,-l,x,0);line(flow,1.12);
+        }
+      }
+      const g=ctx.createRadialGradient(0,0,0,0,0,r);
+      g.addColorStop(0,"#9bffff99");g.addColorStop(0.34,"#387be579");
+      g.addColorStop(0.77,"#142e6caa");g.addColorStop(0.94,"#459effad");g.addColorStop(1,"#9af9ffbf");
+      oval(0,0,r);fill(g);line("#132850",4);line(cyan,2.1);
+      const sheen=ramp(-r,0,r,0,azure,cyan,ivory,cyan,azure);
+      for(let i=0;i<6;i++) {
+        const a=t*1.37+i*pi/3;
+        band(r*0.94,a,0.94,r*0.089,sheen);
+        const b=i*pi/3-t*0.89;
+        diamond(cos(b)*r*0.78,sin(b)*r*0.78,3,5,"#225cb4",b,cyan);
+      }
+      oval(0,0,r*0.78);line("#92deffcc",1);
+      ctx.save();ctx.rotate(t*0.78);
+      for(let i=0;i<4;i++) {
+        path(0,-r*0.63,r*0.55,-r*0.34,r*0.35,-r*0.31,r*0.27,-r*0.09);
+        line("#7ceaffc7",1.05);ctx.rotate(pi/2);
+      }
+      ctx.restore();
+      for(const s of sides) {
+        path(0,r*0.52,s*r*0.38,-r*0.26,s*r*0.15,-r*0.15,0,-r*0.54);ctx.closePath();
+        fill(s>0?"#327dcd":"#69cfff");line(s>0?cyan:ivory,1.43);
+      }
+      diamond(0,0,r*0.15,r*0.31,"#14397e",0,ivory);
+      star(0,0,r*0.25,cyan);
+      for(let i=0;i<3;i++) {
+        const v=(t*1.77+i/3)%1;
+        path(-r*0.29,r*(0.35+0.3*v),0,r*(0.57+0.3*v),r*0.29,r*(0.35+0.3*v));
+        line(tint(ivory,sin(pi*v)*0.87),1.9);
+      }
+      ctx.restore();
+    }
+    // The same hollow flame is used on the lantern, the moon and the dividers.
+    function flame(x,y,r,c) {
+      ctx.save();ctx.translate(x,y);ctx.scale(r,r);
+      path(0,-1);ctx.bezierCurveTo(-0.44,-0.32,-0.31,-0.15,0,0.84);
+      ctx.bezierCurveTo(0.32,-0.15,0.42,-0.32,0,-1);
+      ctx.moveTo(0,-0.61);ctx.bezierCurveTo(0.13,-0.23,0.13,-0.12,0,0.28);
+      ctx.bezierCurveTo(-0.13,-0.12,-0.13,-0.23,0,-0.61);
+      ctx.fillStyle=c;ctx.fill("evenodd");
+      for(const s of sides) {
+        path(s*0.51,-0.47);ctx.quadraticCurveTo(s*0.52,0.13,0,1.12);ctx.quadraticCurveTo(s*0.26,0.17,s*0.51,-0.47);fill(c);
+      }
+      ctx.restore();
+    }
+    function lantern(l) {
+      const t=visualTime+l.phase, r=l.owner.template.heartLanternRadius*CELL_SIZE;
+      const bounds=heartSkillBounds(l.owner);
+      const tail=Math.min(l.distanceTraveled,96);
+      ctx.save();
+      // The radius is measured from the lamp's actual position. Only the silk tassel sways.
+      ctx.save();ctx.beginPath();ctx.rect(BOUNDARY,BOUNDARY,far-BOUNDARY,far-BOUNDARY);ctx.clip();
+      ctx.translate(l.x,l.y);
+      const light=ctx.createRadialGradient(0,0,0,0,0,r);
+      light.addColorStop(0,"#ff883647");light.addColorStop(0.49,"#ff584024");
+      light.addColorStop(0.88,"#f7253e23");light.addColorStop(1,"#ff914159");
+      oval(0,0,r);fill(light);line("#813024a3",4);line("#ffbc70",1.85);
+      oval(0,0,r-5);line("#ff99908c",1);
+      const n=LOW_POWER_DEVICE?16:24;
+      for(let i=0;i<n;i++) {
+        const a=t*0.18+tau*i/n;
+        if(i%3===0) {
+          band(r-8,a,0.62,3.4,"#ff926da9");
+          diamond(cos(a)*r,sin(a)*r,8,3.5,"#c23a2b",a,ivory);
+          star(cos(a)*r,sin(a)*r,3,ivory,a);
+        } else {
+          const p=(t*0.57+i*0.726)%1;
+          const d=r*(0.34+0.62*p);
+          diamond(d*cos(a),d*sin(a),4.9*sin(pi*p),1.25,i%2?gold:blush,a);
+        }
+      }
+      ctx.restore();
+      if(tail>1) {
+        for(let i=0;i<3;i++) {
+          ctx.beginPath();
+          for(let j=0;j<=16;j++) {
+            const q=j/16, pos=heartBorderPoint(l.borderDistance-l.direction*tail*q,bounds);
+            const x=pos.x+sin(q*6-t*4+i)*q*9+(i-1)*3, y=pos.y+cos(q*6-t*4+i)*q*9;
+            if(j)ctx.lineTo(x,y);else ctx.moveTo(x,y);
+          }
+          line(i===1?"#ff4e4094":"#ffcf858c",i===1?3:0.97);
+        }
+        for(let i=0;i<8;i++) {
+          const p=(t*1.6+i*0.618)%1, pos=heartBorderPoint(l.borderDistance-l.direction*tail*p,bounds);
+          star(pos.x+11*sin(i+t),pos.y-9*p+6*cos(i*3),3.41*sin(pi*p),i%2?ivory:gold,t);
+        }
+      }
+      ctx.translate(l.x,l.y);glow(0,0,58,"#ff6333",0.72+0.09*cos(5*t));
+      ctx.rotate(0.079*sin(t*3.6));ctx.lineJoin="round";
+      const cord=sin(t*4.2)*4;
+      path(0,14);ctx.quadraticCurveTo(cord,19,cord,23);line(gold,1.1);
+      diamond(cord,23,3,4,red,0,gold);
+      for(let i=-2;i<=2;i++) {
+        path(cord,26);ctx.quadraticCurveTo(cord+i,29,2*cord+i*1.3,33-Math.abs(i));
+        line(i%2?gold:vermilion,1.24);
+      }
+      oval(0,-17,5,7);line(gold,1.16);
+      path(-11,-16,-16,-9,-13,11,-8,16,8,16,13,11,16,-9,11,-16);
+      ctx.closePath();fill(ramp(-16,0,16,0,"#940f24","#ef3f28","#ffbe55","#f03c27","#841328"));line("#ffebaa",1.36);
+      for(const s of sides) {
+        path(s*6,-15,s*9,-9,s*7,11,s*5,15);line("#661325",1.45);
+        path(s*6,-15,s*9,-9,s*7,11,s*5,15);line(gold,0.74);
+        path(s*13,-7,s*10,9);line("#ffb954",0.9);
+      }
+      for(let i=0;i<6;i++) {path(-12,-7+3.24*i,12,-7+3.24*i);line("#ffcc7940",0.7);}
+      for(const s of sides) {
+        const y=s*15;
+        ctx.fillStyle=ink;ctx.fillRect(-11,y-1.9,22,3.8);
+        path(-12,y,12,y);line(gold,1.24);
+      }
+      diamond(0,0,8,12,"#a71926",0,gold);flame(0,0,8.9,ivory);
+      star(8,-12,4+1.8*sin(t*2),ivory,0.45);ctx.restore();
+    }
+    function slow(u) {
+      const k=unit(u.heartLanternSlowTimer/0.16),tiny=!!u.isJellyfish,t=visualTime;
+      const r=u.r+(tiny?5:8);
+      ctx.save();ctx.translate(u.x,u.y);ctx.globalAlpha*=k;
+      oval(0,0,r);line("#fc786658",1.72);
+      for(let j=0;j<3;j++) {
+        const a=-t*1.2+j*tau/3;
+        band(r,a,1.64,2.7,"#ff765d");diamond(r*cos(a),r*sin(a),3.5,2,gold,a);
+      }
+      if(!tiny) {
+        const otherBadge = u.cantarellaPoisonStacks || u.cantarellaDreamed || u.cantarellaFear;
+        let y = -r - 10 - (otherBadge ? 19 : 0);
+        if (u.y + y < BOUNDARY + 8) {
+          y = r + 12 + (otherBadge && u.y - u.r - 26 < BOUNDARY ? 19 : 0);
+        }
+        const x = clamp(u.x, BOUNDARY + 34, far - 34) - u.x;
+        replayRoundedRect(ctx,x-34,y-7,68,14,7);fill("#39101eee");line("#ff947f",0.85);
+        ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 9px sans-serif";
+        ctx.fillStyle="#ffe7b3";ctx.fillText("赤灯减速 "+Math.round(100*u.heartLanternSlow)+"%",x,y);
+      }
+      ctx.restore();
+    }
+    // A running fox made of vermilion silk, with a white-hot spine and trailing fur.
+    const foxBody=new Path2D("M-100 -1 Q-89 -6 -87 -12 L-76 -19 L-69 -37 Q-62 -32 -62 -24 L-43 -39 L-51 -17 Q-37 -23 -24 -15 Q-2 -25 21 -12 Q38 -3 50 -14 Q41 0 31 5 Q45 9 61 20 Q69 23 80 20 L72 27 Q52 28 26 16 L43 28 L28 24 Q9 9 -3 11 L4 6 Q-16 14 -35 10 Q-54 18 -80 16 L-91 20 L-88 14 Q-74 11 -62 9 L-48 1 L-64 2 L-74 6 L-86 5 Z");
+    const foxMane=new Path2D("M-15 -15 Q-30 -10 -42 -15 L-34 -12 L-57 -11 L-48 -8 L-67 -7 Q-50 -3 -38 -2 L-48 5 Q-38 3 -30 1 L-38 8 Q-16 2 0 5 L-13 -1 Q1 0 15 -5 Q3 -14 -15 -15Z");
+    function fox(x,y,size,t,a) {
+      ctx.save();ctx.translate(x,y);ctx.scale(size,size);ctx.rotate(a);ctx.lineJoin="round";
+      glow(-34,-4,66,red,0.67);
+      for(let j=0;j<4;j++) {
+        const f=sin(4.4*t+j*1.83), y0=-12+j*7, y1=-54+j*27+11*f;
+        const x1=114-12*cos(j*3.8+t*2);
+        path(12,y0);ctx.bezierCurveTo(53,-49+18*j+14*f,65,y1+24,x1,y1);
+        ctx.bezierCurveTo(x1-38,y1+36,51,-30+j*21+17*f,15,y0+11);
+        fill(ramp(14,0,x1,0,"#ffbaba","#fb1349","#ae042d","#f944410d"));line("#ffbd7987",0.96);
+        path(23,y0+2);ctx.bezierCurveTo(51,-43+18*j+13*f,65,y1+28,x1-5,y1+4);
+        line(j===1?ivory:"#ff9a90",1.28);
+      }
+      ctx.fillStyle=ramp(0,-26,0,24,"#a8002b","#f11b45","#ff5072","#ad052b");ctx.fill(foxBody);
+      ctx.strokeStyle="#ffc477";ctx.lineWidth=1.34;ctx.stroke(foxBody);
+      ctx.fillStyle=ramp(-65,0,20,0,"#ff507a",ivory,"#fffaf3","#ff89a4");ctx.fill(foxMane);
+      path(-62,-21,-48,-33,-55,-18);fill("#581125");
+      path(-96,-1,-102,-1,-97,2);fill(ink);
+      path(-87,-9,-74,-13,-79,-8);fill("#4e0c26");
+      path(-86,-9,-76,-12,-80,-8);fill(ivory);
+      star(-81,-10,4.7,"#fff3e1",1.17);
+      path(-69,-13,-65,-6,-59,-5);line(gold,1.05);
+      path(-69,-33,-64,-23,-70,-25);fill("#ff7390");
+      path(-48,-11);ctx.bezierCurveTo(-27,-28,-10,-30,8,-20);
+      ctx.bezierCurveTo(-4,-25,-17,-21,-24,-17);fill("#ff4877");line("#ffc281",0.8);
+      path(-53,3,-37,7,-17,3,-36,11,-55,7);fill("#ffc9ba");
+      path(-4,9);ctx.bezierCurveTo(22,14,40,42,76,31);line("#ffba8e",1.1);
+      path(-59,4,-71,6,-82,9,-87,14,-77,12,-66,11,-46,5);fill("#f54455");line("#ffac75",0.87);
+      ctx.restore();
+    }
+    // Architecture on the sealed side. Tower silhouettes are stable in replays.
+    function spire(x,y,h,w,c,lit) {
+      ctx.save();ctx.translate(x,y);ctx.scale(w/40,h/100);
+      ctx.fillStyle=c;ctx.fillRect(-11,24,22,77);
+      ctx.fillStyle="#ffc37735";ctx.fillRect(-10,25,4,75);
+      path(0,1,0,29);line(lit,0.86);
+      diamond(0,10,1.24,4,lit);
+      for(let j=0;j<3;j++) {
+        const r=15+j*3.5,v=18+j*21;
+        ctx.fillStyle=c;ctx.fillRect(-r*0.63,v+5,r*1.26,19);
+        path(-r,v+6);ctx.quadraticCurveTo(-r*0.6,v+9,0,v-4);ctx.quadraticCurveTo(r*0.6,v+9,r,v+6);
+        ctx.lineTo(r*0.7,v+11);ctx.lineTo(-r*0.7,v+11);ctx.closePath();fill(c);
+        path(-r,v+5);ctx.quadraticCurveTo(0,v+12,r,v+5);line(lit,0.72);
+        ctx.fillStyle=lit;
+        for(let k=-2;k<=2;k++)ctx.fillRect(k*r*0.2,v+12,1.48,4+(k%2===0?1:0));
+      }
+      ctx.restore();
+    }
+    function skyline(w,h,reveal) {
+      for(const s of sides) {
+        ctx.save();ctx.translate(0,s===1?h:0);ctx.scale(1,-s);
+        for(let layer=0;layer<2;layer++) {
+          const n=layer?7:12;
+          for(let j=0;j<n;j++) {
+            const x=(j+0.45)*w/n+7*sin(j*3+s),peak=0.5+0.5*sin(j*4.72+s*2.29+layer*3.61);
+            const length=(layer?62+114*peak:106+127*peak)*reveal*(s===1?1:0.85);
+            if(length<1)continue;
+            const color=layer?"#291426":"#682536";
+            if(j%3===1 || (layer && j%2===1)) {
+              ctx.save();ctx.translate(x,length);ctx.scale(1,-1);
+              spire(0,0,length+1,layer?54:31,color,layer?"#ffbe629d":"#ffc5767f");ctx.restore();
+            } else {
+              const d=layer?23:14;
+              ctx.fillStyle=color;ctx.fillRect(x-d,0,d*2,length);
+              ctx.fillStyle="#f1914f61";ctx.fillRect(x-d,0,1.7,length);
+              ctx.fillStyle="#f3915c37";ctx.fillRect(x+2,0,d*0.34,length);
+              for(let i=0;i<3;i++) {
+                ctx.fillStyle="#ffbf775e";ctx.fillRect(x-d-2,length*(0.95-0.07*i),d*2+4,1);
+              }
+              diamond(x,length,3,7,gold);
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+    function sealed(b) {
+      const t=visualTime,age=b.maxLife-b.life,x=b.x+b.halfWidth,w=far-x,h=far-BOUNDARY;
+      const rise=out(age/0.86),v=0.5+0.5*sin(t*1.76);
+      ctx.save();ctx.translate(x,BOUNDARY);ctx.beginPath();ctx.rect(0,0,w,h);ctx.clip();
+      const sunset=ramp(0,0,0,h,"#230f22","#5e152c","#ad392d","#ec9549","#822333","#44142c","#211122");
+      ctx.globalAlpha*=0.9;ctx.fillStyle=sunset;ctx.fillRect(0,0,w,h);
+      const cx=w*0.5,cy=h*0.47;
+      glow(cx,cy,w*0.68,gold,0.33+0.23*v);
+      const size=75+18*rise;
+      oval(cx,cy,size);fill(ramp(0,cy-size,0,cy+size,"#ffde8c","#f9a345","#ff785a"));line(ivory,1.4);
+      oval(cx,cy,size+5);line("#ffd595b0",0.92);
+      for(let i=0;i<8;i++) {
+        const a=i*pi/4+0.13*t;
+        oval(cx,cy,size+11,size+11,0,a,a+0.62);line("#ffe4a6bd",1.25);
+        diamond(cx+cos(a)*(size+11),cy+sin(a)*(size+11),4,2,ivory,a);
+      }
+      for(let j=0;j<12;j++) {
+        const y=h*(0.26+0.043*j),k=sin(3.74*j+t*0.2),d=w*(0.26+0.31*(k+1));
+        ctx.fillStyle=ramp(d-196,0,d+136,0,"#ffedbf00","#ffefd391","#ffedbf00");
+        ctx.fillRect(d-196,y,332,0.9+2.1*(j%3));
+      }
+      skyline(w,h,rise);
+      // The original dashed no-entry hatch remains visible through the artwork.
+      ctx.setLineDash([7,11]);ctx.lineDashOffset=-t*16;
+      for(let i=-h;i<w;i+=35) {path(i,0,i+h,h);line("#ffebc245",1.17);}
+      ctx.setLineDash([]);
+      const n=LOW_POWER_DEVICE?13:26;
+      for(let i=0;i<n;i++) {
+        const p=(t*0.087+i*0.638)%1;
+        star(w*(0.5+0.48*sin(i*7.91+0.33*t)),h*(1-p),sin(pi*p)*(2+i%4),i%3===0?ivory:gold,t*0.27);
+      }
+      const y=cy+7*sin(2.4*t);
+      fox(cx-9+28*(1-rise),y,0.9+0.13*rise,t,0.12*sin(1.45*t));
+      ctx.restore();
+    }
+    function sealTitle(b) {
+      const x=b.x+b.halfWidth;
+      ctx.save();ctx.translate((x+far)*0.5,BOUNDARY+(far-BOUNDARY)*0.47+85);ctx.lineJoin="round";
+      path(-69,0,-52,-13,52,-13,69,0,52,13,-52,13);ctx.closePath();fill("#3c101fef");line(gold,1.28);
+      for(const s of sides)diamond(s*51,0,3,5,ivory);
+      ctx.font="900 14px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillStyle=ivory;ctx.fillText("封 锁 区 域",0,0);
+      ctx.restore();
+    }
+    function wall(b) {
+      const w=b.halfWidth,x=b.x,h=far-BOUNDARY,t=visualTime;
+      const age=b.maxLife-b.life, pulse=1-out(age/0.8);
+      ctx.save();ctx.translate(x,BOUNDARY);
+      ctx.fillStyle=ramp(-43,0,43,0,"#ff353700","#ff5a4f62","#ffde95b8","#f839416a","#ff353700");
+      ctx.fillRect(-43,0,86,h);
+      ctx.fillStyle=ramp(-w,0,w,0,"#ffc573","#861928","#f22e3a","#961026","#ffb36d");
+      ctx.fillRect(-w,0,2*w,h);
+      for(const s of sides) {
+        path(s*w,0,s*w,h);line("#fff1ad",2.75);
+        path(s*(w-3),0,s*(w-3),h);line("#58102d",1.4);
+      }
+      path(0,0,0,h);line("#fff1cb",1.14+1.9*pulse);
+      ctx.save();ctx.beginPath();ctx.rect(-w-6,0,2*w+12,h);ctx.clip();
+      for(let i=-1;i<=12;i++) {
+        const y=i*h/12+((t*27)%(h/12));
+        diamond(0,y,w*0.7,24,"#740e26",0,gold);diamond(0,y,3.8,13,vermilion);
+        star(0,y,7,ivory);
+      }
+      ctx.restore();
+      for(let j=0;j<5;j++) {
+        const y=h*j/4;
+        ctx.save();ctx.translate(0,y);ctx.scale(1,j===4?-1:1);
+        diamond(0,0,14,20,ink,0,gold);
+        if(j%2===0)flame(0,-1,12,ivory);
+        else blossom(0,0,10,t*0.84,gold);
+        ctx.restore();
+      }
+      if(pulse>0.001) {
+        const d=62*pulse+4;
+        ctx.fillStyle=ramp(-d,0,d,0,"#ff764400",tint(ivory,pulse),"#ff764400");
+        ctx.fillRect(-d,0,d*2,h);
+      }
+      // Only draw a small glint when a visible body is actually against the wall.
+      for(const u of [...getActiveFighters(),...cantarellaJellies,...summonUnits]) {
+        if(u.hp<=0 || u.jinhsiAirborne || u.vortexLockTimer>0)continue;
+        const gap=x-w-u.x-heartBarrierUnitRadius(u);
+        if(gap<0 || gap>1.1)continue;
+        glow(-w,u.y-BOUNDARY,32,gold,0.72);star(-w,u.y-BOUNDARY,21,ivory,0.18);
+      }
+      ctx.restore();
+    }
+    function windup(f) {
+      const p=unit(1-f.heartBarrierWindup),t=visualTime, r=50+24*p;
+      ctx.save();ctx.translate(f.x,f.y);
+      glow(0,0,123,red,0.38+p*0.39);
+      const g=ramp(-r,0,r,0,vermilion,ivory,red,gold);
+      for(let i=0;i<3;i++) {
+        const a=p*4.7+tau*i/3;
+        band(r,a,1.98,8+p*5,g);band(r+9,-a,1.74,2.2,g);
+        star(cos(a)*r,sin(a)*r,10,ivory,a);
+        oval(0,0,r+17,(r+17)*0.49,a*0.5,0.2,pi*1.78);line("#fbc87ba8",1.1);
+      }
+      ctx.restore();
+      ctx.save();ctx.translate(mid,mid);
+      const half=mid-BOUNDARY,reach=half*out(p);
+      ctx.globalAlpha*=0.35+0.65*p;
+      ctx.setLineDash([5,9]);path(0,-half,0,half);line("#ffb568",1.7);ctx.setLineDash([]);
+      for(const s of sides) {
+        const y=s*(half-reach);
+        path(0,s*half,0,y);line("#fa4c52a8",6);line(ivory,1.15);
+        diamond(0,y,4,12,ivory);star(0,y,14,gold,pi/2);
+      }
+      ctx.restore();
+      // Flight converges on the divider exactly when the original windup completes.
+      const travel=1-p, x=mid+travel*233, y=mid-132*sin(p*pi)-72*travel;
+      ctx.save();ctx.globalAlpha*=out(p*4);
+      fox(x,y,0.63+0.32*sin(p*pi),2*t,-0.83+1.43*travel);ctx.restore();
+    }
+    function world() {
+      const b=heartBarriers[heartBarriers.length-1];
+      if(b)sealed(b);
+      for(const l of heartLanterns)lantern(l);
+      for(const l of heartBlueLines)axis(l);
+      for(const o of heartBlueObstacles)blue(o);
+      for(const item of heartBamboos) {
+        if(b && item.x>b.x) {
+          ctx.save();ctx.globalAlpha*=0.52;bamboo(item);ctx.restore();
+        } else bamboo(item);
+      }
+      if(b) {wall(b);sealTitle(b);}
+      for(const f of getActiveFighters()) {
+        if(f.template.id==="09"&&f.hp>0&&f.heartBarrierPending)windup(f);
+      }
+    }
+    function plaque(x,y,label) {
+      ctx.save();ctx.translate(x,y);
+      ctx.font="800 12px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      const r=ctx.measureText(label).width/2+14;
+      path(-r,0,-r+7,-10,r-7,-10,r,0,r-7,10,-r+7,10);
+      ctx.closePath();fill("#290f20eb");line(gold,1.1);ctx.fillStyle=ivory;ctx.fillText(label,0,0);ctx.restore();
+    }
+    function foreground() {
+      const actors=getActiveFighters();
+      for(const u of actors) {
+        if(u.hp<=0||u.jinhsiAirborne)continue;
+        if(u.heartLanternSlowTimer>0)slow(u);
+        if(u.template.id==="09"&&u.heartBarrierPending) {
+          const y=u.y<BOUNDARY+94?u.y+76:u.y-76;
+          plaque(clamp(u.x,BOUNDARY+57,far-57),y,"分界蓄势 "+u.heartBarrierWindup.toFixed(1)+"s");
+        }
+      }
+      for(const u of cantarellaJellies)if(u.hp>0&&u.heartLanternSlowTimer>0)slow(u);
+      if(heartBarriers.length) {
+        const remaining=Math.max(...heartBarriers.map(b=>b.life));
+        plaque(mid+93,BOUNDARY+25,"心界分界  "+Math.ceil(remaining)+"s");
+      }
+    }
+    function event(e,p,front) {
+      const block=e.type==="impact"&&e.color==="#ff8fa2";
+      if(!block && (e.type!=="ring"||!rings.has(e.color)))return false;
+      if(!front)return true;
+      const k=1-p,q=out(p),c=e.color;
+      ctx.save();ctx.translate(e.x,e.y);ctx.globalAlpha*=k;
+      if(block) {
+        const s=e.x<mid?-1:1;
+        glow(0,0,33,red,0.63);star(0,0,37*k,ivory);
+        for(let i=-3;i<=3;i++) {
+          const a=i*0.45,d=13+24*q;
+          path(s*4,0,s*d*cos(a),d*sin(a));line(i%2?gold:blush,k*2.6+0.26);
+        }
+      } else if(c==="#ff9cad") {
+        const r=e.radius-e.growth*(e.maxLife-e.life)+8, t=visualTime;
+        oval(0,0,r,r,0,0,tau);line("#ffbc72",1.14);
+        for(let j=0;j<3;j++) {
+          const a=t*5+tau*j/3;
+          band(r+q*18,a,1.78,3.6,tint(blush,k));
+          star(r*cos(a),r*sin(a),6,ivory,a);
+        }
+      } else if(c==="#88dd79") {
+        const r=(e.radius-e.growth*(e.maxLife-e.life))/0.6;
+        oval(0,0,r*q);line("#b3fabe",1.3);
+        for(let j=0;j<5;j++) {
+          const a=tau*j/5;
+          ctx.save();ctx.rotate(a);ctx.translate(r,0);ctx.rotate(-a);
+          const h=(0.35+0.65*sin(pi*p))*66;
+          ctx.fillStyle=ramp(0,6,0,-h,"#e5ffc8ac","#59f9ad56","#65e79200");
+          ctx.fillRect(-10,6-h,20,h);
+          for(let i=-1;i<=1;i++)leaf(i*12*q,-q*(35+i*12),15,4,i*1.5+3*p,mint);
+          ctx.restore();
+        }
+      } else if(c==="#8ee17e"||c==="#75bfff") {
+        const green=c==="#8ee17e",r=e.radius-e.growth*(e.maxLife-e.life)+19*q;
+        for(let i=0;i<4;i++) {
+          const a=pi*i/2+p;
+          band(r,a,1.23,4.5*k,green?mint:cyan);
+          star(cos(a)*r,sin(a)*r,9*k,ivory,a);
+        }
+      } else if(c==="#ff9aaa") {
+        const r=e.radius-e.growth*(e.maxLife-e.life)+20*q;
+        glow(0,0,r*1.55,red,0.74);
+        for(let i=0;i<6;i++) {
+          const a=i*pi/3+p*0.79;
+          band(r,a,0.85,4.2,ivory);
+          const x=cos(a)*r,y=sin(a)*r;
+          path(x,y,x,y-72*sin(pi*p));line(ramp(x,y,x,y-76,gold,"#ff435000"),2.1);
+          star(x,y,8,ivory);
+        }
+      } else if(c==="#ff6f84") {
+        const d=(mid-BOUNDARY)*q;
+        for(const s of sides) {
+          ctx.save();ctx.scale(s,1);
+          const g=ramp(d-101,0,d,0,"#ff755100","#ff836331","#ffda8073");
+          ctx.fillStyle=g;ctx.fillRect(d-101,-mid+BOUNDARY,102,2*(mid-BOUNDARY));
+          for(let i=0;i<12;i++) {
+            const y=(i/12-0.5)*(far-BOUNDARY)+17;
+            path(d-92+52*cos(i*3.6),y,d,y);line(g,1.35);
+            star(d,y,6+7*sin(i)**2,ivory);
+          }
+          ctx.restore();
+        }
+      }
+      // The windup ring #ff8191 is represented by the live, interruptible cast above.
+      ctx.restore();return true;
+    }
+    function mote(m,k) {
+      const n=Math.floor(m.size*19),a=Math.atan2(m.vy,m.vx),s=m.size*(0.4+0.6*k);
+      if(m.color==="#b8f3a6") {leaf(m.x,m.y,3.55*s,s,a+k*2,n%2?mint:jade);return;}
+      if(m.color==="#ff6b83") {star(m.x,m.y,3*k,gold,0.75);return;}
+      const cold=m.color==="#9bcfff",c=cold?(n%2?cyan:azure):(n%3?gold:vermilion);
+      if(n%4===1)star(m.x,m.y,2.4*s,ivory,a);
+      else diamond(m.x,m.y,s*(cold?1.93:1.46),s*0.44,c,a+0.25*k);
+    }
+    function label(txt) {
+      const k=unit(txt.life/txt.maxLife), isWheel=txt.color==="#ff5b73", d=1-k;
+      let lane=0;
+      if(isWheel)for(const prev of floatingTexts) {
+        if(prev===txt)break;
+        if(prev.color===txt.color&&Math.abs(prev.x-txt.x)<44&&Math.abs(prev.y-txt.y)<39)lane++;
+      }
+      const anchorX = clamp(txt.x + txt.drift*d, BOUNDARY + (isWheel ? 32 : 16), far - (isWheel ? 32 : 16));
+      const x = anchorX + (isWheel ? [0,-20,20][lane%3] : 0);
+      const baseY = txt.y - (isWheel ? 12 : txt.color==="#ff8d8d" ? 40 : 14) - d*15;
+      const y = isWheel ? Math.max(32,baseY) - 17*Math.floor(lane/3) : baseY;
+      ctx.save();ctx.globalAlpha=unit(k*1.6);
+      ctx.font="900 "+(isWheel?14:18)+"px sans-serif";ctx.lineJoin="round";
+      ctx.strokeStyle=ink;ctx.lineWidth=3.4;
+      ctx.strokeText(txt.text,x,Math.max(15,y));ctx.fillStyle=txt.color==="#8ee17e"?mint:txt.color==="#75bfff"?cyan:"#ffe3b7";
+      ctx.fillText(txt.text,x,Math.max(15,y));ctx.restore();
+    }
+    return {world,foreground,wheel,event,mote,motes,labels,label};
+  })();
 
   // 安可专属绘制。只读取战斗已有的事件、时钟和半径，不使用对局随机数。
   const ankoVfx = (() => {
@@ -15438,23 +15807,6 @@
       ctx.fillText("麻痹", 0, -radius - 15);
     }
 
-    if (fighter.heartLanternSlowTimer > 0) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(255, 120, 116, 0.78)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([4, 5]);
-      ctx.lineDashOffset = -t * 18;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius + 10 + Math.sin(t * 5) * 2, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = "rgba(255, 196, 177, 0.9)";
-      ctx.font = "800 7px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.fillText("赤灯 · 迟缓", 0, -radius - 15);
-      ctx.restore();
-    }
-
     if (fighter.energy > 0) {
       ctx.strokeStyle = colorWithAlpha("#fff4c1", 0.7);
       ctx.lineWidth = 2.1;
@@ -17021,6 +17373,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (!particle.type && heartVfx.motes.has(particle.color)) {
+        heartVfx.mote(particle, alpha);
+        return;
+      }
       if (particle.type === "vnPetal") {
         verinaVfx.mote(particle);
         return;
@@ -17727,17 +18083,7 @@
         return;
       }
       if (projectile.kind === "heartWheel") {
-        const rotation = visualTime * 7.5 + projectile.phase;
-        const summonScale = projectile.delay > 0
-          ? 0.72 + (1 - projectile.delay / projectile.owner.template.heartWheelDelay) * 0.28
-          : 1;
-        ctx.save();
-        ctx.translate(projectile.x, projectile.y);
-        ctx.rotate(rotation);
-        ctx.scale(summonScale, summonScale);
-        const spriteSize = projectile.r * 6.2;
-        ctx.drawImage(heartWheelSprite, -spriteSize / 2, -spriteSize / 2, spriteSize, spriteSize);
-        ctx.restore();
+        heartVfx.wheel(projectile);
         return;
       }
       if (projectile.kind === "fireball") {
@@ -17772,6 +18118,7 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
+      if (heartVfx.event(effect, 1 - alpha, front)) return;
       // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
       if (effect.type === "windCharge") return;
       if (cantarellaVfx.ring(effect, 1 - alpha, front)) return;
@@ -18139,6 +18486,10 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     floatingTexts.forEach((text) => {
+      if (heartVfx.labels.has(text.color)) {
+        heartVfx.label(text);
+        return;
+      }
       const alpha = clamp(text.life / text.maxLife, 0, 1);
       ctx.globalAlpha = Math.min(1, alpha * 1.4);
       if (cantarellaVfx.labels.has(text.color)) {
