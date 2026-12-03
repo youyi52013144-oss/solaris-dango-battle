@@ -2864,9 +2864,9 @@
     caster.vx = Math.cos(angle) * speed;
     caster.vy = Math.sin(angle) * speed;
     caster.timeStopTeleportClock = 1;
-    effects.push({ type: "ring", x: previousX, y: previousY, radius: 8, growth: 520, ...(caster.template.id === "01" ? { spectroFx: "out", portrait: caster.template.portraitKey || "01", r: caster.r } : {}), life: 0.45, maxLife: 0.45, color, width: 6 });
-    effects.push({ type: "ring", x: caster.x, y: caster.y, radius: 8, growth: 520, ...(caster.template.id === "01" ? { spectroFx: "in" } : {}), life: 0.45, maxLife: 0.45, color: caster.conductive ? color : "#fff5c0", width: 6 });
-    spawnBurst(caster.x, caster.y, color, 22, 220, caster.template.id === "01" ? "spectro" : undefined);
+    effects.push({ type: "ring", x: previousX, y: previousY, radius: 8, growth: 520, ...(caster.conductive ? { voltFx: "echo", voltIn: false, voltR: caster.r, voltPortrait: caster.template.portraitKey || "10" } : {}), ...(caster.template.id === "01" ? { spectroFx: "out", portrait: caster.template.portraitKey || "01", r: caster.r } : {}), life: 0.45, maxLife: 0.45, color, width: 6 });
+    effects.push({ type: "ring", x: caster.x, y: caster.y, radius: 8, growth: 520, ...(caster.conductive ? { voltFx: "echo", voltIn: true, voltR: caster.r, voltPortrait: caster.template.portraitKey || "10" } : {}), ...(caster.template.id === "01" ? { spectroFx: "in" } : {}), life: 0.45, maxLife: 0.45, color: caster.conductive ? color : "#fff5c0", width: 6 });
+    spawnBurst(caster.x, caster.y, color, 22, 220, caster.template.id === "01" ? "spectro" : caster.conductive ? "volt" : undefined);
   }
 
   function keepCasterOutsideFrozenTarget(caster, frozen) {
@@ -3754,6 +3754,7 @@
     const color = fighter.template.color;
     effects.push({
       type: "aeroSlash",
+      ...(fighter.conductive ? { voltFx: "finish" } : {}),
       ...(fighter.template.id === "08" ? { aeroFx: "slash" } : {}),
       fighter,
       x: slashX,
@@ -3774,6 +3775,7 @@
         applyDamage(target, damage, fighter, label, { color, melee: true });
         effects.push({
           type: "aeroHit",
+          ...(fighter.conductive ? { voltFx: "impact" } : {}),
           ...(fighter.template.id === "08" ? { aeroFx: "impact" } : {}),
           x: target.x,
           y: target.y,
@@ -3782,9 +3784,9 @@
           maxLife: 0.38,
           color
         });
-        spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220, fighter.template.id === "08" ? "aero" : undefined);
+        spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220, fighter.template.id === "08" ? "aero" : fighter.conductive ? "volt" : undefined);
       });
-    spawnBurst(fighter.x, fighter.y, color, 18, 180, fighter.template.id === "08" ? "aero" : undefined);
+    spawnBurst(fighter.x, fighter.y, color, 18, 180, fighter.template.id === "08" ? "aero" : fighter.conductive ? "volt" : undefined);
     playSound(second ? "blade" : "sword");
   }
 
@@ -3911,6 +3913,11 @@
     ));
   }
 
+  function conductiveShotAngle(fighter) {
+    const target = nearestOpponent(fighter);
+    return target ? Math.atan2(target.y - fighter.y, target.x - fighter.x) : fighter.conductive.aim;
+  }
+
   function fireConductiveArrows(fighter, angle, offsets, speed, empowered = false) {
     const config = fighter.template.conductive;
     fighter.conductive.aim = angle;
@@ -3950,7 +3957,7 @@
         conductiveStrike: true
       });
       if (arrow.empowered && dealt > 0) spawnConductiveLightning(hit.unit);
-      spawnBurst(arrow.x, arrow.y, arrow.color, arrow.empowered ? 27 : 8, arrow.empowered ? 260 : 125);
+      spawnBurst(arrow.x, arrow.y, arrow.color, arrow.empowered ? 27 : 8, arrow.empowered ? 260 : 125, "volt");
     }
     return Boolean(hit || blocked);
   }
@@ -3996,6 +4003,7 @@
       if (dealt > 0 && target.hp > 0) beginConductivePush(fighter, target, angle);
       effects.push({
         type: "conductiveImpact", x: target.x, y: target.y, radius: CELL_SIZE * 1.25,
+        voltFx: "shield", voltAngle: angle,
         color: fighter.template.color, life: 0.32, maxLife: 0.32
       });
       playSound("shield");
@@ -4036,7 +4044,7 @@
         hook.target = hit?.unit || null;
         hook.stage = "attached";
         hook.wait = hook.empowered ? config.ultimateHookDelay : hit ? config.hookEnemyDelay : config.hookWallDelay;
-        spawnBurst(hook.x, hook.y, fighter.template.color, 16, 185);
+        spawnBurst(hook.x, hook.y, fighter.template.color, 16, 185, "volt");
       }
       return;
     }
@@ -4080,6 +4088,7 @@
       const damage = hook.empowered ? config.ultimateLandingDamage : config.hookLandingDamage;
       effects.push({
         type: "conductiveImpact", x: fighter.x, y: fighter.y, radius,
+        voltFx: "landing", voltSurge: hook.empowered,
         color: fighter.template.color, life: 0.65, maxLife: 0.65
       });
       for (const target of conductiveTargets(fighter, radius)) {
@@ -4088,7 +4097,7 @@
         });
         if (hook.empowered && dealt > 0 && target.hp > 0) {
           target.stunned = Math.max(target.stunned, config.ultimateParalysis);
-          effects.push({ type: "paralysis", fighter: target, life: 0.8, maxLife: 0.8, color: fighter.template.color });
+          effects.push({ type: "paralysis", fighter: target, life: 0.8, voltFx: "stun", maxLife: 0.8, color: fighter.template.color });
         }
       }
       playSound("lightning");
@@ -4160,7 +4169,7 @@
     const config = fighter.template.conductive;
     timeStopOwner = fighter;
     timeStopTimer = config.freezeDuration;
-    effects.push({ type: "timeFlash", x: fighter.x, y: fighter.y, life: 0.8, maxLife: 0.8, color: fighter.template.color });
+    effects.push({ type: "timeFlash", x: fighter.x, voltFx: "freeze", y: fighter.y, life: 0.8, maxLife: 0.8, color: fighter.template.color });
     teleportTimeStopCaster(fighter, fighter.template.color);
     announce("千声翻涌 · 时间冻结", fighter.template.color, 1);
     playSound("timeStop");
@@ -4204,7 +4213,7 @@
       const speed = config.dashSpeed * CELL_SIZE;
       combat.dash = { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, time: config.dashRange / config.dashSpeed };
       combat.dashClock = config.dashInterval;
-      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 8, growth: 185,
+      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 8, growth: 185, voltFx: "dash", voltAngle: angle,
         life: 0.26, maxLife: 0.26, width: 3, color: fighter.template.color });
     }
   }
@@ -4251,8 +4260,7 @@
     combat.timer = Math.max(0, combat.timer - dt);
     if (combat.timer > 1e-8) return;
     if (combat.phase === "loading") {
-      const target = nearestOpponent(fighter);
-      const angle = target ? Math.atan2(target.y - fighter.y, target.x - fighter.x) : combat.aim;
+      const angle = conductiveShotAngle(fighter);
       fireConductiveArrows(fighter, angle, [0], config.ultimateArrowSpeed, true);
       launchConductiveHook(fighter, angle, true);
       combat.phase = "ultimateHook";
@@ -4275,7 +4283,7 @@
       points.push({ x: target.x + random(-10, 10) * (1 - progress), y: target.y - CELL_SIZE * 2.2 * (1 - progress) });
     }
     points.push({ x: target.x, y: target.y });
-    effects.push({ type: "conductiveBolt", points, color: "#b46bff", life: 0.36, maxLife: 0.36 });
+    effects.push({ type: "conductiveBolt", voltFx: "bolt", points, color: "#b46bff", life: 0.36, maxLife: 0.36 });
   }
 
   function rewindConductiveHit(fighter, source) {
@@ -4294,6 +4302,8 @@
     combat.rewindCooldown = config.rewindCooldown;
     for (const position of [before, point]) {
       effects.push({ type: "ring", ...position, radius: 8, growth: 520, life: 0.48, maxLife: 0.48,
+        voltFx: "echo", voltIn: position === point, voltRewind: true, voltX: point.x, voltY: point.y,
+        voltR: fighter.r, voltPortrait: fighter.template.portraitKey || "10",
         width: 5, color: fighter.template.color });
     }
     spawnDamageText(fighter.x, fighter.y - fighter.r, "千声回溯", "#e5c0ff", true);
@@ -4946,7 +4956,7 @@
       ? { havocFx: "sweep", hitX: opponent.x, hitY: opponent.y, drain: false }
       : null;
     const dealt = applyDamage(opponent, fighter.template.abyssScytheDamage, fighter, conductive ? "千声镰刀" : "暗涌镰刀", {
-      color: "#c477ff",
+      color: conductive ? fighter.template.color : "#c477ff",
       melee: conductive,
       conductiveStrike: conductive,
       havocSweep
@@ -4958,6 +4968,7 @@
     }
     effects.push({
       type: "abyssSlash",
+      ...(conductive ? { voltFx: "scythe" } : {}),
       ...havocSweep,
       fighter,
       angle: fighter.thrustAngle,
@@ -4966,7 +4977,7 @@
       maxLife: 0.38,
       color: "#b65dff"
     });
-    spawnBurst(havocSweep?.hitX ?? opponent.x, havocSweep?.hitY ?? opponent.y, "#c477ff", 20, 220, havocSweep ? "havoc" : undefined);
+    spawnBurst(havocSweep?.hitX ?? opponent.x, havocSweep?.hitY ?? opponent.y, "#c477ff", 20, 220, havocSweep ? "havoc" : conductive ? "volt" : undefined);
     addLog(
       conductive
         ? `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害。`
@@ -8777,7 +8788,10 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
-      if (voicePauseActive && (effect.aeroFx === "sweep" || effect.havocFx === "sweep" || effect.fighter?.kakarotSweep === effect)) continue;
+      if (voicePauseActive && (
+        effect.aeroFx === "sweep" || effect.havocFx === "sweep"
+        || effect.voltFx === "scythe" || effect.fighter?.kakarotSweep === effect
+      )) continue;
       effect.life -= dt;
       if (effect.type === "ring") effect.radius += effect.growth * dt;
       if (effect.type === "fire") effect.radius += 36 * dt;
@@ -9267,7 +9281,7 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" || style === "aero" ? { type: style } : {}),
+        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" ? { type: style } : {}),
         color
       });
     }
@@ -9353,6 +9367,7 @@
     drawTimeVortices();
     drawPickups();
     drawSigrikaGround();
+    voltVfx.stopped();
     drawTrails();
     drawSummons();
     drawCantarellaBottles();
@@ -10286,6 +10301,7 @@
     ctx.save();
     getActiveFighters().forEach((fighter) => {
       if (!fighter) return;
+      if (fighter.conductive) voltVfx.trail(fighter);
       if (fighter.template.id === "02" && fighter.abyssForm && fighter.abyssHoming) {
         havocVfx.trail(fighter);
         return;
@@ -12871,6 +12887,7 @@
     ctx.fill();
     ctx.restore();
 
+    if (fighter.conductive) voltVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "08") aeroVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "02" && fighter.abyssForm) havocVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "kakarot-test" && fighter.overclock > 0) {
@@ -14740,6 +14757,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "volt") {
+        voltVfx.mote(particle);
+        return;
+      }
       if (particle.type === "aero") {
         aeroVfx.mote(particle);
         return;
@@ -14764,61 +14785,630 @@
     ctx.restore();
   }
 
+  // 10 · 漂泊者（导电）。只采样已有的命中、轨迹、计时与特效寿命。
+  const voltVfx = (() => {
+    const pi = Math.PI, tau = pi * 2;
+    const ink = "#1b1035", violet = "#9047ff", lilac = "#d4a5ff", ice = "#97deff";
+    const gold = "#ffcf71", ivory = "#fff3c2", white = "#fffaff";
+    const unit = v => clamp(v, 0, 1);
+    const ease = v => 1 - (1 - unit(v)) ** 3;
+    const count = (normal, low) => LOW_POWER_DEVICE ? low : normal;
+    const phase = () => Math.floor(visualTime * 17);
+    const pulse = n => Math.sin(n * 17.37 + Math.sin(n * 11.71) * 3.15);
+
+    function glow(x, y, r, color, strength) {
+      if (r < 0.1 || strength <= 0) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, colorWithAlpha(color, unit(strength)));
+      g.addColorStop(1, colorWithAlpha(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+
+    function stroke(color, w) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+
+    function arc(r, start, span, color, w) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, start, start + span);
+      stroke(color, w);
+    }
+
+    function shard(x, y, a, length, w, color) {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(x - dx * length, y - dy * length);
+      ctx.lineTo(x - dy * w, y + dx * w);
+      ctx.lineTo(x + dx * length, y + dy * length);
+      ctx.lineTo(x + dy * w, y - dx * w);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function star(x, y, a, r) {
+      glow(x, y, r * 0.82, "#bc63ff", 0.82);
+      shard(x, y, a, r, r * 0.063, white);
+      shard(x, y, a + pi / 2, r * 0.62, r * 0.055, ivory);
+    }
+
+    // The endpoints never jitter. Only the intervening electrical branches flicker.
+    function wire(x, y, tx, ty, amplitude, width, seed, color = violet) {
+      const dx = tx - x, dy = ty - y, len = Math.hypot(dx, dy);
+      if (len < 1) return;
+      const n = Math.min(count(52, 26), Math.max(5, Math.ceil(len / 11)));
+      const nx = -dy / len, ny = dx / len;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let i = 1; i < n; i++) {
+        const q = (i + 0.27 * pulse(i + seed)) / n;
+        const off = pulse(i * 1.29 + seed * 0.7) * amplitude * (0.55 + 0.45 * Math.sin(pi * q));
+        const px = x + dx * q + nx * off, py = y + dy * q + ny * off;
+        ctx.lineTo(px, py);
+        if (n > 8 && i % 6 === 3 && !LOW_POWER_DEVICE) {
+          ctx.lineTo(px + dx / n - nx * off * 0.6, py + dy / n - ny * off * 0.6);
+          ctx.lineTo(px + dx * 1.43 / n + nx * off * 1.46, py + dy * 1.43 / n + ny * off * 1.46);
+          ctx.moveTo(px, py);
+        }
+      }
+      ctx.lineTo(tx, ty);
+      ctx.lineJoin = "bevel";
+      stroke(colorWithAlpha(color, 0.32), width * 5);
+      stroke(color, width * 2.4);
+      stroke(white, width);
+    }
+
+    // Repeated brass segments take their shape from the original round shield.
+    function dial(r, a, parts, color, w) {
+      const step = tau / parts;
+      for (let i = 0; i < parts; i++) {
+        const start = a + i * step;
+        arc(r, start + 0.13 * step, step * 0.74, ink, w + 1.7);
+        arc(r, start + 0.13 * step, step * 0.74, color, w);
+        arc(r - w, start + 0.18 * step, step * 0.36, ivory, Math.max(0.65, w * 0.39));
+        shard(r * Math.cos(start), r * Math.sin(start), start, w * 1.93, w * 0.83, gold);
+      }
+    }
+
+    function sparks(r, p, n, seed) {
+      for (let i = 0; i < n; i++) {
+        const a = i * 2.4 + seed + 0.16 * p;
+        const d = r * (0.35 + 0.34 * pulse(i * 1.2 + seed) + 0.57 * ease(p * 1.63));
+        const size = (0.05 + 0.093 * (i % 4)) * r * (1 - p) * 0.57;
+        shard(d * Math.cos(a), d * Math.sin(a), a, size, i % 4 ? 0.96 : 2, i % 3 === 0 ? gold : lilac);
+      }
+    }
+
+    function mote(b) {
+      const a = Math.atan2(b.vy, b.vx);
+      shard(b.x, b.y, a, b.size * 2.75, b.size * 0.38, b.size > 3.65 ? gold : lilac);
+      if (b.size > 3.3) shard(b.x, b.y, a + 1.35, b.size, 0.62, white);
+    }
+
+    function shield(e, p) {
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.voltAngle);
+      const r = e.radius * (0.7 + ease(1.65 * p) * 0.75);
+      glow(0, 0, r * 1.32, "#914aff", 0.64);
+      ctx.save();
+      ctx.translate(r * (0.3 * p - 0.2), 0);
+      ctx.scale(0.62, 1);
+      const face = ctx.createRadialGradient(0, 0, r * 0.16, 0, 0, r);
+      face.addColorStop(0, "rgba(196,98,255,0.09)");
+      face.addColorStop(0.8, "rgba(152,92,255,0.46)");
+      face.addColorStop(1, "rgba(236,220,255,0.72)");
+      ctx.fillStyle = face;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, tau);
+      ctx.fill();
+      dial(r, p * 0.88, 6, gold, 2.7);
+      arc(r * 0.86, -1.48, 2.96, violet, 6);
+      arc(r * 0.88, -1.37, 2.74, white, 1.9);
+      ctx.restore();
+      for (const side of [-1, 1]) {
+        wire(-r * 0.6, 0, r * 0.68, side * r * 0.82, r * 0.13, 1.25, phase() + side);
+        shard(r * 0.59, side * r * 0.57, side * 0.38, r * 0.75, 1.35, ivory);
+      }
+      sparks(r, p, count(15, 8), 0);
+    }
+
+    function arrow(b) {
+      const ult = b.empowered;
+      const len = ult ? Math.max(105, Math.hypot(b.x - b.previousX, b.y - b.previousY) + 48) : 44;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.vy, b.vx));
+      ctx.globalCompositeOperation = "source-over";
+      const g = ctx.createLinearGradient(-len, 0, 4, 0);
+      g.addColorStop(0, "rgba(89,42,254,0)");
+      g.addColorStop(0.58, "#8731e6");
+      g.addColorStop(1, "#ffdb98");
+      shard(3 - len / 2, 0, 0, len / 2, ult ? 10 : 4.3, g);
+      shard(3 - len * 0.39, 0, 0, len * 0.42, ult ? 2 : 1, white);
+      for (const s of [-1, 1]) {
+        if (ult) wire(-len, s * 7, 0, 0, 8, 1.35, phase() + s * 3);
+        shard(-len * 0.54, s * (ult ? 10 : 4.3), -s * 0.13, len * 0.3, 0.76, s > 0 ? ice : gold);
+      }
+      glow(1, 0, ult ? 32 : 12, "#c773ff", 0.78);
+      ctx.beginPath();
+      ctx.moveTo(10, 0);
+      ctx.lineTo(-5, -5);
+      ctx.lineTo(-1, 0);
+      ctx.lineTo(-5, 5);
+      ctx.closePath();
+      ctx.fillStyle = ivory;
+      ctx.fill();
+      if (ult) {
+        glow(-12, 0, 32, "#699dff", 0.73);
+        shard(-len * 0.4, 0, 0, len * 0.5, 2.12, "#dcf8ff");
+        star(2, 0, 0, 27);
+      }
+      ctx.restore();
+    }
+
+    function cable(f, h) {
+      const target = h.target?.hp > 0 ? h.target : h;
+      const d = distance(f, target);
+      const flying = h.stage === "flight", pulling = h.stage === "pull", ult = h.empowered;
+      const strong = ult || pulling, a = Math.atan2(target.y - f.y, target.x - f.x);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(d, 0);
+      stroke(ink, strong ? 7 : 5);
+      stroke(ult ? gold : violet, strong ? 4 : 2.7);
+      stroke(white, strong ? 1.32 : 0.86);
+      const pitch = count(19, 27);
+      for (let x = d - 9; x > f.r; x -= pitch) {
+        shard(x, 0, 0, 7.5, 3.8, ink);
+        shard(x, 0, 0, 6, 2.7, strong ? ivory : gold);
+        shard(x, 0, 0, 3.6, 1.45, ink);
+      }
+      if (d > 12) {
+        const q = !flying && !strong && h.target ? unit(1 - h.tick) : (visualTime * (strong ? 3 : 1.9)) % 1;
+        const tip = d * q;
+        if (!flying || ult) wire(0, 0, d, 0, strong ? 7.5 : 3.7, strong ? 1.15 : 0.75, phase());
+        star(tip, 0, 0, strong ? 20 : 12);
+      }
+      ctx.translate(d, 0);
+      if (flying) {
+        glow(0, 0, 17, violet, 0.9);
+        for (const s of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(-10, 0);
+          ctx.lineTo(3, 7 * s);
+          ctx.lineTo(10, 4 * s);
+          stroke(gold, 2.55);
+        }
+        shard(0, 0, 0, 12, 2, white);
+      } else {
+        const r = (target.r || 9) + 6 + 1.7 * Math.sin(visualTime * 9);
+        const wait = ult ? f.template.conductive.ultimateHookDelay
+          : h.target ? f.template.conductive.hookEnemyDelay : f.template.conductive.hookWallDelay;
+        if (!pulling) arc(r + 4, -pi / 2 - a, tau * unit(h.wait / wait), gold, 2.2);
+        for (let i = 0; i < 4; i++) {
+          const angle = i * pi / 2 - a + pi / 4;
+          arc(r, angle - 0.44, 0.88, violet, 4);
+          arc(r, angle - 0.42, 0.84, white, 1.2);
+          shard((r + 1) * Math.cos(angle), (r + 1) * Math.sin(angle), angle, 6, 2.8, ivory);
+        }
+      }
+      ctx.restore();
+    }
+
+    function charge(f, w, r) {
+      const p = unit(1 - f.conductive.timer / f.template.conductive.ultimateLoad);
+      ctx.shadowBlur = 0;
+      ctx.translate(w * 0.48, 0);
+      const d = r * (1.23 - p * 0.49);
+      glow(0, 0, r * (1.1 + p), violet, 0.45 + 0.5 * p);
+      ctx.save();
+      ctx.scale(0.61, 1);
+      dial(d * 1.25, p * 3.8, 4, lilac, 1.9);
+      arc(d * 1.39, -pi / 2, p * tau, gold, 2);
+      ctx.restore();
+      for (const s of [-1, 1]) {
+        wire(-w * 0.61, s * r, 0, 0, 5 + 3 * p, 0.82 + p * 0.72, phase() + s * 2);
+        shard(-r * 0.4, s * 3.3, 0, r * (0.5 + p * 1.44), 0.9, lilac);
+      }
+      for (let i = 0; i < count(9, 5); i++) {
+        const q = (p * 2.48 + 0.618 * i) % 1;
+        const angle = 2.4 * i + p;
+        const length = r * (1 - q) * 2.12;
+        shard(Math.cos(angle) * length, Math.sin(angle) * length, angle, q * 8, 1, i % 3 ? white : gold);
+      }
+      star(0, 0, 0, 12 + p * 28);
+      shard(0, 0, pi * 0.5, 5.4 + p * 6.4, 3 + p * 4, white);
+    }
+
+    function bolt(e, p) {
+      const pts = e.points, end = pts[pts.length - 1], top = pts[0];
+      const k = 1 - p;
+      const length = end.y - top.y;
+      wire(top.x - 8, top.y - length * 0.7, top.x, top.y, 5, 1.5 * k + 0.4, phase());
+      ctx.beginPath();
+      pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
+      ctx.lineJoin = "bevel";
+      stroke("rgba(151,68,255,0.32)", 14 * k + 2);
+      stroke("#a35aff", 6 * k + 1);
+      stroke(white, 2.45 * k + 0.6);
+      for (const side of [-1, 1]) {
+        wire(pts[2].x, pts[2].y, end.x + side * length * 0.55, end.y - 9, 7, 0.9, phase() + side);
+      }
+      star(end.x, end.y - 3, -0.13, 31 * k);
+    }
+
+    function landing(e, p) {
+      const r = e.radius, k = ease(p * 2.18), ring = r * (0.13 + 0.87 * k);
+      const strong = e.voltSurge, n = strong ? count(12, 8) : count(8, 5);
+      ctx.translate(e.x, e.y);
+      glow(0, 0, r * 1.13, "#33166c", 0.87);
+      glow(0, 0, ring, "#5c45ed", 0.59);
+      arc(r, 0, tau, "rgba(197,162,255,0.72)", 1.65);
+      const halo = ctx.createRadialGradient(0, 0, ring * 0.3, 0, 0, ring);
+      halo.addColorStop(0, "rgba(86,55,219,0)");
+      halo.addColorStop(0.81, "rgba(88,78,235,0.18)");
+      halo.addColorStop(1, "rgba(160,122,255,0.52)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, 0, ring, 0, tau);
+      ctx.fill();
+      for (let i = 0; i < n; ++i) {
+        const a = i * tau / n, b = (i + 1) * tau / n;
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const d = ring * (0.63 + 0.18 * pulse(i));
+        if (i % 2 === 0 || strong) wire(dx * ring, dy * ring, Math.cos(b) * ring, Math.sin(b) * ring, 6, 1, phase() + i, "#897aff");
+        ctx.save();
+        ctx.rotate(a + 0.19);
+        // Fractured dark prisms underneath the spreading current.
+        const w = r * 0.047 * (1 - p);
+        shard(d, 0, 0.13, r * 0.19, w, ink);
+        shard(d, -w * 0.52, 0.13, r * 0.18, w * 0.32, lilac);
+        ctx.restore();
+        if (i % 2 === 0) wire(dx * 15, dy * 15, dx * ring, dy * ring, r * 0.048, 1.5, i + phase(), "#a266ff");
+        arc(ring, a + 0.03, tau / n - 0.105, i % 3 === 0 ? ivory : white, 1.15 + 1.4 * (1 - p));
+      }
+      if (p < 0.64) {
+        const h = Math.min(r * 1.6, 280), w = r * 0.19 * (1 - p / 0.64);
+        shard(0, -h * 0.44, pi / 2, h * 0.68, w, "#8053ff");
+        shard(0, -h * 0.45, pi / 2, h * 0.65, w * 0.52, white);
+        wire(0, -h, 0, 0, 16, 2.2, phase());
+        if (strong) wire(14, -h, 0, 0, 25, 1.6, phase() + 2, "#669eff");
+      }
+      ctx.save();
+      ctx.scale(1, 0.36);
+      arc(ring * 0.91, 0, tau, ice, 2.7);
+      arc(ring * 0.83, -p * 3, pi * 1.6, white, 4);
+      ctx.restore();
+      const flash = r * (1 - p);
+      ctx.save();
+      ctx.scale(1, 0.23);
+      glow(0, 0, flash, "#b8baff", 0.82);
+      ctx.restore();
+      shard(0, 0, 0, flash, Math.min(6.2, r * 0.027), white);
+      shard(0, 0, pi / 2, flash * 0.69, 3.2, ivory);
+      sparks(r, p, count(24, 12), 1.17);
+    }
+
+    function stun(e, p) {
+      const f = e.fighter;
+      if (f.hp <= 0 || f.stunned <= 0) return;
+      ctx.translate(f.x, f.y);
+      const r = (f.r || 20) + 4;
+      for (const s of [-1, 1]) {
+        wire(r * 0.6 * s, -r * 0.85, r * s, 2, 4, 1, s + phase());
+        wire(r * s, 2, r * 0.52 * s, r * 0.86, 4, 1, s + phase() * 2);
+      }
+    }
+
+    function mantle(f, r, t) {
+      const c = f.conductive;
+      if (c.phase === "surge") {
+        ctx.save();
+        const spin = t * 1.94, charge = unit(c.timer / f.template.ultimateDuration);
+        glow(0, 0, r * 2.36, "#692cff", 0.65);
+        arc(r + 7, -pi / 2, tau * charge, "#432062", 4);
+        arc(r + 7, -pi / 2, tau * charge, ivory, 1.56);
+        for (let i = 0; i < 3; ++i) {
+          const a = spin + tau * i / 3;
+          const d = r + 12 + 2 * Math.sin(t * 5.3);
+          arc(d, a, 1.03, "#a980ff", 2.2);
+          shard(d * Math.cos(a), d * Math.sin(a), a + pi * 0.44, 8.4, 3.3, lilac);
+          if (i !== 2 || !LOW_POWER_DEVICE) {
+            wire(d * Math.cos(a), d * Math.sin(a), (d - 3) * Math.cos(a - 0.89), (d - 3) * Math.sin(a - 0.89), 4, 0.83, i + phase());
+          }
+        }
+        if (timeStopOwner === f && timeStopTimer > 0) dial(r + 18, -t * 2.2, 6, gold, 2.1);
+        ctx.restore();
+      } else if (c.phase === "finishWindup" || c.phase === "finishGap") {
+        const gap = c.phase === "finishGap";
+        const duration = gap ? f.template.conductive.finishSlashInterval : f.template.conductive.finishWindup;
+        const q = unit(1 - c.timer / duration);
+        ctx.save();
+        ctx.rotate(gap ? pi * 0.75 : pi / 4);
+        glow(0, 0, r * 2.6, gap ? violet : "#2577e8", 0.49);
+        for (const s of [-1, 1]) {
+          const d = r * (2.53 - 1.23 * q);
+          shard(s * d, 0, 0, r * 0.97, 3.2, gap ? lilac : ice);
+          star(s * d, 0, 0, 8 + q * 11);
+          arc(r + 9, s * pi / 2 - q, 1.44, gap ? lilac : ice, 1.6);
+        }
+        ctx.restore();
+      }
+    }
+
+    function trail(f) {
+      const c = f.conductive, pts = f.trail;
+      if (!pts.length || !(c.chaseHeading || c.dash || c.hook?.stage === "pull")) return;
+      ctx.save();
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      let x = f.x, y = f.y;
+      ctx.moveTo(x, y);
+      for (let i = pts.length - 1; i >= 0; --i) {
+        const pt = pts[i];
+        if (Math.hypot(pt.x - x, pt.y - y) > CELL_SIZE * 3) break;
+        ctx.lineTo(pt.x, pt.y);
+        x = pt.x; y = pt.y;
+      }
+      stroke("rgba(137,62,255,0.33)", 12);
+      stroke("rgba(237,219,255,0.81)", 1.45);
+      if (Math.hypot(f.x - x, f.y - y) > f.r * 1.28) wire(x, y, f.x, f.y, 5.3, 0.85, phase());
+      ctx.restore();
+    }
+
+    function dash(e, p) {
+      const r = e.radius * 0.75;
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.voltAngle);
+      ctx.save();
+      ctx.scale(0.38, 1);
+      for (const a of [0, pi]) {
+        arc(r, a + p, 2.5, violet, 4);
+        arc(r, a + 0.25 + p, 2.3, white, 1.52);
+      }
+      ctx.restore();
+      for (const s of [-1, 1]) {
+        shard(-6, s * r * 0.58, -s * 0.14, r * 1.25, 1.2, ice);
+        shard(-12, s * r * 0.84, -s * 0.2, r * 0.82, 0.79, gold);
+      }
+    }
+
+    function crescent(r, start, span, width, color) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, start, start + span);
+      const n = count(23, 13);
+      for (let i = n - 1; i >= 0; --i) {
+        const k = i / n, a = start + k * span;
+        const d = r - Math.sin(k * pi) * width * (0.53 + k * 0.92);
+        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function scythe(e, p) {
+      const f = e.fighter, r = e.radius;
+      const phaseSwing = f.abyssScytheSwing > 0 ? 1 - f.abyssScytheSwing / 0.34 : unit(p * e.maxLife / 0.34);
+      const a = -0.45 * pi + phaseSwing * 1.9 * pi, span = 1.56 + 2.92 * ease(phaseSwing * 2.64);
+      ctx.translate(f.x, f.y);
+      ctx.rotate(clamp(f.tilt, -0.13, 0.13));
+      ctx.translate(f.r * 0.45, 0);
+      const g = ctx.createRadialGradient(0, 0, r * 0.62, 0, 0, r);
+      g.addColorStop(0, "#6936af");
+      g.addColorStop(0.54, "#120f28");
+      g.addColorStop(0.86, "#321865");
+      g.addColorStop(1, "#bb74ff");
+      crescent(r, a - span, span, r * 0.33, g);
+      crescent(r, a - span * 0.9, span * 0.96, r * 0.057, white);
+      crescent(r * 0.85, a - span * 0.78, span * 0.76, r * 0.036, ice);
+      crescent(r * 1.05, a - span * 1.1, span * 0.86, 2, gold);
+      const arcFrame = Math.floor(p * e.maxLife * 17);
+      for (let i = 1; i < count(6, 4); i++) {
+        const t = a - span * i / 6, u = t - 0.53;
+        wire(Math.cos(t) * r * 0.93, Math.sin(t) * r * 0.93,
+          Math.cos(u) * r * 0.9, Math.sin(u) * r * 0.9, 4.7, 0.81, arcFrame + i);
+      }
+      star(r * Math.cos(a), r * Math.sin(a), a + 1.1, 24);
+    }
+
+    function stopped() {
+      if (!timeStopOwner?.conductive || timeStopTimer <= 0) return;
+      const k = unit(timeStopTimer / timeStopOwner.template.conductive.freezeDuration);
+      const mid = ARENA_SIZE / 2, r = mid - BOUNDARY - 14;
+      ctx.save();
+      ctx.globalAlpha = unit(k * 5);
+      ctx.fillStyle = "rgba(20,9,53,0.36)";
+      ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+      ctx.save();
+      ctx.translate(mid, mid);
+      arc(r, 0, tau, "rgba(189,136,255,0.46)", 1.25);
+      arc(r - 5, -pi / 2, k * tau, gold, 2.2);
+      const marks = count(60, 24);
+      for (let i = 0; i < marks; i++) {
+        const major = i % (marks / 12) === 0;
+        ctx.rotate(tau / marks);
+        shard(0, -r + (major ? 12 : 7), pi / 2, major ? 9 : 3, major ? 2.4 : 1, major ? ivory : lilac);
+      }
+      ctx.restore();
+      for (const f of getActiveFighters()) {
+        if (f === timeStopOwner || f.hp <= 0) continue;
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        for (let i = 0; i < 4; ++i) {
+          ctx.rotate(pi / 2);
+          arc(f.r + 8, -0.48, 0.96, lilac, 1.7);
+          shard(f.r + 9, 0, 0, 5, 2, gold);
+        }
+        const bar = f.r + 11;
+        ctx.fillStyle = gold;
+        ctx.fillRect(-4, -bar - 5, 2.8, 10);
+        ctx.fillRect(1.2, -bar - 5, 2.8, 10);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function freeze(e, p) {
+      ctx.translate(e.x, e.y);
+      const r = 24 + ease(p) * 178;
+      glow(0, 0, r, "#8055ed", (1 - p) * 0.54);
+      for (let i = 0; i < count(8, 4); i++) {
+        ctx.rotate(2.4);
+        shard(r * 0.66, 0, 0, r * 0.27, 1.24, i % 2 ? lilac : gold);
+        arc(r, 0.08, 0.44, gold, 1.42);
+      }
+    }
+
+    function echo(e, p) {
+      const here = e.voltIn, rewind = e.voltRewind;
+      const q = ease(p), r = e.voltR * (here ? 2.72 - q * 1.79 : 0.92 + q * 0.97);
+      ctx.translate(e.x, e.y);
+      if (!here) {
+        const img = fighterPortraits.get(e.voltPortrait);
+        if (img?.complete && img.naturalWidth) {
+          ctx.save();
+          ctx.globalAlpha *= 0.54 * (1 - p);
+          drawFighterPortrait(img, e.voltR);
+          ctx.restore();
+        }
+        if (rewind) {
+          const dx = e.voltX - e.x, dy = e.voltY - e.y, d = Math.hypot(dx, dy);
+          ctx.save();
+          ctx.rotate(Math.atan2(dy, dx));
+          for (let i = 0; i < 3; i++) {
+            const x = (q * 1.21 - 0.12 * i) * d;
+            if (x < 0 || x > d) continue;
+            for (const s of [-1, 1]) {
+              shard(x - 6, s * 6, -s * 0.71, 10, 2.2, i === 0 ? white : gold);
+              shard(x * 0.5, s * 10, 0, x * 0.5, 0.82, lilac);
+            }
+          }
+          ctx.restore();
+        }
+      }
+      ctx.rotate((here ? -1 : 1) * q);
+      dial(r, p, 4, rewind ? gold : lilac, 2.2);
+      for (const side of [-1, 1]) {
+        wire(side * r, 0, side * r * 0.23, side * r * 0.91, 6, 1, phase() + side);
+      }
+    }
+
+    // Folded violet planes open on the second, already resolved diagonal strike.
+    function wing(r, k) {
+      ctx.save();
+      ctx.scale(r / 100, r / 100);
+      ctx.rotate(0.23 * (1 - k) - 0.14);
+      const g = ctx.createLinearGradient(0, 0, 100, -12);
+      g.addColorStop(0, "#fff5ff");
+      g.addColorStop(0.21, "#d494ff");
+      g.addColorStop(0.53, "#7629df");
+      g.addColorStop(0.81, "#391878");
+      g.addColorStop(1, "#b065ff");
+      for (let i = 0; i < 4; i++) {
+        const x = 102 - i * 8, y = -62 + i * (14 + 14 * k), h = -16 + 8 * i;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(32, h - 9, x * 0.76, y * 0.27, x, y);
+        ctx.quadraticCurveTo(x - 7, y + 15 - i * 4, x * 0.7, y * 0.59 + 7);
+        ctx.lineTo(x * 0.78, y * 0.69 + 4);
+        ctx.quadraticCurveTo(49, h + 16, 0, 4);
+        ctx.fillStyle = g;
+        ctx.fill();
+        stroke(lilac, 0.75);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(23, h, x * 0.79, y * 0.39, x, y);
+        ctx.bezierCurveTo(x * 0.8, y * 0.42 + 6, 28, h + 7, 0, 0);
+        ctx.fillStyle = i % 2 ? "#d377ff" : "#f0beff";
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, 1);
+      ctx.bezierCurveTo(16, -17, 58, -17, 73, -50);
+      ctx.quadraticCurveTo(71, -31, 47, -11);
+      ctx.quadraticCurveTo(31, -4, 0, 1);
+      ctx.fillStyle = g;
+      ctx.fill();
+      stroke("#f6deff", 0.99);
+      ctx.restore();
+    }
+
+    function finish(e, p) {
+      const second = e.mirror, len = ARENA_SIZE / Math.SQRT2;
+      const d = CELL_SIZE * 1.05, k = ease(p * 2.68), swell = Math.sin(pi * ease(p));
+      ctx.translate(e.x, e.y);
+      if (second) {
+        const scale = d * (2.2 + 3.23 * k);
+        glow(0, 0, scale * 1.42, "#5216a2", 0.84);
+        for (const s of [-1, 1]) {
+          ctx.save();
+          ctx.scale(s, 1);
+          wing(scale, k);
+          ctx.restore();
+        }
+        shard(0, 0, pi / 2, scale * 0.85, d * 0.37, ice);
+        shard(0, 0, pi / 2, scale, d * 0.13, white);
+        sparks(scale * 1.02, p, count(24, 12), 1.18);
+      }
+      ctx.rotate(e.angle);
+      const field = ctx.createLinearGradient(0, -2 * d, 0, 2 * d);
+      field.addColorStop(0, "rgba(52,24,171,0)");
+      field.addColorStop(0.5, second ? "rgba(158,71,255,0.81)" : "rgba(28,137,255,0.76)");
+      field.addColorStop(1, "rgba(52,24,171,0)");
+      ctx.fillStyle = field;
+      ctx.fillRect(-len, -2 * d, 2 * len, 4 * d);
+      const w = d * (0.21 + 0.37 * swell);
+      shard(0, 0, 0, len, w * 1.43, second ? "#b354fc" : "#54d5ff");
+      shard(0, 0, 0, len, w * 1.07, white);
+      shard(0, 0, 0, len, w * 0.67, second ? "#331557" : "#0d3674");
+      shard(0, 0, 0, len, w * 0.26, white);
+      for (const s of [-1, 1]) {
+        const y = s * w;
+        wire(-len * 0.92, y, len * 0.92, y, d * 0.49, 1.26, phase() + s, second ? violet : "#5fa3ff");
+        shard(0, 0, s * 0.072 * (1 - p), len * 0.93, 1.42, s > 0 ? ice : lilac);
+      }
+      for (let i = 0; i < count(24, 12); ++i) {
+        const x = ((i * 0.618 + p * 0.16) % 1 - 0.5) * len * 1.76;
+        const y = (i % 2 ? 1 : -1) * (0.37 + (i % 5) * 0.24 + p) * d;
+        shard(x, y, 0.14 * pulse(i), 6 + i % 5 * 6, 0.74 + i % 3 * 0.46, i % 3 ? white : ice);
+      }
+      star(len * (2 * ease(p * 1.27) - 1), 0, 0, d * 1.94);
+    }
+
+    function impact(e, p) {
+      ctx.translate(e.x, e.y);
+      sparks(54, p, count(11, 6), e.angle);
+      star(0, 0, e.angle, 42 * (1 - p) ** 2);
+    }
+
+    const layers = { shield, bolt, landing, stun, dash, scythe, freeze, echo, finish, impact };
+    function draw(e, p, behind) {
+      const foreground = e.voltFx === "impact" || e.voltFx === "stun";
+      if (behind === foreground) return;
+      ctx.save();
+      ctx.globalAlpha = 1 - p * p;
+      layers[e.voltFx](e, p);
+      ctx.restore();
+    }
+
+    return { draw, arrow, cable, charge, mote, mantle, trail, stopped };
+  })();
+
   function drawConductiveHooks() {
     for (const fighter of getActiveFighters()) {
       const hook = fighter.conductive?.hook;
-      if (!hook || fighter.hp <= 0) continue;
-      const target = hook.target?.hp > 0 ? hook.target : hook;
-      const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
-      const distanceToHook = distance(fighter, target);
-      ctx.save();
-      ctx.translate(fighter.x, fighter.y);
-      ctx.rotate(angle);
-
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#211435";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(distanceToHook, 0);
-      ctx.stroke();
-
-      ctx.strokeStyle = hook.empowered ? "#d199ff" : "#a275df";
-      ctx.lineWidth = hook.empowered ? 2.6 : 1.6;
-      ctx.shadowColor = "#a355ff";
-      ctx.shadowBlur = hook.empowered ? 12 : 5;
-      ctx.setLineDash([9, 4]);
-      ctx.lineDashOffset = -visualTime * 55;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.translate(distanceToHook, 0);
-      ctx.strokeStyle = "#eed5ff";
-      ctx.lineWidth = 2.3;
-      ctx.beginPath();
-      ctx.moveTo(-9, 0);
-      ctx.lineTo(1, 0);
-      ctx.moveTo(-2, 0);
-      ctx.lineTo(3, -6);
-      ctx.lineTo(9, -4);
-      ctx.moveTo(-2, 0);
-      ctx.lineTo(3, 6);
-      ctx.lineTo(9, 4);
-      ctx.stroke();
-      if (hook.stage !== "flight") {
-        ctx.strokeStyle = "rgba(197, 137, 255, 0.65)";
-        ctx.beginPath();
-        ctx.arc(0, 0, 12 + Math.sin(visualTime * 8) * 2, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.restore();
+      if (hook && fighter.hp > 0) voltVfx.cable(fighter, hook);
     }
   }
 
   function drawConductiveWeapon(fighter, radius, t) {
     const combat = fighter.conductive;
     if (combat.phase === "surge") {
-      drawAbyssAura(radius, t);
       drawAbyssScythe(fighter, radius, t);
       return;
     }
@@ -14828,54 +15418,14 @@
     if (!weapon?.complete || !weapon.naturalWidth) return;
     const size = shield ? radius * 1.9 : radius * 2.4;
     const width = size * weapon.naturalWidth / weapon.naturalHeight;
+    const aim = combat.phase === "loading" ? conductiveShotAngle(fighter) : combat.aim;
     ctx.save();
-    ctx.rotate(combat.aim);
+    ctx.rotate(aim - clamp(fighter.tilt, -0.13, 0.13));
     ctx.translate(radius * (shield ? 1.12 : 1.45), 0);
     ctx.shadowColor = "#b36bff";
     ctx.shadowBlur = combat.phase === "loading" ? 21 : 6;
     ctx.drawImage(weapon, -width / 2, -size / 2, width, size);
-    if (combat.phase === "loading") {
-      ctx.fillStyle = "#f4d8ff";
-      ctx.shadowBlur = 18;
-      const progress = 1 - combat.timer / fighter.template.conductive.ultimateLoad;
-      ctx.beginPath();
-      ctx.arc(width * 0.5, 0, 3 + 10 * progress, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
-  function drawConductiveArrow(arrow) {
-    const angle = Math.atan2(arrow.vy, arrow.vx);
-    ctx.save();
-    ctx.translate(arrow.x, arrow.y);
-    ctx.rotate(angle);
-    ctx.strokeStyle = arrow.color;
-    ctx.shadowColor = arrow.color;
-    ctx.shadowBlur = arrow.empowered ? 20 : 8;
-    ctx.lineWidth = arrow.empowered ? 5 : 2;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    if (arrow.empowered) {
-      const length = Math.max(70, Math.hypot(arrow.x - arrow.previousX, arrow.y - arrow.previousY) + 25);
-      ctx.moveTo(-length, 0);
-      ctx.lineTo(-length * 0.68, -8);
-      ctx.lineTo(-length * 0.46, 7);
-      ctx.lineTo(-length * 0.23, -4);
-    } else {
-      ctx.moveTo(-21, 0);
-    }
-    ctx.lineTo(4, 0);
-    ctx.stroke();
-
-    ctx.fillStyle = "#f3deff";
-    ctx.beginPath();
-    ctx.moveTo(10, 0);
-    ctx.lineTo(-3, -4);
-    ctx.lineTo(0, 0);
-    ctx.lineTo(-3, 4);
-    ctx.closePath();
-    ctx.fill();
+    if (combat.phase === "loading") voltVfx.charge(fighter, width, radius);
     ctx.restore();
   }
 
@@ -14884,7 +15434,7 @@
     ctx.globalCompositeOperation = "lighter";
     projectiles.forEach((projectile) => {
       if (projectile.kind === "conductiveArrow") {
-        drawConductiveArrow(projectile);
+        voltVfx.arrow(projectile);
         return;
       }
       if (projectile.kind === "heartWheel") {
@@ -14933,6 +15483,10 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
+      if (effect.voltFx) {
+        voltVfx.draw(effect, 1 - alpha, front);
+        return;
+      }
       if (effect.aeroFx) {
         aeroVfx.draw(effect, 1 - alpha, front);
         return;
@@ -14949,7 +15503,7 @@
         return;
       }
       const kakarotSweep = effect.type === "sweep" && effect.fighter?.template.id === "kakarot-test";
-      const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
+      const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave"].includes(effect.type);
       if (isFront !== front) return;
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -15117,38 +15671,6 @@
           );
           ctx.stroke();
         }
-      } else if (effect.type === "conductiveImpact") {
-        const progress = 1 - alpha;
-        const radius = effect.radius * (0.3 + progress * 0.7);
-        ctx.globalCompositeOperation = "lighter";
-        const flare = ctx.createRadialGradient(effect.x, effect.y, 0, effect.x, effect.y, radius);
-        flare.addColorStop(0, colorWithAlpha("#eee0ff", alpha * 0.48));
-        flare.addColorStop(0.68, colorWithAlpha(effect.color, alpha * 0.20));
-        flare.addColorStop(1, colorWithAlpha(effect.color, 0));
-        ctx.fillStyle = flare;
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.85);
-        ctx.lineWidth = 2 + alpha * 4;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 18;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      } else if (effect.type === "conductiveBolt") {
-        ctx.globalCompositeOperation = "lighter";
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 20;
-        ctx.strokeStyle = effect.color;
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        effect.points.forEach((point, index) => {
-          if (index === 0) ctx.moveTo(point.x, point.y);
-          else ctx.lineTo(point.x, point.y);
-        });
-        ctx.stroke();
-        ctx.strokeStyle = "#f4deff";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
       } else if (effect.type === "timeFlash") {
         const expansion = (1 - alpha) * ARENA_SIZE * 0.72;
         ctx.globalCompositeOperation = "screen";
@@ -15782,7 +16304,15 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.color === "#72efb5" || text.color === "#a8ffdc") {
+      if (text.color === "#bc83ff" || text.color === "#e5c0ff") {
+        const x = text.x + text.drift * (1 - alpha);
+        const y = text.text === "千声回溯" ? Math.max(14, text.y - 28) : text.y;
+        ctx.strokeStyle = "#271443";
+        ctx.lineWidth = 2.65;
+        ctx.strokeText(text.text, x, y);
+        ctx.fillStyle = text.text === "千声回溯" ? "#ffe5a2" : "#ebccff";
+        ctx.fillText(text.text, x, y);
+      } else if (text.color === "#72efb5" || text.color === "#a8ffdc") {
         const wind = text.text.endsWith(" 风息");
         const x = text.x + text.drift * (1 - alpha);
         const y = wind ? Math.max(12, text.y - 31) : text.y;
