@@ -2421,6 +2421,7 @@
     windSequence = 0;
     verinaPlants = [];
     verinaPlantSequence = 0;
+    verinaVfx.reset();
     brantChests = [];
     brantAnchors = [];
     brantSequence = 0;
@@ -4398,6 +4399,7 @@
     if (healed > 0 && !options.noText) {
       spawnDamageText(fighter.x, fighter.y - fighter.r, `+${Math.round(healed)}`, options.color || "#d9ef7d", true);
     }
+    if (fighter.template.id === "06" && healed > 0) verinaVfx.healed(fighter);
     if (fighter.template.id === "06" && hasVerinaVine(fighter)) {
       triggerVerinaVineReaction(fighter, amount);
     }
@@ -4409,12 +4411,13 @@
     getDamageableUnits()
       .filter((target) => target.side !== owner.side && target.hp > 0)
       .forEach((target) => {
-        applySpecialDamage(target, healingAmount, owner, "生命共鸣", {
+        const dealt = applySpecialDamage(target, healingAmount, owner, "生命共鸣", {
           color: "#d7e76d",
           noEnergy: true,
           quiet: true,
           noText: true
         });
+        if (dealt > 0) verinaVfx.reacted(owner, target);
       });
   }
 
@@ -5043,6 +5046,7 @@
     fighter.flash = Math.max(fighter.flash, 0.8);
     effects.push({
       type: "lifeBloom",
+      vnFx: "garden", vnLevel: fighter.verinaHealLevel,
       fighter,
       x: fighter.x,
       y: fighter.y,
@@ -5052,6 +5056,7 @@
       color: "#e7f58a"
     });
     effects.push({
+      vnFx: "wake",
       type: "ring",
       x: fighter.x,
       y: fighter.y,
@@ -5062,7 +5067,7 @@
       color: "#f3ffad",
       width: 10
     });
-    spawnBurst(fighter.x, fighter.y, "#eaff9d", 54, 360);
+    spawnBurst(fighter.x, fighter.y, "#eaff9d", 54, 360, "vnPetal");
     screenShake = Math.max(screenShake, 8);
     announce(`${fighter.template.name} · 生命庭院`, fighter.template.color, 1.25);
     addLog(
@@ -5093,6 +5098,7 @@
     };
     verinaPlants.push(plant);
     effects.push({
+      vnFx: "seed", vnPlant: plant,
       type: "ring",
       x,
       y,
@@ -5103,7 +5109,7 @@
       color: "#d9ef7d",
       width: 4
     });
-    spawnBurst(x, y, "#d9ef7d", 16, 120);
+    spawnBurst(x, y, "#d9ef7d", 16, 120, "vnPetal");
     addLog(`${owner.template.name} 种下一颗芽（${verinaPlants.filter((item) => item.owner === owner).length}/${owner.template.verinaSproutsForVine}）。`, "ability");
     const ownerPlants = verinaPlants.filter((item) => item.owner === owner);
     if (ownerPlants.length >= owner.template.verinaSproutsForVine) {
@@ -5121,6 +5127,7 @@
     centerPlant.tickClock = owner.template.vineTickInterval;
     effects.push({
       type: "vineBloom",
+      vnFx: "grow", vnPlant: centerPlant,
       x: centerPlant.x,
       y: centerPlant.y,
       radius: CELL_SIZE * 8,
@@ -5128,7 +5135,7 @@
       maxLife: 1.1,
       color: "#d7e76d"
     });
-    spawnBurst(centerPlant.x, centerPlant.y, "#f1ff9f", 64, 390);
+    spawnBurst(centerPlant.x, centerPlant.y, "#f1ff9f", 64, 390, "vnPetal");
     playAttackVoice(owner, "verinaVine");
     announce(`${owner.template.name} · 藤蔓复苏`, "#eaff9d", 1.4);
     addLog(`${owner.template.name} 的第 ${owner.template.verinaSproutsForVine} 颗芽已出现，中场嫩芽成长为藤。`, "ability");
@@ -5159,6 +5166,7 @@
         if (plant.displayClock >= 0.5) {
           plant.displayClock = 0;
           effects.push({
+            vnFx: "vinePulse", vnNode: plant,
             type: "ring",
             x: plant.x,
             y: plant.y,
@@ -5187,6 +5195,7 @@
       }
       if (feedbackDue) {
         effects.push({
+          vnFx: "pulse", vnNode: plant,
           type: "ring",
           x: plant.x,
           y: plant.y,
@@ -5198,7 +5207,7 @@
           width: 2
         });
         if (ownerInside && ownerHealed > 0) {
-          spawnDamageText(plant.owner.x, plant.owner.y - plant.owner.r, `+${Math.ceil(ownerHealed)}`, "#d9ef7d", true);
+          spawnDamageText(plant.owner.x, plant.owner.y - plant.owner.r, `+${Math.ceil(ownerHealed)}`, "#d9ef7d", true, false, false, true);
         }
       }
     }
@@ -9302,19 +9311,20 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" ? { type: style } : {}),
+        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" || style === "vnPetal" ? { type: style } : {}),
         color
       });
     }
   }
 
-  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false, brLabel = false) {
+  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false, brLabel = false, vnLabel = false) {
     floatingTexts.push({
       x,
       y,
       text: `${positive ? "" : "−"}${value}`,
       ...(jxLabel ? { jxLabel } : {}),
       ...(brLabel ? { brLabel } : {}),
+      ...(vnLabel ? { vnLabel } : {}),
       color,
       life: 0.82,
       maxLife: 0.82,
@@ -9383,7 +9393,7 @@
     drawJinhsiSystem();
     drawCantarellaMirage();
     brantVfx.world();
-    drawVerinaPlants();
+    verinaVfx.world();
     drawWindFields();
     drawCraters();
     blackSlams.forEach(ankoVfx.warning);
@@ -9401,6 +9411,7 @@
     drawCantarellaUmbrellas();
     drawWindWaves();
     drawEffects(true);
+    verinaVfx.contacts();
     getActiveFighters().forEach((fighter, index) => {
       if (!fighter.jinhsiAirborne && (fighter.hp > 0 || (voicePauseActive && voiceFocusFighter === fighter))) {
         drawFighter(fighter, visualTime + index * 0.7);
@@ -11005,92 +11016,573 @@
     return { world, states, guard, wake, shot, mote, draw, label };
   })();
 
-  function drawVerinaPlants() {
-    verinaPlants.forEach((plant) => {
-      if (!plant.owner || plant.owner.hp <= 0) return;
-      if (plant.isVine) {
-        const pulse = 0.5 + Math.sin(visualTime * 2.1 + plant.phase) * 0.08;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const aura = ctx.createRadialGradient(plant.x, plant.y, 3, plant.x, plant.y, ARENA_SIZE * 0.48);
-        aura.addColorStop(0, "rgba(220,245,126,0.12)");
-        aura.addColorStop(0.55, "rgba(125,195,89,0.055)");
-        aura.addColorStop(1, "rgba(77,137,62,0)");
-        ctx.fillStyle = aura;
-        ctx.beginPath();
-        ctx.arc(plant.x, plant.y, ARENA_SIZE * 0.48, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 10; i += 1) {
-          const angle = plant.phase + i * Math.PI * 0.2 + Math.sin(visualTime * 0.75 + i) * 0.08;
-          const length = ARENA_SIZE * (0.25 + (i % 3) * 0.075);
-          const endX = plant.x + Math.cos(angle) * length;
-          const endY = plant.y + Math.sin(angle) * length;
-          const midX = plant.x + Math.cos(angle + 0.3) * length * 0.58;
-          const midY = plant.y + Math.sin(angle + 0.3) * length * 0.58;
-          ctx.strokeStyle = `rgba(205,236,119,${0.32 + Math.sin(visualTime * 3 + i) * 0.08})`;
-          ctx.lineWidth = 2.2;
-          ctx.shadowColor = "#cde977";
-          ctx.shadowBlur = 13;
-          ctx.beginPath();
-          ctx.moveTo(plant.x, plant.y);
-          ctx.quadraticCurveTo(midX, midY, endX, endY);
-          ctx.stroke();
-          ctx.fillStyle = "rgba(222,245,135,0.5)";
-          ctx.beginPath();
-          ctx.ellipse(endX, endY, 8, 3.7, angle + 0.7, 0, Math.PI * 2);
-          ctx.fill();
+  // 06 · 维里奈。装饰用已有的帧时钟和特效寿命驱动，不取用战斗随机数。
+  const verinaVfx = (() => {
+    const pi = Math.PI, tau = 2*pi, sin = Math.sin, cos = Math.cos;
+    const unit = u => clamp(u, 0, 1), out = u => 1 - (1 - unit(u)) ** 3;
+    const green = "#39d59a", mint = "#91ffdb", pearl = "#f8ffec", lime = "#ddfa83";
+    const gold = "#ffdc75", pink = "#ffbbd3", jade = "#168c68", deep = "#083c39";
+    const tint = colorWithAlpha;
+    const lastHeal = new WeakMap(), lastResponse = new WeakMap(), hits = new Map();
+    const growing = new Map();
+    // A cluster of 0.05 s ticks shares one animation. Full HP can still trigger a hit.
+    function touch(records, key) {
+      const old = records.get(key);
+      if (!old || visualTime - old.end > 0.32) records.set(key, { start: visualTime, end: visualTime });
+      else old.end = visualTime;
+    }
+    function healed(f) { touch(lastHeal, f); }
+    function reacted(owner, target) {
+      touch(lastResponse, owner);
+      touch(hits, target);
+    }
+    function reset() { hits.clear(); growing.clear(); }
+    function light(record) {
+      return record ? unit(1 - (visualTime - record.end) / 0.34) : 0;
+    }
+    function paint(c) { ctx.fillStyle = c; ctx.fill(); }
+    function stroke(c, w) {
+      ctx.lineWidth = w;
+      ctx.strokeStyle = c;
+      ctx.stroke();
+    }
+    function arc(x, y, rx, ry, angle = 0, a = 0, b = tau) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, angle, a, b);
+    }
+    function start(x, y) { ctx.beginPath(); ctx.moveTo(x, y); }
+    function ramp(x, y, u, v, ...colors) {
+      const g = ctx.createLinearGradient(x,y,u,v);
+      colors.forEach((c,i) => g.addColorStop(i/(colors.length-1), c));
+      return g;
+    }
+    function glow(x, y, r, c, a) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, tint(c, a));
+      g.addColorStop(0.38, tint(c, a*0.47));
+      g.addColorStop(1, tint(c, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x-r, y-r, 2*r, 2*r);
+    }
+    const glint = new Path2D("M0 -1 Q.05 -.06 .79 0 Q.05 .06 0 1 Q-.05 .06 -.79 0 Q-.05 -.06 0 -1Z");
+    const blade = new Path2D("M0 0 Q-4 -10 4 -19 Q3 -9 0 0Z");
+    const leaflet = new Path2D("M0 0 C-2 -10 4 -16 16 -20 C15 -9 13 -1 0 0Z");
+    const facet = new Path2D("M0 0 Q6 -5 16 -20 Q14 -2 0 0Z");
+    const petal = new Path2D("M0 1 C-2.9 -.7 -4.5 -5.5 -2.6 -8.4 Q-.5 -10 0 -11 Q1.8 -9 3 -8.3 C4.5 -5.5 3 -.8 0 1Z");
+    const floret = new Path2D();
+    for (let i = 0; i < 5; i++) {
+      const a = i * tau / 5;
+      floret.addPath(petal, { a:cos(a), b:sin(a), c:-sin(a), d:cos(a), e:0, f:0 });
+    }
+    function mark(shape, x, y, a, w, h, c) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(w, h);
+      ctx.fillStyle = c;
+      ctx.fill(shape);
+      ctx.restore();
+    }
+    function star(x, y, r, c = pearl, a = 0) {
+      mark(glint, x, y, a, r, r, c);
+    }
+    function leaf(x, y, angle, size, base = jade, edge = mint) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.scale(size, size);
+      ctx.fillStyle = base;
+      ctx.fill(leaflet);
+      ctx.fillStyle = edge;
+      ctx.fill(facet);
+      if (size > 0.58) {
+        start(0, 0); ctx.quadraticCurveTo(9, -10, 15, -19);
+        stroke(tint(pearl, 0.82), 0.85);
+        start(6, -7); ctx.lineTo(6, -13);
+        ctx.moveTo(9,-11); ctx.lineTo(13,-12);
+        stroke(tint(pearl, 0.55), 0.69);
+      }
+      ctx.restore();
+    }
+    function flower(x, y, r, a, c = pearl) {
+      mark(floret, x, y, a, r/11, r/11, c);
+      arc(x, y, r*0.25, r*0.25);
+      paint(gold);
+    }
+    function motes(n, r, t, phase) {
+      for (let i = 0; i < n; i++) {
+        const age = (t*0.58 + i*0.618 + phase) % 1;
+        const a = phase + i*2.4 + age*0.55;
+        const d = r * (0.49 + 0.42*sin(i*7.3 + phase));
+        const x = cos(a)*d, y = sin(a)*d - r*0.42*age;
+        const v = sin(pi*age);
+        if (i%3 === 0) star(x,y, v*5.2, i%2 ? gold : pearl, a);
+        else {
+          arc(x, y, 1.45*v, 1.45*v);
+          paint(i%2 ? mint : lime);
         }
-        ctx.strokeStyle = `rgba(232,255,151,${pulse})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(plant.x, plant.y, CELL_SIZE * 1.45, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(239,255,178,0.74)";
-        ctx.font = "800 8px 'Trebuchet MS'";
-        ctx.textAlign = "center";
-        ctx.fillText("藤", plant.x, plant.y + 3);
+      }
+    }
+    function seedling(t, amount) {
+      ctx.save();
+      ctx.translate(0, 5);
+      ctx.scale(amount, amount);
+      const sway = 1.8*sin(t);
+      arc(0, 1, 12, 3); paint(tint(deep, 0.73));
+      start(0, 2); ctx.quadraticCurveTo(-2, -9, sway, -21);
+      stroke(deep, 4.3); stroke(lime, 2.2);
+      leaf(-1,-6,-1.85+0.08*sin(t),0.83,"#269b70","#b8ee65");
+      leaf(-1,-10,0.22+0.09*cos(t),0.9,"#5abf69","#e6ff8b");
+      leaf(0,0,-0.04,0.44,jade,green);
+      leaf(0,0,-2.14,0.47,jade,green);
+      glow(sway,-21,12,lime,0.66);
+      star(sway,-21,5.3+1.7*sin(t*1.6),pearl,0.16);
+      ctx.restore();
+    }
+    function title(text,y,c) {
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "800 9px sans-serif";
+      ctx.lineWidth = 2.7;
+      ctx.strokeStyle = deep;
+      ctx.strokeText(text,0,y);
+      ctx.fillStyle = c;
+      ctx.fillText(text,0,y);
+      ctx.restore();
+    }
+    function sprout(b, growth, sparse) {
+      const r = b.radius, t = visualTime, f = b.owner;
+      const inside = state === "playing" && f.verinaHealLevel > 0 && b.vortexLockTimer <= 0
+        && Math.hypot(f.x - b.x, f.y - b.y) <= r + f.r;
+      const clock = t*1.79 + b.phase;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      // Keep the radius fixed. The existing contact check also includes the character's radius.
+      if (!sparse || inside) glow(0, 0, r, inside ? green : "#80f5ba", inside ? 0.28 : 0.105);
+      arc(0,0,r,r);
+      paint(tint("#175346", inside ? 0.22 : 0.1));
+      stroke(tint(deep, 0.58), 2.6);
+      stroke(tint(inside ? mint : "#a6ed9f", inside ? 0.97 : 0.54), inside ? 1.69 : 1.08);
+      const spin = b.phase + t * (inside ? 0.54 : 0.15);
+      if (!sparse || inside) {
+        for (let i = 0; i < 3; i++) {
+          const a = spin + i*tau/3;
+          arc(0, 0, r-3.6, r-3.6, 0, a+0.11, a+1.67);
+          stroke(tint(inside ? pearl : mint, inside ? 0.78 : 0.29), 0.93);
+          const x = (r-1.6)*cos(a), y = (r-1.6)*sin(a);
+          if (inside) flower(x, y, 4.7, a, i===1? pink:pearl);
+          else leaf(x,y,a-0.87,0.35,jade,lime);
+        }
+        motes(inside ? 9 : 4, r*0.92, t, b.phase);
+      }
+      seedling(clock, growth * Math.min(1, r/58));
+      title("芽", 15, inside ? pearl : "#cdffb3");
+      ctx.restore();
+    }
+    // Grow curved stems from the centre, with leaves following a travelling node.
+    function tendril(length, turn, h, q, energy, seed, sparse) {
+      ctx.save();
+      ctx.rotate(turn);
+      const point = u => [length*u, h*(sin(u*5.6) - u*0.38)];
+      const count = sparse ? 11 : 21;
+      start(0, 0);
+      for (let j = 1; j <= count; j++) ctx.lineTo(...point(q*j/count));
+      stroke(tint(deep,0.82), 5.3);
+      stroke(ramp(0,0,length,0, jade,green,energy>0.12?lime:mint), 2.65);
+      stroke(tint(pearl,0.5), 0.74);
+      for (let i = 0; i < (sparse ? 2 : 4); i++) {
+        const u = 0.28 + i*(sparse ? 0.36 : 0.18);
+        if (u > q) break;
+        const [x,y] = point(u);
+        const a = Math.atan2(h*(5.6*cos(u*5.6)-0.38),length);
+        const d = unit((q-u)*9) * (0.43 + 0.18*sin(i*2.4+seed));
+        leaf(x,y,a + (i%2 ? 1.72 : 0.03),d, jade, i%2 ? "#91e89b":mint);
+      }
+      if (q > 0.12) {
+        const [x,y] = point(q);
+        if (q < 1 || energy > 0.1) star(x,y,6.5 + 4*energy,pearl);
+        if (q > 0.85) flower(x,y,5.6*unit((q-0.85)*7),turn,seed%2 ? pearl : pink);
+      }
+      if (energy > 0 && !sparse) {
+        const [x,y] = point(((visualTime*1.48 + seed*0.29)%1)*q);
+        star(x,y,energy*9,gold,turn);
+      }
+      ctx.restore();
+    }
+    function vine(b, q, sparse) {
+      const t = visualTime, energy = light(lastResponse.get(b.owner));
+      const scale = Math.min(1, CELL_SIZE/27), n = sparse ? 5 : 7;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      glow(0,0,165*scale,green,0.18+0.17*energy);
+      for (let j = 0; j < n; j++) {
+        const a = b.phase + tau*j/n + 0.07*sin(1.6*t+j);
+        const l = (128 + 43*sin(1.96*j) + 8*sin(t+j))*scale;
+        const h = (16 + 6*sin(1.37*t+j*2.4))*scale;
+        tendril(l, a, h, out(q*(1.35+0.23*cos(j))), energy,j,sparse);
+      }
+      const s = (0.37 + 0.63*out(q*1.96))*scale;
+      ctx.scale(s,s);
+      for (let i = 0; i < 5; ++i) {
+        const a = i*tau/5+t*0.092;
+        leaf(4*cos(a),4*sin(a),a+0.65,1.48,deep,"#2ab689");
+        arc(0,0,36,22,a,0.35,2.92); stroke(tint(mint,0.65),1.4);
+      }
+      glow(0,0,54,lime,0.42+energy*0.38);
+      flower(0,0,29+1.56*sin(t*2.3),t*0.092, "#dfffe4");
+      flower(0,0,17,t*0.092 + 0.61,"#98ed9e");
+      star(0,0,13+energy*9,pearl,0.25);
+      motes(sparse ? 5 : 13,78,t,b.phase);
+      title("藤",36,pearl);
+      ctx.restore();
+    }
+
+    // 星星花：五束交叠的透光叶脉，尖端合为一枚亮叶。
+    function starlily(x, y, size, angle, open, main) {
+      if (open <= 0) return;
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate(angle);
+      ctx.scale(size, size);
+      const length = 0.34 + 0.66*open;
+      glow(0,0,86,main ? green : "#d6bf77",0.43);
+      const silk = ramp(0,0,0,-64,"#ecffce", mint, pearl);
+      for (let i = 0; i < 5; ++i) {
+        ctx.save();
+        ctx.scale(0.23+0.77*open,length);
+        start(0,0);
+        ctx.bezierCurveTo(-20,-18,-13,-41,0,-63);
+        ctx.bezierCurveTo(13,-41,20,-18,0,0);
+        paint(tint(main ? mint : lime,0.12));
+        stroke(main ? silk : pearl,1.45);
+        for (const s of [-1,1]) {
+          start(s*10,4);
+          ctx.bezierCurveTo(-s*18,-12,-s*2,-39,0,-56);
+          stroke(tint(pearl,0.89),0.79);
+          start(s*2,-2);
+          ctx.quadraticCurveTo(s*19,-15,s*6,-47);
+          stroke(tint(mint,0.66),0.94);
+        }
+        start(0,-38);
+        ctx.quadraticCurveTo(-8,-49,0,-64);
+        ctx.quadraticCurveTo(8,-49,0,-38);
+        paint(main ? pearl : "#fff5c6");
+        start(0,-42); ctx.lineTo(0,-59); stroke(main ? mint : gold,1);
+        if (main) {
+          star(0,-65,4.2,pearl);
+          star(7,-32,2.7,pearl,0.63);
+        }
+        ctx.restore();
+        ctx.rotate(tau/5);
+      }
+      ctx.globalCompositeOperation = "lighter";
+      glow(0,0,25,mint,0.68);
+      star(0,0,20,pearl,0.28);
+      star(0,0,16,gold,-0.39);
+      ctx.restore();
+    }
+
+    // A planted skirt of grasses at the cast position. Blossoms follow, then lift away.
+    function meadow(p, radius) {
+      const unfold = out(p*3.6), fade = unit((1-p)*3.2);
+      const r = radius*(0.4 + 0.6*unfold);
+      const n = LOW_POWER_DEVICE ? 38 : 72;
+      ctx.save();
+      ctx.globalAlpha *= fade*0.92;
+      const g = ramp(-r,0,r,0,tint(mint,0.16),green,pearl,mint,tint(mint,0.12));
+      arc(0, 13, r, r*0.39);
+      paint(tint("#1b8566",0.19)); stroke(g,1.7);
+      arc(0, 13, r*1.04,r*0.414,0,p*2.3,p*2.3+4.25);
+      stroke(tint(pearl,0.74),1.25);
+      for (let i = 0; i < n; ++i) {
+        const a = i*2.4, v = 0.5+0.5*sin(3.72*i);
+        const d = r*(0.69+0.31*v), x = cos(a)*d, y = 13+sin(a)*d*0.39;
+        if (Math.abs(x) < 40 && y < 43) continue;
+        const u = out((p-v*0.085)*4.8);
+        const h = u*(0.39+1.65*(0.5+0.5*cos(4.3*i)));
+        const turn = 0.39*cos(a)+0.12*sin(i+p*9);
+        mark(blade,x,y,turn,1.03,h,i%4 ? "#39dc9f":mint);
+        mark(blade,x-3,y,turn-0.56,0.63,h*0.76,i%3 ? "#8dfdcc":lime);
+        if (i%2 === 0 || (LOW_POWER_DEVICE && i%3 === 0)) {
+          const f = unit((p - 0.06 - v*0.08)*7);
+          const cx = x+18*h*sin(turn+0.15), cy = y-17*h*cos(turn);
+          flower(cx,cy, f*(3.4 + v*3.7),a + p, [pearl, gold, pink, pearl, lime][i%5]);
+        }
+      }
+      ctx.restore();
+    }
+    function garden(e,p) {
+      const turn = e.y < 170 ? 1 : -1;
+      const reach = unit((p-0.026)*5.2), open = out((p-0.11)*3.9);
+      const base = clamp(e.x,136,ARENA_SIZE-136)-e.x;
+      const x = base * out(reach), y = turn*(20 + 93*out(reach) + 13*p);
+      const fade = unit((1-p)*3.4), fan = out((p-0.175)*4);
+      ctx.save();
+      ctx.globalAlpha *= fade;
+      glow(0,0,185+41*open,"#37eaa5",0.32);
+      meadow(p,154);
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const ray = ramp(0,0,x,y, tint(green,0.12), mint,pearl);
+      start(0,0); ctx.quadraticCurveTo(0,y*0.7,x,y);
+      stroke(tint(mint,0.13),11); stroke(tint(mint,0.34),4); stroke(ray,1.55);
+      for (let i = 0; i < 4; i++) {
+        const v = (p*2.6 + i*0.25)%1;
+        star(x*v*v,y*(1.4*v-0.4*v*v),7*sin(pi*v),pearl,p);
+      }
+      if (reach > 0.1) {
+        glow(x,y,45,mint,0.36);
+        star(x,y,14 + 8*sin(pi*p),pearl);
+      }
+      ctx.restore();
+      const w = 86*fan, h = -turn*32*fan;
+      for (const s of [-1,1]) {
+        ctx.save();
+        ctx.translate(x,y);
+        ctx.scale(s,1);
+        start(0,0); ctx.bezierCurveTo(41*fan,h*1.29,62*fan,h*0.32,w,h);
+        stroke(tint(mint,0.69*fan),1.1);
+        const dust = LOW_POWER_DEVICE ? 26 : 54;
+        for (let i=0; i<dust; ++i) {
+          const v = (p*0.87 + i*0.618)%1, d = 145*v*fan;
+          const py = -turn*(35*v+sin(v*pi)*12)+sin(i*7.9+p*11)*(4+v*12);
+          const m = sin(pi*v)*fan;
+          arc(d,py,m*(i%3?0.74:1.21),m*(i%3?0.74:1.21));
+          paint(i%2?pearl:gold);
+        }
+        ctx.restore();
+        starlily(x+s*w,y+h,0.51*fan, pi + s*(0.51-0.18*p),fan,false);
+      }
+      starlily(x,y,0.83 + open*0.26,pi + 0.1*sin(p*6),open,true);
+      for (let i=0; i<(LOW_POWER_DEVICE?10:19); ++i) {
+        const v = unit((p-0.05-0.16*sin(i*8.41))*1.19), k = sin(pi*v);
+        const dx = (63+83*cos(i*3.9))*(i%2?1:-1) + 24*sin(v*5+i);
+        const dy = 31-(82+77*(1+sin(i*5.9)))*v;
+        if (i%3) star(dx,dy,5.6*k,pearl,i+p);
+        else flower(dx,dy,6.3*k,i+p*3,i%2?pink:gold);
+      }
+      ctx.restore();
+    }
+    function wake(e,p) {
+      // Project light across the ground, without drawing a damage boundary.
+      const r = 45+215*out(p), intensity = sin(pi*p);
+      ctx.save();
+      ctx.globalAlpha *= intensity;
+      for (let i=0; i<(LOW_POWER_DEVICE ? 8 : 16); ++i) {
+        ctx.save();
+        ctx.rotate(i*2.4 + 0.09*p);
+        const x = r*(0.5 + 0.45*sin(i*17.5));
+        start(x,0); ctx.quadraticCurveTo(x*0.46,11,14,0);
+        stroke(ramp(14,0,x,0,tint(green,0.06),tint(mint,0.56),tint(pearl,0.06)),1.16);
+        star(x,0,3.7+2*sin(i*3.62),i%2?pearl:gold,0.45);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    function bloomLabel(e,p) {
+      const a = unit((p-0.025)*11)*unit((0.93-p)*5);
+      if (a <= 0) return;
+      const y = e.y < 170 || e.y > ARENA_SIZE-101 ? Math.max(18-e.y, -75) : 94;
+      const x = clamp(e.x,89,ARENA_SIZE-89)-e.x;
+      ctx.save();
+      ctx.globalAlpha *= a;
+      ctx.translate(x,y-5*p);
+      const fade = ramp(-89,0,89,0,tint(deep,0),tint("#082c2c",0.92),tint(deep,0));
+      ctx.fillStyle = fade;
+      ctx.fillRect(-90,-11,180,22);
+      ctx.font = "800 12px 'Trebuchet MS', sans-serif";
+      ctx.textBaseline = "middle"; ctx.textAlign = "center";
+      ctx.lineJoin = "round"; ctx.lineWidth = 3;
+      ctx.strokeStyle = "#162e32";
+      const cost = "−"+e.fighter.template.verinaUltimateHealthCost+" 生命";
+      const level = "芽愈 Lv."+e.vnLevel;
+      ctx.strokeText(cost,-36,0); ctx.strokeText(level,38,0);
+      ctx.fillStyle = "#ffc5a6"; ctx.fillText(cost,-36,0);
+      star(0,0,5,gold);
+      ctx.fillStyle = lime; ctx.fillText(level,38,0);
+      ctx.restore();
+    }
+    function awaken(e,p) {
+      const q = out(p*1.73), k = unit((1-p)*2.15);
+      ctx.save();
+      ctx.globalAlpha *= k*0.84;
+      const r = e.radius*(0.18+0.66*q);
+      glow(0,0,r,mint,0.35);
+      const n = LOW_POWER_DEVICE ? 5 : 8;
+      for (let i=0; i<n; ++i) {
+        ctx.save();
+        ctx.rotate(i*tau/n+p*0.13);
+        const l = r*(0.84+0.14*sin(i*1.88));
+        const s = 0.43*sin(5*i+1.1);
+        start(0,0);
+        ctx.bezierCurveTo(l*0.54,-s*l,l*0.74,s*l,l,0);
+        ctx.bezierCurveTo(l*0.71,s*l+14,l*0.57,-s*l+18,0,0);
+        paint(ramp(0,0,l,0,tint(jade,0.16),tint(green,0.8),tint(mint,0.29)));
+        stroke(tint(mint,0.76),1.33);
+        leaf(l,0,-0.61,0.91*k,green,lime);
+        star(l,0,13*k,pearl,0.62);
+        ctx.restore();
+      }
+      motes(LOW_POWER_DEVICE ? 12 : 26,r,visualTime,0.62);
+      ctx.restore();
+    }
+
+    function healHalo(f,record,a) {
+      const r = f.r, t = visualTime - record.start;
+      ctx.save();
+      ctx.translate(f.x,f.y);
+      ctx.globalAlpha *= a;
+      glow(0,0,r*2.35,green,0.52);
+      for (let i=0; i<2; ++i) {
+        const p = (t*1.53+i*0.5)%1;
+        const y = r*(1.2-2.35*p), w = r*(1.08+0.55*sin(pi*p));
+        arc(0,y,w,0.32*w,-0.19,t*4+i*pi,t*4+i*pi+4.79);
+        stroke(tint(mint,0.7*sin(p*pi)),3.9);
+        stroke(tint(pearl,sin(p*pi)),1.31);
+      }
+      for (let i=0; i<9; ++i) {
+        const p = (t*0.95+i*0.618)%1, s = i%2?1:-1;
+        const x = s*(r+5+i*1.65)+4*cos(i+5*p), y = r*(1.27-2.71*p);
+        const k = sin(pi*p);
+        if (i%3) mark(blade,x,y,0.19*s,0.48*k,1.05*k,i%2 ? mint : lime);
+        else flower(x,y,5.5*k,i+p*2.1,i%2 ? pink : pearl);
+        star(x,y-8,4.7*k,pearl,0.11);
+      }
+      ctx.restore();
+    }
+    function response(f, record, a) {
+      const t = visualTime-record.start, r = (f.r || 21)+9;
+      ctx.save();
+      ctx.translate(f.x,f.y);
+      ctx.globalAlpha *= a;
+      glow(0,r*0.42,r*1.64,green,0.4);
+      arc(0,r*0.71,r*1.27,r*0.43);
+      stroke(tint(mint,0.55),1.3);
+      for (const s of [-1,1]) {
+        ctx.save();
+        ctx.scale(s,1);
+        const bend = 1.42+0.18*sin(t*7+s), y = 0.7*r;
+        const tip = -r*(0.8+0.17*cos(t*8+s));
+        start(-r*0.51,y);
+        ctx.bezierCurveTo(r*0.82,y*1.77,r*bend,-r*0.46,r*0.77,tip);
+        ctx.bezierCurveTo(r*1.67,-r*0.41, r*0.88,y*2.12,-r*0.51,y);
+        paint(ramp(0,y,r,tip, deep, jade, green, lime));
+        stroke(mint,1.16);
+        leaf(r*1.11,r*0.03,-0.21+0.17*sin(t*4),0.48,jade,lime);
+        star(r*0.77,tip,9+4*sin(t*9+s),gold,0.67);
+        shardTrail(r,t,s);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    function shardTrail(r,t,s) {
+      for (let j=0;j<4;j++) {
+        const u = (t*1.65+j*0.25+(s+1)*0.07)%1;
+        const x = (0.9+0.52*sin(pi*u))*r, y = (0.91-u*1.95)*r;
+        star(x,y,sin(pi*u)*(j%2?4.5:6),j%2 ? pearl : gold,0.36);
+      }
+    }
+    function activePlantEntry(effect) {
+      const plant = effect.vnPlant;
+      return plant?.owner?.hp > 0 && plant.isVine === (effect.vnFx === "grow");
+    }
+    function world() {
+      if (!verinaPlants.length) return;
+      const sparse = LOW_POWER_DEVICE || verinaPlants.length > 12;
+      growing.clear();
+      for (const e of effects) {
+        if (activePlantEntry(e)) growing.set(e.vnPlant,1 - unit(e.life / e.maxLife));
+      }
+      for (const b of verinaPlants) {
+        if (!b.owner || b.owner.hp <= 0) continue;
+        const q = growing.get(b) ?? 1;
+        if (b.isVine) vine(b,q,sparse);
+        else sprout(b,0.17+0.83*out(q*1.5),sparse);
+      }
+      growing.clear();
+    }
+    function contacts() {
+      if (!verinaPlants.length && !hits.size) return;
+      for (const f of getActiveFighters()) {
+        if (f?.template.id !== "06" || f.hp<=0) continue;
+        const record = lastHeal.get(f), a = light(record);
+        if (a>0) healHalo(f,record,a);
+      }
+      for (const [target,record] of hits) {
+        const a = light(record);
+        if (a<=0 || target.hp<=0) { hits.delete(target); continue; }
+        if (!target.jinhsiAirborne && !target.sigrikaAirborne && !(target.aeroAirTimer>0)) {
+          response(target,record,a);
+        }
+      }
+    }
+    function seed(e,p) {
+      const r = e.vnPlant.radius;
+      const q = out(p);
+      ctx.globalAlpha *= 1-p;
+      glow(0,0,r*q+1,lime,0.42);
+      for (let i=0;i<6;i++) {
+        const a = e.vnPlant.phase+i*tau/6;
+        leaf(0.61*r*q*cos(a),0.61*r*q*sin(a),a+0.83,0.64*(1-p),green,lime);
+        star(r*q*cos(a),r*q*sin(a),7*(1-p),pearl);
+      }
+    }
+    function draw(e,p,behind) {
+      if (e.vnPlant && !activePlantEntry(e)) return;
+      if (e.vnFx === "pulse" || e.vnFx === "vinePulse") {
+        if (!behind || e.vnNode.isVine !== (e.vnFx === "vinePulse") || e.vnNode.owner.hp<=0) return;
+        const b = e.vnNode, a = b.phase + p*0.7 + visualTime*0.2;
+        const r = b.isVine ? 31+p*10 : b.radius;
+        ctx.save();
+        ctx.globalAlpha *= 0.67*sin(pi*p);
+        for (let i=0;i<3;i++) {
+          const ang = a+i*tau/3;
+          star(b.x+r*cos(ang),b.y+r*sin(ang),5.5,pearl,ang);
+        }
         ctx.restore();
         return;
       }
-
-      const pulse = 1 + Math.sin(visualTime * 2.8 + plant.phase) * 0.04;
+      if (!behind && e.vnFx !== "garden") return;
       ctx.save();
-      ctx.translate(plant.x, plant.y);
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, plant.radius);
-      glow.addColorStop(0, "rgba(235,255,164,0.16)");
-      glow.addColorStop(0.55, "rgba(151,214,105,0.09)");
-      glow.addColorStop(1, "rgba(112,169,83,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, plant.radius * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(210,242,132,0.46)";
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 7]);
-      ctx.lineDashOffset = -visualTime * 12;
-      ctx.beginPath();
-      ctx.arc(0, 0, plant.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "#bddb70";
-      ctx.lineWidth = 2.4;
-      ctx.lineCap = "round";
-      ctx.beginPath();
-      ctx.moveTo(0, 6);
-      ctx.quadraticCurveTo(-1, -4, 1, -13);
-      ctx.stroke();
-      ctx.fillStyle = "#cce778";
-      ctx.beginPath();
-      ctx.ellipse(-6, -7, 8, 4.2, -0.55, 0, Math.PI * 2);
-      ctx.ellipse(7, -10, 8, 4.2, 0.48, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(237,255,176,0.7)";
-      ctx.font = "700 6px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.fillText("芽", 0, 15);
+      ctx.translate(e.x,e.y);
+      if (e.vnFx === "garden") {
+        if (behind) garden(e,p);
+        else bloomLabel(e,p);
+      } else if (e.vnFx === "wake") wake(e,p);
+      else if (e.vnFx === "seed") seed(e,p);
+      else if (e.vnFx === "grow") awaken(e,p);
       ctx.restore();
-    });
-  }
+    }
+    function mote(m) {
+      const t = m.life / m.maxLife, n = Math.floor(m.size*10);
+      const a = Math.atan2(m.vy,m.vx)+2*(1-t);
+      if (n%5 === 1) flower(m.x,m.y,m.size*1.54,a,n%2?pink:pearl);
+      else if (n%3 === 1) mark(leaflet,m.x,m.y,a,0.076*m.size,0.095*m.size,n%2?green:lime);
+      else star(m.x,m.y,m.size*(0.97+1.2*t),n%2?gold:pearl,a);
+    }
+    function label(t,alpha) {
+      // Separate simultaneous sprouts without changing their healing values or timing.
+      let lane = 0;
+      for (const other of floatingTexts) {
+        if (other === t) break;
+        if (other.vnLabel && Math.abs(other.x-t.x) < 25 && Math.abs(other.y-t.y) < 12) lane++;
+      }
+      const shift = Math.ceil(lane/2) * (lane%2 ? 28 : -28);
+      const x = clamp(t.x + shift + t.drift*(1-alpha)*0.65,18,ARENA_SIZE-18);
+      const y = Math.max(15,t.y-15);
+      ctx.save();
+      ctx.font = "900 17px 'Trebuchet MS', sans-serif";
+      ctx.strokeStyle = "#123c34"; ctx.lineWidth = 3;
+      ctx.strokeText(t.text,x,y);
+      ctx.fillStyle = "#ccff9b";
+      ctx.fillText(t.text,x,y);
+      ctx.restore();
+    }
+    return { world, draw, mote, label, healed, reacted, contacts, reset };
+  })();
 
   function drawCantarellaMirage() {
     const casters = getActiveFighters().filter((fighter) => (
@@ -15732,6 +16224,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "vnPetal") {
+        verinaVfx.mote(particle);
+        return;
+      }
       if (particle.type === "brSpark" || particle.type === "brTrail") {
         brantVfx.mote(particle);
         return;
@@ -16472,6 +16968,10 @@
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
       // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
       if (effect.type === "windCharge") return;
+      if (effect.vnFx) {
+        verinaVfx.draw(effect, 1 - alpha, front);
+        return;
+      }
       if (effect.brFx) {
         if (front) brantVfx.draw(effect, 1 - alpha);
         return;
@@ -16599,75 +17099,6 @@
         ctx.beginPath();
         ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
         ctx.stroke();
-      } else if (effect.type === "vineBloom") {
-        const progress = 1 - alpha;
-        ctx.globalCompositeOperation = "lighter";
-        const radius = effect.radius * (0.15 + progress * 0.9);
-        const glow = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, radius);
-        glow.addColorStop(0, colorWithAlpha("#f2ffb0", alpha * 0.7));
-        glow.addColorStop(0.35, colorWithAlpha(effect.color, alpha * 0.32));
-        glow.addColorStop(1, colorWithAlpha(effect.color, 0));
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-        for (let i = 0; i < 12; i += 1) {
-          const angle = i * Math.PI / 6 + 0.18;
-          const endRadius = radius * (0.65 + (i % 3) * 0.16);
-          ctx.strokeStyle = colorWithAlpha("#d7e76d", alpha * 0.72);
-          ctx.lineWidth = 2.5;
-          ctx.beginPath();
-          ctx.moveTo(effect.x, effect.y);
-          ctx.quadraticCurveTo(
-            effect.x + Math.cos(angle + 0.35) * endRadius * 0.55,
-            effect.y + Math.sin(angle + 0.35) * endRadius * 0.55,
-            effect.x + Math.cos(angle) * endRadius,
-            effect.y + Math.sin(angle) * endRadius
-          );
-          ctx.stroke();
-        }
-      } else if (effect.type === "lifeBloom") {
-        const progress = 1 - alpha;
-        ctx.globalCompositeOperation = "screen";
-        ctx.fillStyle = colorWithAlpha("#d9ef7d", alpha * 0.14);
-        ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-        const bloom = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, effect.radius * (0.45 + progress * 0.55));
-        bloom.addColorStop(0, colorWithAlpha("#fbffd2", alpha * 0.95));
-        bloom.addColorStop(0.25, colorWithAlpha("#e7f58a", alpha * 0.48));
-        bloom.addColorStop(1, colorWithAlpha("#8bc86b", 0));
-        ctx.fillStyle = bloom;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.45 + progress * 0.55), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#f3ffad", alpha * 0.82);
-        ctx.lineWidth = 4 * alpha + 1;
-        for (let ring = 0; ring < 4; ring += 1) {
-          ctx.beginPath();
-          ctx.arc(
-            effect.x,
-            effect.y,
-            effect.radius * (0.18 + progress * (0.52 + ring * 0.12)),
-            0,
-            Math.PI * 2
-          );
-          ctx.stroke();
-        }
-        ctx.strokeStyle = colorWithAlpha("#eaff9d", alpha * 0.7);
-        ctx.lineWidth = 2;
-        for (let petal = 0; petal < 12; petal += 1) {
-          const angle = petal / 12 * Math.PI * 2 + progress * 0.35;
-          const inner = effect.radius * (0.12 + progress * 0.28);
-          const outer = effect.radius * (0.28 + progress * 0.48);
-          ctx.beginPath();
-          ctx.moveTo(effect.x + Math.cos(angle) * inner, effect.y + Math.sin(angle) * inner);
-          ctx.quadraticCurveTo(
-            effect.x + Math.cos(angle + 0.12) * (outer * 0.72),
-            effect.y + Math.sin(angle + 0.12) * (outer * 0.72),
-            effect.x + Math.cos(angle) * outer,
-            effect.y + Math.sin(angle) * outer
-          );
-          ctx.stroke();
-        }
       } else if (effect.type === "timeFlash") {
         const expansion = (1 - alpha) * ARENA_SIZE * 0.72;
         ctx.globalCompositeOperation = "screen";
@@ -17242,7 +17673,9 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.brLabel) {
+      if (text.vnLabel) {
+        verinaVfx.label(text, alpha);
+      } else if (text.brLabel) {
         brantVfx.label(text, alpha);
       } else if (text.jxLabel) {
         const x = text.x + text.drift * (1 - alpha);
