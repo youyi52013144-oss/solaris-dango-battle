@@ -621,6 +621,49 @@
       abilityIcon: "☀",
       abilityDesc: "符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%，并获得日灵辅助：滞空无法被索敌与伤害、移速提升 100%、改为追击最近敌人。强化踢击命中后额外同步引爆范围内未解析完成的巨型符文；释放踢击后日灵辅助结束，恢复常规直线移动。冷却 19 秒。",
       cooldown: 19
+    },
+    {
+      id: "aemeath",
+      voiceOrder: 14,
+      name: "爱弥斯团子",
+      element: "同频 · 双形态",
+      tagline: "以剑同频，唤醒机兵。",
+      color: "#ec9dc6",
+      dark: "#673e63",
+      symbol: "翼",
+      image: "assets/web/aemeath.webp",
+      altImage: "assets/web/aemeath-mech.webp",
+      weaponImage: "assets/web/aemeath-polestar.webp",
+      hp: 350,
+      power: 1,
+      speed: 8,
+      radius: 27,
+      stats: { power: 85, speed: 100, hp: 35 },
+      display: { attack: "人形 50", speed: "8 → 14 格/s", hp: "350 → 850" },
+      attackType: "aemeath",
+      attackDamage: 50,
+      attackCooldown: 1,
+      attackRange: 4,
+      skillCooldown: 7,
+      aemeath: {
+        mechHp: 850,
+        mechSpeed: 14,
+        brakeDuration: 2,
+        mechAttackCooldown: 2,
+        slashRange: 5,
+        slashDamage: [30, 45, 70, 85, 100],
+        wingCooldown: 13,
+        wingDamage: [50, 80, 110, 140, 200],
+        finishRange: 10,
+        finishDamage: [200, 300, 400, 500, 9999],
+        reviveDelay: 5
+      },
+      ultimateType: "aemeath",
+      ultimateCooldown: 0,
+      ability: "隧者大剑",
+      abilityIcon: "翼",
+      abilityDesc: "人形阵亡 5 秒后原地复活为机兵，继承同频格数。机兵达到 100 点同步率时可锁定同步率，蓄力 2 秒后将隧者大剑插入地面。每回合各限一次。",
+      cooldown: 0
     }
   ];
 
@@ -804,6 +847,21 @@
   };
 
   const FIGHTER_DETAILS = {
+    aemeath: {
+      role: "同频积累 / 阵亡复活 / 机兵爆发",
+      range: "人形直刺前方 4 格，机兵弧斩半径 5 格，大剑落点半径 10 格",
+      interval: "人形普攻 1 秒 / 机兵普攻 2 秒",
+      mechanics: [
+        "人形生命 350，移速 8 格/秒。向前方 4 格直线刺击，造成 50 点伤害。",
+        "人形技能每 7 秒获得 1 格同频。积满 4 格后技能锁定。",
+        "人形阵亡时头像变灰，5 秒后在原地转换为机兵，生命恢复至 850。复活无需共鸣能量，每回合限一次。",
+        "机兵移速 14 格/秒，碰墙后停滞缓冲 2 秒。仅在移动时能施放弧斩，每 2 秒挥斩半径 5 格的区域。",
+        "按 0 至 4 格同频，弧斩依次造成 30、45、70、85、100 点伤害。命中获得 5 点同步率，满同频时获得 10 点。",
+        "施展光翼时停在原地，每隔 0.2 秒生成一枚光翼，共六枚，各自朝随机方向瞄准。等待 1 秒后，六枚光翼以 0.2 秒间隔依次发射直线激光。全部发射后恢复移动，技能冷却 13 秒。",
+        "按 0 至 4 格同频，每束光翼激光依次造成 50、80、110、140、200 点伤害。命中获得 15 点同步率，满同频时获得 25 点。",
+        "机兵累计 100 点同步率可发动一次隧者大剑。同步率获取随即锁定，原地蓄力 2 秒后对半径 10 格内敌人造成 200、300、400、500、9999 点伤害，取决于同频格数。"
+      ]
+    },
     "kakarot-test": {
       role: "近战爆发 / 低血强化",
       range: "直径 5 格，共鸣解放时直径 8 格",
@@ -1149,6 +1207,9 @@
     showcaseTrainingConsole: document.getElementById("showcaseTrainingConsole"),
     showcaseTrainingName: document.getElementById("showcaseTrainingName"),
     showcaseTrainingReadout: document.getElementById("showcaseTrainingReadout"),
+    trainingAttack: document.querySelector("[data-training-action='attack']"),
+    trainingSkill: document.querySelector("[data-training-action='skill']"),
+    trainingUltimate: document.querySelector("[data-training-action='ultimate']"),
     showcaseTrainingHint: document.getElementById("showcaseTrainingHint"),
     showcaseTrainingSpeed: document.getElementById("showcaseTrainingSpeed"),
     chosenFighter: document.getElementById("chosenFighter"),
@@ -1362,7 +1423,7 @@
   const getConfigId = () => mode === "multi" || configSide === "left" ? selectedId : enemyId;
   const getActiveFighters = () => mode === "multi" ? multiFighters : [player, enemy].filter(Boolean);
   const getDamageableUnits = () => [
-    ...getActiveFighters().filter((fighter) => fighter && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
+    ...getActiveFighters().filter((fighter) => fighter && fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
     ...cantarellaJellies.filter((unit) => unit.hp > 0),
     ...cantarellaBottles.filter((unit) => unit.hp > 0)
   ];
@@ -1402,6 +1463,10 @@
       r: template.radius,
       hp: template.hp,
       maxHp: template.hp,
+      aemeath: template.id === "aemeath" ? {
+        form: "human", tier: 0, sync: 0, skillClock: template.skillCooldown,
+        brake: 0, hold: null, cast: null, finisherUsed: false, reviveRemaining: 0
+      } : null,
       energy: 0,
       specialEnergy: 0,
       deathSentenceClock: 0,
@@ -1785,6 +1850,12 @@
       dom.abilityKey.textContent = "被动";
       dom.abilityLabel.textContent = "低血变身";
       dom.abilityButton.title = "安可生命低于 400 时自动变身";
+      return;
+    }
+    if (fighter.id === "aemeath") {
+      dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
+      dom.abilityLabel.textContent = fighter.ability;
+      dom.abilityButton.title = "人形阵亡后自动复活，机兵同步率达到 100 时可发动隧者大剑";
       return;
     }
     if (fighter.id === "03") {
@@ -2569,12 +2640,14 @@
       updateMultiBattle(dt);
       return;
     }
+    const playerReviving = player.aemeath?.form === "down";
+    const enemyReviving = enemy.aemeath?.form === "down";
     if (!showcaseTrainingActive) battleTimer = Math.max(0, battleTimer - dt);
     collisionLock = Math.max(0, collisionLock - dt);
     if (arenaItemsEnabled && !showcaseTrainingActive) pickupTimer -= dt;
     ambientTimer -= dt;
-    addResonanceEnergy(player, 3 * dt);
-    if (!enemy.trainingDummy) addResonanceEnergy(enemy, 3 * dt);
+    if (player.hp > 0) addResonanceEnergy(player, 3 * dt);
+    if (enemy.hp > 0 && !enemy.trainingDummy) addResonanceEnergy(enemy, 3 * dt);
 
     if (arenaItemsEnabled && !showcaseTrainingActive && pickupTimer <= 0) {
       spawnPickup();
@@ -2597,10 +2670,10 @@
       });
     }
 
-    updateFighter(player, enemy, dt, true);
-    if (state === "playing") updateFighter(enemy, player, dt, false);
-    if (player.vortexLockTimer <= 0) updateStatuses(player, dt);
-    if (enemy.vortexLockTimer <= 0) updateStatuses(enemy, dt);
+    if (player.hp > 0) updateFighter(player, enemy.hp > 0 ? enemy : nearestOpponent(player), dt, true);
+    if (state === "playing" && enemy.hp > 0) updateFighter(enemy, player.hp > 0 ? player : nearestOpponent(enemy), dt, false);
+    if (player.hp > 0 && player.vortexLockTimer <= 0) updateStatuses(player, dt);
+    if (enemy.hp > 0 && enemy.vortexLockTimer <= 0) updateStatuses(enemy, dt);
     if (voicePauseActive) {
       updateHud();
       return;
@@ -2608,10 +2681,9 @@
     updateTimeVortices(dt);
     updateWindFields(dt);
     updateWindWaves(dt);
-    if (player.vortexLockTimer > 0 || enemy.vortexLockTimer > 0) {
-      resolveLockedCollision();
-    } else {
-      resolveCollision();
+    if (player.hp > 0 && enemy.hp > 0) {
+      if (player.vortexLockTimer > 0 || enemy.vortexLockTimer > 0) resolveLockedCollision();
+      else resolveCollision();
     }
     pinBrantBigAnchorFighters();
     if (voicePauseActive) {
@@ -2655,7 +2727,12 @@
     updatePickups();
     updateTrails(dt);
 
-    if (battleTimer <= 0 && state === "playing" && !showcaseTrainingActive) {
+    if (playerReviving) updateAemeathRebirth(player, dt);
+    if (enemyReviving) updateAemeathRebirth(enemy, dt);
+    const awaitingRebirth = player.aemeath?.form === "down" || enemy.aemeath?.form === "down";
+    if (!awaitingRebirth && state === "playing" && !showcaseTrainingActive && (player.hp <= 0 || enemy.hp <= 0)) {
+      finishRound(player.hp > 0 ? 0 : 1, "KO");
+    } else if (battleTimer <= 0 && state === "playing" && !showcaseTrainingActive && !awaitingRebirth) {
       const winner = player.hp === enemy.hp
         ? (player.energy >= enemy.energy ? 0 : 1)
         : (player.hp > enemy.hp ? 0 : 1);
@@ -2665,6 +2742,7 @@
   }
 
   function updateMultiBattle(dt) {
+    const reviving = multiFighters.filter((fighter) => fighter.aemeath?.form === "down");
     battleTimer = Math.max(0, battleTimer - dt);
     collisionLock = Math.max(0, collisionLock - dt);
     if (arenaItemsEnabled) pickupTimer -= dt;
@@ -2695,7 +2773,7 @@
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp <= 0 || fighter.jinhsiAirborne) return;
       const opponent = nearestOpponent(fighter);
-      if (opponent || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
+      if (opponent || reviving.length || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
     });
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp > 0 && fighter.vortexLockTimer <= 0) updateStatuses(fighter, dt);
@@ -2730,10 +2808,12 @@
     updatePickups();
     updateTrails(dt);
 
+    for (const fighter of reviving) updateAemeathRebirth(fighter, dt);
     const alive = getActiveFighters().filter((fighter) => fighter.hp > 0);
-    if (alive.length <= 1) {
+    const awaitingRebirth = getActiveFighters().some((fighter) => fighter.aemeath?.form === "down");
+    if (alive.length <= 1 && !awaitingRebirth) {
       finishMultiMatch(alive[0] || null, "KO");
-    } else if (battleTimer <= 0) {
+    } else if (battleTimer <= 0 && !awaitingRebirth) {
       const winner = [...alive].sort((a, b) => b.hp - a.hp)[0];
       finishMultiMatch(winner, "时间到");
     }
@@ -2746,7 +2826,10 @@
       if (state !== "playing") break;
       if (fighter.hp <= 0 || fighter.vortexLockTimer > 0) continue;
       const opponent = nearestOpponent(fighter);
-      if (!opponent) continue;
+      if (!opponent) {
+        if (fighter.aemeath) handleAbility(fighter, null, dt);
+        continue;
+      }
       updateWandererCombatState(fighter, opponent, dt);
       if (state !== "playing") break;
       handleAbility(fighter, opponent, dt);
@@ -2784,7 +2867,9 @@
     updateTrails(dt);
     if (mode === "multi" && state === "playing") {
       const alive = getActiveFighters().filter((fighter) => fighter.hp > 0);
-      if (alive.length <= 1) finishMultiMatch(alive[0] || null, "KO");
+      if (alive.length <= 1 && !getActiveFighters().some((fighter) => fighter.aemeath?.form === "down")) {
+        finishMultiMatch(alive[0] || null, "KO");
+      }
     }
     if (timeStopTimer === 0) {
       addLog(caster.conductive ? "千声冻结结束，全图时间恢复流动。" : "时序停界结束，全图时间恢复流动。", "ability");
@@ -2853,6 +2938,18 @@
   }
 
   function updateFighter(fighter, opponent, dt, isPlayer) {
+    if (fighter.aemeath && (fighter.aemeath.cast || fighter.aemeath.hold)
+      && (fighter.knockback || isCantarellaFeared(fighter))) {
+      const unit = fighter.aemeath;
+      if (unit.cast) unit.cast.cancelled = true;
+      unit.cast = null;
+      unit.brake = 0;
+      if (unit.hold && fighter.cantarellaFear) {
+        fighter.cantarellaFear.resumeVx = unit.hold.vx;
+        fighter.cantarellaFear.resumeVy = unit.hold.vy;
+      }
+      unit.hold = null;
+    }
     if (isCantarellaFeared(fighter)) {
       if (fighter.vortexLockTimer <= 0) {
         updateCantarellaFear(fighter, dt, getEffectiveMoveSpeed(fighter));
@@ -2921,6 +3018,7 @@
             activateAbyssHoming(fighter);
           }
         }
+        if (fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
       }
       return;
     }
@@ -2931,6 +3029,15 @@
       return;
     }
 
+    if (fighter.aemeath?.hold) {
+      fighter.vx = 0;
+      fighter.vy = 0;
+      fighter.aemeath.brake = Math.max(0, fighter.aemeath.brake - dt);
+      if (fighter.aemeath.brake < 1e-8) fighter.aemeath.brake = 0;
+      resumeAemeathMovement(fighter);
+      fighter.attackClock = Math.max(0, fighter.attackClock - dt * getActionSpeed(fighter));
+      return;
+    }
     if (fighter.freeze > 0 || fighter.stunned > 0) return;
     if (fighter.conductive && moveConductiveOverride(fighter, dt)) {
       fighter.attackClock -= dt * getActionSpeed(fighter);
@@ -3014,6 +3121,7 @@
       hitWall = true;
     }
     if (hitWall && fighter.template.id === "02") activateAbyssHoming(fighter);
+    if (hitWall && fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
     if (orbiting) {
       if (hitWall && !fighter.aeroOrbitWallContact) fighter.aeroOrbitDirection *= -1;
       fighter.aeroOrbitWallContact = hitWall;
@@ -3045,6 +3153,7 @@
   }
 
   function updateStatuses(fighter, dt) {
+    if (fighter.aemeath && fighter.hp > 0) updateAemeathState(fighter, dt);
     updateCantarellaPoisonDecay(fighter, dt);
     const canAttack = !isCantarellaFeared(fighter);
     fighter.freeze = Math.max(0, fighter.freeze - dt);
@@ -3321,10 +3430,12 @@
     const ny = dy / dist;
     if (dist < minDistance) {
       const overlap = minDistance - dist;
-      player.x -= nx * overlap * 0.5;
-      player.y -= ny * overlap * 0.5;
-      enemy.x += nx * overlap * 0.5;
-      enemy.y += ny * overlap * 0.5;
+      const playerShare = player.aemeath?.hold ? 0 : enemy.aemeath?.hold ? 1 : 0.5;
+      const enemyShare = enemy.aemeath?.hold ? 0 : 1 - playerShare;
+      player.x -= nx * overlap * playerShare;
+      player.y -= ny * overlap * playerShare;
+      enemy.x += nx * overlap * enemyShare;
+      enemy.y += ny * overlap * enemyShare;
     }
 
     const relativeX = player.vx - enemy.vx;
@@ -3423,10 +3534,12 @@
         const invDist = 1 / dist;
         const penetration = minDistance - dist;
         if (penetration > 0) {
-          first.x -= nx * penetration * 0.5;
-          first.y -= ny * penetration * 0.5;
-          second.x += nx * penetration * 0.5;
-          second.y += ny * penetration * 0.5;
+          const firstShare = first.aemeath?.hold ? 0 : second.aemeath?.hold ? 1 : 0.5;
+          const secondShare = second.aemeath?.hold ? 0 : 1 - firstShare;
+          first.x -= nx * penetration * firstShare;
+          first.y -= ny * penetration * firstShare;
+          second.x += nx * penetration * secondShare;
+          second.y += ny * penetration * secondShare;
         }
         const relativeX = first.vx - second.vx;
         const relativeY = first.vy - second.vy;
@@ -3502,23 +3615,198 @@
   }
 
   function updateCombat(dt) {
-    const playerTarget = nearestOpponent(player) || enemy;
-    const enemyTarget = nearestOpponent(enemy) || player;
-    if (player.vortexLockTimer <= 0) updateWandererCombatState(player, playerTarget, dt);
+    const playerTarget = nearestOpponent(player) || (enemy.hp > 0 ? enemy : null);
+    const enemyTarget = nearestOpponent(enemy) || (player.hp > 0 ? player : null);
+    if (player.hp > 0 && playerTarget && player.vortexLockTimer <= 0) updateWandererCombatState(player, playerTarget, dt);
     if (state !== "playing") return;
-    if (enemy.vortexLockTimer <= 0) updateWandererCombatState(enemy, enemyTarget, dt);
+    if (enemy.hp > 0 && enemyTarget && enemy.vortexLockTimer <= 0) updateWandererCombatState(enemy, enemyTarget, dt);
     if (state !== "playing") return;
-    handleAbility(player, playerTarget, dt);
+    if (player.hp > 0 && (playerTarget?.hp > 0 || player.aemeath)) handleAbility(player, playerTarget, dt);
     if (state !== "playing" || voicePauseActive) return;
-    handleAbility(enemy, enemyTarget, dt);
+    if (enemy.hp > 0 && (enemyTarget?.hp > 0 || enemy.aemeath)) handleAbility(enemy, enemyTarget, dt);
     if (state !== "playing" || voicePauseActive) return;
-    tryBasicAttack(player, playerTarget);
-    if (state === "playing" && !voicePauseActive) tryBasicAttack(enemy, enemyTarget);
+    if (player.hp > 0 && playerTarget?.hp > 0) tryBasicAttack(player, playerTarget);
+    if (state === "playing" && !voicePauseActive && enemy.hp > 0 && enemyTarget?.hp > 0) tryBasicAttack(enemy, enemyTarget);
   }
 
   function updateCombatSingle(fighter, opponent, dt) {
     handleAbility(fighter, opponent, dt);
     if (state === "playing" && !voicePauseActive) tryBasicAttack(fighter, opponent);
+  }
+
+  function enterAemeathMech(fighter) {
+    const kit = fighter.template.aemeath;
+    const unit = fighter.aemeath;
+    unit.form = "mech";
+    unit.sync = 0;
+    unit.brake = 0;
+    unit.hold = null;
+    unit.cast = null;
+    unit.finisherUsed = false;
+    unit.skillClock = kit.wingCooldown;
+    fighter.hp = fighter.maxHp = kit.mechHp;
+    fighter.moveSpeed = kit.mechSpeed * CELL_SIZE;
+    fighter.attackClock = 0;
+    normalizeFighterVelocity(fighter);
+  }
+
+  function holdAemeathMovement(fighter) {
+    const unit = fighter.aemeath;
+    if (!unit.hold) unit.hold = { vx: fighter.vx, vy: fighter.vy };
+    fighter.vx = 0;
+    fighter.vy = 0;
+  }
+
+  function brakeAemeathAtWall(fighter) {
+    const edge = BOUNDARY + fighter.r + 1e-6;
+    const nx = fighter.x <= edge ? -1 : fighter.x >= ARENA_SIZE - edge ? 1 : 0;
+    const ny = fighter.y <= edge ? -1 : fighter.y >= ARENA_SIZE - edge ? 1 : 0;
+    if (!nx && !ny) return;
+    if (nx) fighter.vx = -nx * Math.abs(fighter.vx);
+    if (ny) fighter.vy = -ny * Math.abs(fighter.vy);
+    fighter.aemeath.brake = fighter.template.aemeath.brakeDuration;
+    holdAemeathMovement(fighter);
+    addAemeathFx(fighter, "brake", { angle: Math.atan2(ny, nx) });
+  }
+
+  function resumeAemeathMovement(fighter) {
+    const unit = fighter.aemeath;
+    if (!unit.hold || unit.brake > 0 || unit.cast?.type === "wings" || unit.cast?.type === "finish") return;
+    fighter.vx = unit.hold.vx;
+    fighter.vy = unit.hold.vy;
+    unit.hold = null;
+    normalizeFighterVelocity(fighter);
+  }
+
+  function canBeginAemeathAction(fighter) {
+    return fighter.hp > 0 && fighter.aemeath.form !== "down" && !fighter.aemeath.cast
+      && state === "playing" && !voicePauseActive && (!timeStopOwner || timeStopOwner === fighter) && !isCantarellaFeared(fighter)
+      && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0 && !fighter.knockback;
+  }
+
+  function beginAemeathAttack(fighter, target) {
+    if (!target || target.hp <= 0 || fighter.attackClock > 0 || !canBeginAemeathAction(fighter)) return false;
+    const mech = fighter.aemeath.form === "mech";
+    if (mech && (fighter.aemeath.hold || Math.hypot(fighter.vx, fighter.vy) < 0.01)) return false;
+    const range = getAttackRangeCells(fighter) * CELL_SIZE;
+    if (distance(fighter, target) > range + target.r) return false;
+    const cast = {
+      type: mech ? "slash" : "thrust", x: fighter.x, y: fighter.y, age: 0,
+      angle: Math.atan2(target.y - fighter.y, target.x - fighter.x), tier: fighter.aemeath.tier
+    };
+    fighter.aemeath.cast = cast;
+    fighter.attackClock = mech ? fighter.template.aemeath.mechAttackCooldown : fighter.template.attackCooldown;
+    addAemeathFx(fighter, cast.type, { ...cast, cast });
+    return true;
+  }
+
+  function beginAemeathSkill(fighter) {
+    const unit = fighter.aemeath;
+    if (unit.skillClock > 0 || !canBeginAemeathAction(fighter)) return false;
+    if (unit.form === "human") {
+      if (unit.tier >= 4) return false;
+      unit.tier += 1;
+      unit.skillClock = fighter.template.skillCooldown;
+      addAemeathFx(fighter, "attune", { tier: unit.tier });
+      spawnDamageText(fighter.x, fighter.y - fighter.r, `同频 ${unit.tier}/4`, "#91f8ee", true);
+      return true;
+    }
+    const angles = Array.from({ length: 6 }, () => random(0, Math.PI * 2));
+    const cast = {
+      type: "wings", age: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
+      ports: buildAemeathPorts(fighter, angles)
+    };
+    unit.skillClock = fighter.template.aemeath.wingCooldown;
+    unit.cast = cast;
+    holdAemeathMovement(fighter);
+    addAemeathFx(fighter, "wings", { ...cast, cast });
+    return true;
+  }
+
+  function beginAemeathUltimate(fighter) {
+    const unit = fighter.aemeath;
+    if (unit.form !== "mech" || unit.finisherUsed || unit.sync < 100 || !canBeginAemeathAction(fighter)) return false;
+    const cast = { type: "finish", age: 0, x: fighter.x, y: fighter.y, tier: unit.tier };
+    unit.finisherUsed = true;
+    unit.cast = cast;
+    holdAemeathMovement(fighter);
+    addAemeathFx(fighter, "finish", { ...cast, cast });
+    announce("爱弥斯 · 隧者降临", "#a6fff4", 1.2);
+    addLog("爱弥斯同步率已满，开始召唤隧者大剑。", "ability");
+    return true;
+  }
+
+  function resolveAemeathHit(fighter, cast, port) {
+    const kit = fighter.template.aemeath;
+    let targets, damage, label;
+    if (cast.type === "thrust" || port) {
+      const scale = CELL_SIZE / 64;
+      const x = cast.x + (port ? port.x * scale : 0);
+      const y = cast.y + (port ? port.y * scale : 0);
+      const angle = port ? port.angle : cast.angle;
+      const length = port ? port.length * scale : fighter.template.attackRange * CELL_SIZE;
+      targets = traceHostileUnits(fighter, CELL_SIZE * 0.1, x, y,
+        x + Math.cos(angle) * length, y + Math.sin(angle) * length).map(hit => hit.unit);
+      damage = port ? kit.wingDamage[cast.tier] : fighter.template.attackDamage;
+      label = port ? "光翼激光" : "直线刺击";
+    } else {
+      const slash = cast.type === "slash";
+      const radius = (slash ? kit.slashRange : kit.finishRange) * CELL_SIZE;
+      targets = getDamageableUnits().filter(target => {
+        if (target.side === fighter.side || target.hp <= 0 || distance(cast, target) > radius + target.r) return false;
+        if (!slash) return true;
+        const dx = target.x - cast.x, dy = target.y - cast.y;
+        const forward = dx * Math.cos(cast.angle) + dy * Math.sin(cast.angle);
+        if (forward >= 0) return true;
+        const lateral = Math.abs(dy * Math.cos(cast.angle) - dx * Math.sin(cast.angle));
+        return Math.hypot(forward, Math.max(0, lateral - radius)) <= target.r;
+      });
+      damage = slash ? kit.slashDamage[cast.tier] : kit.finishDamage[cast.tier];
+      label = slash ? "移动弧斩" : "隧者降临";
+    }
+    const melee = cast.type === "thrust" || cast.type === "slash";
+    const deal = melee ? applyDamage : applySpecialDamage;
+    let landed = false;
+    for (const target of targets) {
+      if (state !== "playing" || fighter.hp <= 0) break;
+      const hit = { x: target.x, y: target.y };
+      if (deal(target, damage, fighter, label, { color: "#adfff2", melee, noEnergy: true }) > 0) {
+        landed = true;
+        addAemeathFx(fighter, "hit", hit);
+      }
+    }
+    const unit = fighter.aemeath;
+    if (landed && unit.form === "mech" && !unit.finisherUsed) {
+      const gain = port ? (cast.tier === 4 ? 25 : 15) : (cast.tier === 4 ? 10 : 5);
+      unit.sync = Math.min(100, unit.sync + gain);
+    }
+  }
+
+  function updateAemeathState(fighter, dt) {
+    const unit = fighter.aemeath;
+    if (unit.form === "down") return;
+    unit.skillClock = Math.max(0, unit.skillClock - dt);
+    if (unit.skillClock < 1e-8) unit.skillClock = 0;
+    if (fighter.freeze > 0 || fighter.stunned > 0 || fighter.vortexLockTimer > 0
+      || isCantarellaFeared(fighter) || fighter.knockback) return;
+    const cast = unit.cast;
+    if (!cast) return;
+    cast.age += dt;
+    if (cast.type === "wings") {
+      while (cast.fired < cast.ports.length && cast.age + 1e-8 >= 2 + 0.2 * cast.fired) {
+        resolveAemeathHit(fighter, cast, cast.ports[cast.fired++]);
+        if (unit.cast !== cast || state !== "playing") return;
+      }
+      if (cast.fired < cast.ports.length) return;
+    } else {
+      const impactAt = cast.type === "finish" ? 2 : cast.type === "slash" ? 0.24 : 0.18;
+      if (cast.age + 1e-8 < impactAt) return;
+      resolveAemeathHit(fighter, cast);
+    }
+    if (unit.cast === cast) {
+      unit.cast = null;
+      resumeAemeathMovement(fighter);
+    }
   }
 
   function updateWandererCombatState(fighter, opponent, dt) {
@@ -7349,6 +7637,7 @@
   }
 
   function getAttackRangeCells(fighter) {
+    if (fighter.aemeath?.form === "mech") return fighter.template.aemeath.slashRange;
     if (fighter.conductive?.phase === "surge") return fighter.template.abyssScytheRange;
     if (fighter.template.id === "01") {
       return fighter.template.attackRange + fighter.wandererRangeBonus;
@@ -7375,7 +7664,9 @@
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") return;
     if (fighter.attackClock > 0 || fighter.template.attackType === "none") return;
     if (fighter.template.id === "sigrika" && !sigrikaUnlocked(fighter, 1)) return;
-    if (fighter.conductive) {
+    if (fighter.aemeath) {
+      beginAemeathAttack(fighter, opponent);
+    } else if (fighter.conductive) {
       performConductiveAttack(fighter, opponent);
     } else if (fighter.template.id === "09") {
       launchHeartWheels(fighter, opponent);
@@ -7843,6 +8134,13 @@
     if (fighter.template.ultimateType === "autoThreshold") return;
     if (fighter.stunned > 0 || fighter.freeze > 0 || fighter.vortexLockTimer > 0) return;
     const canAutocast = mode !== "play" || fighter.side !== 0;
+    if (fighter.aemeath) {
+      if (!showcaseTrainingActive) {
+        if (canAutocast && beginAemeathUltimate(fighter)) return;
+        beginAemeathSkill(fighter);
+      }
+      return;
+    }
     if (fighter.template.ultimateType === "abyssBurst") {
       tryAbyssUltimate(fighter);
       return;
@@ -7910,7 +8208,10 @@
   }
 
   function useAbility(fighter = player, opponent = enemy, options = {}) {
+    if (fighter?.hp <= 0) return;
+    if (opponent?.aemeath?.form === "down" && fighter) opponent = nearestOpponent(fighter);
     if (!fighter || !opponent || state !== "playing" || isCantarellaFeared(fighter)) return;
+    if (fighter.aemeath) return beginAemeathUltimate(fighter);
     if (fighter.conductive) {
       if (!canConductiveUseUltimate(fighter)) return;
       fighter.abilityCooldown = fighter.template.ultimateCooldown;
@@ -8264,6 +8565,7 @@
       screenShake = Math.max(screenShake, 3.2);
     }
     if (target.hp <= 0 && state === "playing") {
+      if (beginAemeathRebirth(target)) return totalEffectiveDamage;
       if (target.isPoisonBottle) {
         breakCantarellaBottle(target);
         return totalEffectiveDamage;
@@ -8311,6 +8613,7 @@
       : Math.max(0, target.hp - Math.max(1, amount));
     spawnDamageText(target.x, target.y - target.r, Math.round(amount), color);
     if (target.hp <= 0 && state === "playing") {
+      if (beginAemeathRebirth(target)) return amount;
       if (target.isPoisonBottle) {
         breakCantarellaBottle(target);
         return amount;
@@ -8371,9 +8674,52 @@
     fighter.knockback = null;
   }
 
+  function beginAemeathRebirth(fighter) {
+    const mech = fighter.aemeath;
+    if (mech?.form !== "human") return false;
+    mech.form = "down";
+    mech.reviveRemaining = fighter.template.aemeath.reviveDelay;
+    mech.restX = fighter.x;
+    mech.restY = fighter.y;
+    mech.resumeAngle = Math.hypot(fighter.vx, fighter.vy) > 0
+      ? Math.atan2(fighter.vy, fighter.vx) : (fighter.side === 0 ? 0 : Math.PI);
+    if (mech.cast) mech.cast.cancelled = true;
+    mech.cast = null;
+    mech.brake = 0;
+    markFighterDefeated(fighter);
+    fighter.inContact = false;
+    fighter.flash = 0;
+    fighter.trail.length = 0;
+    addAemeathFx(fighter, "rebirth");
+    addLog("爱弥斯阵亡，5 秒后将在原地以机兵形态复活。", "ability");
+    return true;
+  }
+
+  function updateAemeathRebirth(fighter, dt) {
+    const mech = fighter.aemeath;
+    mech.reviveRemaining = Math.max(0, mech.reviveRemaining - dt);
+    if (mech.reviveRemaining > 1e-8) return;
+    mech.reviveRemaining = 0;
+    fighter.x = mech.restX;
+    fighter.y = mech.restY;
+    Object.assign(fighter, {
+      knockback: null, charge: null, vortexLockId: null, vortexLockTimer: 0,
+      freeze: 0, stunned: 0, paralyzed: 0, burn: 0, frenzy: 0, flash: 0,
+      cantarellaFear: null, cantarellaPoisonStacks: 0, cantarellaPoisonDecayIn: 0,
+      cantarellaDreamed: false, cantarellaMirageOwner: null, cantarellaSlowTimer: 0, verinaSlowTimer: 0,
+      heartLanternSlowTimer: 0, timeForceTimer: 0, timeSlowTimer: 0
+    });
+    fighter.vx = Math.cos(mech.resumeAngle);
+    fighter.vy = Math.sin(mech.resumeAngle);
+    enterAemeathMech(fighter);
+    addLog(`爱弥斯以机兵形态复活，保留 ${mech.tier} 格同频。`, "ability");
+    announce("爱弥斯 · 机兵启动", fighter.template.color, 1.2);
+  }
+
   function finishRound(winnerSide, reason) {
     if (showcaseTrainingActive) return;
     if (state !== "playing") return;
+    if (player.aemeath?.form === "down" || enemy.aemeath?.form === "down") return;
     if (roundResultVoicePending) return;
     roundResultVoicePending = true;
     const winner = winnerSide === 0 ? player : enemy;
@@ -8768,6 +9114,11 @@
   function updateTrails(dt) {
     getActiveFighters().forEach((fighter) => {
       if (!fighter || fighter.jinhsiAirborne) return;
+      if (fighter.aemeath?.form === "down") {
+        fighter.x = fighter.aemeath.restX;
+        fighter.y = fighter.aemeath.restY;
+        return;
+      }
       fighter.trailClock -= dt;
       fighter.trail = fighter.trail.filter((point) => {
         point.life -= dt;
@@ -8784,6 +9135,103 @@
         });
       }
     });
+  }
+
+  // The kit uses 64 drawing units per cell. Combat and rendering share these clipped rays.
+  function buildAemeathPorts(fighter, angles) {
+    const scale = CELL_SIZE / 64;
+    const far = ARENA_SIZE - BOUNDARY;
+    const circle = Math.PI * 2;
+    const order = angles.map((angle, index) => ({ angle: (angle % circle + circle) % circle, index }))
+      .sort((a, b) => a.angle - b.angle);
+    const socket = (index) => (index - 0.33) * circle / 6;
+    let bestOffset = 0;
+    let bestCost = Infinity;
+    for (let offset = 0; offset < 6; offset++) {
+      const cost = order.reduce((sum, { angle }, i) => sum + 1 - Math.cos(angle - socket(i + offset)), 0);
+      if (cost < bestCost) {
+        bestCost = cost;
+        bestOffset = offset;
+      }
+    }
+    const ports = [];
+    order.forEach(({ index }, i) => {
+      const position = socket(i + bestOffset);
+      const x = clamp(fighter.x + 151 * scale * Math.cos(position), BOUNDARY, far);
+      const y = clamp(fighter.y + 151 * scale * Math.sin(position), BOUNDARY, far);
+      const angle = angles[index];
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      const untilEdge = (v, direction) => Math.abs(direction) < 1e-9 ? Infinity
+        : ((direction > 0 ? far : BOUNDARY) - v) / direction;
+      ports[index] = { x: (x - fighter.x) / scale, y: (y - fighter.y) / scale, angle,
+        length: Math.max(0, Math.min(untilEdge(x, dx), untilEdge(y, dy))) / scale };
+    });
+    return ports;
+  }
+
+  const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.38, slash: 0.97, wings: 3.55, finish: 4.34, hit: 0.68 };
+  const aemeathArt = {
+    create(width, height) {
+      const buffer = document.createElement("canvas");
+      buffer.width = width;
+      buffer.height = height;
+      return buffer;
+    }
+  };
+
+  function addAemeathFx(fighter, kind, options = {}) {
+    const duration = aemeathFxDurations[kind];
+    const effect = { x: fighter.x, y: fighter.y, angle: 0, tier: fighter.aemeath.tier,
+      ...options, type: "aemeath", fighter, kind, life: duration, maxLife: duration };
+    effects.push(effect);
+    if (kind === "slash" || kind === "thrust") fighter.aemeath.weaponFx = effect;
+  }
+
+  function updateAemeathEffect(effect, dt) {
+    const model = effect.fighter.aemeath;
+    if (effect.cast?.cancelled) return 0;
+    let age;
+    if (effect.cast && model.cast === effect.cast) age = effect.cast.age;
+    else if (effect.kind === "rebirth" && model.form === "down") age = 5 - model.reviveRemaining;
+    else if (effect.kind === "brake" && model.brake > 0) age = 2 - model.brake;
+    else if (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter)) return effect.life;
+    else {
+      // A completed cast releases its simulation clock; the remaining sparks can fade independently.
+      age = Math.max(effect.maxLife - effect.life + dt, effect.cast?.age || 0);
+      if (effect.kind === "rebirth" && model.form === "mech") age = Math.max(5, age);
+    }
+    return Math.max(0, effect.maxLife - age);
+  }
+
+  function drawAemeathEffect(effect, background) {
+    const fx = window.AemeathVFX;
+    if (!fx || effect.life <= 0 || effect.cast?.cancelled) return;
+    const { kind, fighter } = effect;
+    const follow = kind === "brake" || kind === "attune";
+    const x = follow ? fighter.x : effect.x;
+    const y = follow ? fighter.y : effect.y;
+    const t = effect.maxLife - effect.life;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(BOUNDARY, BOUNDARY, ARENA_SIZE - BOUNDARY * 2, ARENA_SIZE - BOUNDARY * 2);
+    ctx.clip();
+    if (kind === "hit") {
+      if (!background) fx.hit(ctx, { x, y, t, unit: CELL_SIZE });
+    } else {
+      fx.draw(ctx, aemeathArt, { kind, x, y, t, angle: effect.angle, tier: effect.tier, ports: effect.ports,
+        unit: CELL_SIZE, layer: background ? "back" : "front" });
+      if (!background && (kind === "slash" || kind === "thrust")) {
+        const sword = weaponPortraits.get("aemeath");
+        if (sword?.naturalWidth) {
+          ctx.translate(x, y);
+          ctx.rotate(effect.angle);
+          ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
+          fx.weapon(ctx, { sword }, kind, t);
+        }
+      }
+    }
+    ctx.restore();
   }
 
   function updateVisualEffects(dt) {
@@ -8814,6 +9262,11 @@
     }
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
+      if (effect.type === "aemeath") {
+        effect.life = updateAemeathEffect(effect, dt);
+        if (effect.life <= 0) effects.splice(i, 1);
+        continue;
+      }
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
       const weaponArc = effect.brFx === "thrust" || effect.jhFx === "cut" || effect.jhFx === "blade";
       if (weaponArc && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
@@ -8874,10 +9327,42 @@
     if (element.hidden !== hidden) element.hidden = hidden;
   }
 
-  function updateHudPortrait(element, template, image) {
+  function usesAlternatePortrait(fighter) {
+    return Boolean((fighter.horned || fighter.abyssForm || fighter.aemeath?.form === "mech") && fighter.template.altImage);
+  }
+
+  function fighterGaugePercent(fighter) {
+    const pilot = fighter.aemeath;
+    if (pilot) return pilot.form === "mech" ? pilot.sync : pilot.tier * 25;
+    return clamp(fighter.energy, 0, 100);
+  }
+
+  function fighterGaugeText(fighter) {
+    const pilot = fighter.aemeath;
+    if (pilot) {
+      if (pilot.form === "down") return `复活 ${pilot.reviveRemaining.toFixed(1)}s · 同频 ${pilot.tier}/4`;
+      if (pilot.form === "mech") return `同频 ${pilot.tier}/4 · 同步率 ${Math.round(pilot.sync)}%`;
+      return `人形 · 同频 ${pilot.tier}/4`;
+    }
+    return `共鸣 ${Math.round(fighterGaugePercent(fighter))}%${fighter.template.id === "06" ? ` · 芽愈 Lv.${fighter.verinaHealLevel}` : ""}`;
+  }
+
+  function aemeathActionText(fighter) {
+    const pilot = fighter.aemeath;
+    if (pilot.form === "down") return `复活倒计时 ${pilot.reviveRemaining.toFixed(1)}s`;
+    if (pilot.form === "human") return "人形";
+    if (pilot.cast?.type === "finish") return "隧者大剑 · 蓄力";
+    if (pilot.cast?.type === "wings") return "机兵 · 施展光翼";
+    if (pilot.brake > 0) return `机兵 · 缓冲 ${pilot.brake.toFixed(1)}s`;
+    if (pilot.finisherUsed) return "机兵 · 限定技已用";
+    return pilot.sync >= 100 ? "隧者大剑就绪" : "机兵";
+  }
+
+  function updateHudPortrait(element, template, image, down = false) {
     const previous = hudPortraits.get(element);
-    if (previous && previous.image === image && previous.color === template.color && previous.symbol === template.symbol) return;
-    hudPortraits.set(element, { image, color: template.color, symbol: template.symbol });
+    if (previous && previous.image === image && previous.color === template.color && previous.symbol === template.symbol && previous.down === down) return;
+    hudPortraits.set(element, { image, color: template.color, symbol: template.symbol, down });
+    element.style.filter = down ? "grayscale(1)" : "";
     element.style.setProperty("--avatar-color", template.color);
     element.classList.toggle("has-image", Boolean(image));
     setHudText(element.querySelector("span"), image ? "" : template.symbol);
@@ -8915,6 +9400,7 @@
         card,
         id: entries[index].template.id,
         image: entries[index].template.image,
+        portrait: card.querySelector(".multi-avatar img"),
         hp: card.querySelector(".multi-bar.hp i"),
         shield: card.querySelector(".multi-bar.shield i"),
         energy: card.querySelector(".multi-bar.energy i"),
@@ -8922,29 +9408,40 @@
       }));
     }
     entries.forEach((entry, index) => {
-      const { card, hp, shield, energy, stateLabel } = multiBoardRows[index];
+      const { card, hp, shield, energy, stateLabel, portrait } = multiBoardRows[index];
       hp.style.width = `${clamp(entry.hp / Math.max(1, entry.maxHp), 0, 1) * 100}%`;
       if (shield) {
         shield.style.width = `${clamp(entry.shield / Math.max(1, entry.maxShield), 0, 1) * 100}%`;
         setHudHidden(shield.parentElement, entry.shield <= 0);
       }
-      energy.style.width = `${clamp(entry.energy, 0, 100)}%`;
+      energy.style.width = `${fighterGaugePercent(entry)}%`;
       const status = inBattle ? multiFighterStatus(entry) : entry.status || "";
-      card.classList.toggle("is-defeated", entry.hp <= 0);
+      const down = entry.aemeath?.form === "down";
+      const defeated = entry.hp <= 0 && !down;
+      if (portrait && entry.template.id === "aemeath") {
+        const image = usesAlternatePortrait(entry) ? entry.template.altImage : entry.template.image;
+        if (portrait.getAttribute("src") !== image) portrait.src = image;
+        portrait.style.filter = down ? "grayscale(1)" : "";
+      }
+      card.classList.toggle("is-defeated", defeated);
       card.classList.toggle("is-frozen", Boolean(status));
-      const label = entry.hp <= 0 ? "出局" : status;
+      const label = defeated ? "出局" : status;
       setHudText(stateLabel, label);
       setHudHidden(stateLabel, !label);
     });
   }
 
   function multiFighterStatus(fighter) {
+    if (fighter.aemeath?.form === "down") return aemeathActionText(fighter);
     if (fighter.vortexLockTimer > 0) return "乱流";
     if (isCantarellaFeared(fighter)) return "恐惧";
     if (timeStopOwner === fighter && timeStopTimer > 0) return "时停";
     if (fighter.knockback) return "击飞";
     if (fighter.charge) return "蓄力";
     if (fighter.stunned > 0) return "眩晕";
+    if (fighter.aemeath) return fighter.aemeath.form === "human"
+      ? fighterGaugeText(fighter)
+      : `机兵 · ${fighterGaugeText(fighter)}`;
     if (fighter.abyssForm) return "镰刀";
     if (fighter.template.id === "06" && hasVerinaVine(fighter)) return `藤 · Lv.${fighter.verinaHealLevel}`;
     if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return "落锚定身";
@@ -8985,7 +9482,7 @@
         if (timeStopOwner && timeStopTimer > 0) {
           setHudText(dom.battleStatus, `${timeStopOwner.template.name}时停 ${timeStopTimer.toFixed(1)}s`);
         } else {
-          const alive = multiFighters.filter((fighter) => fighter.hp > 0).length;
+          const alive = multiFighters.filter((fighter) => fighter.hp > 0 || fighter.aemeath?.form === "down").length;
           setHudText(dom.battleStatus, `混战中 · 剩余 ${alive} 团`);
         }
       }
@@ -9014,24 +9511,18 @@
     }
     setHudText(dom.playerName, player.template.name);
     setHudText(dom.enemyName, enemy.template.name);
-    const playerPortraitImage = player.horned || player.abyssForm
-      ? (player.template.altImage || player.template.image)
-      : player.template.image;
-    const enemyPortraitImage = enemy.horned || enemy.abyssForm
-      ? (enemy.template.altImage || enemy.template.image)
-      : enemy.template.image;
-    updateHudPortrait(dom.playerMini, player.template, playerPortraitImage);
-    updateHudPortrait(dom.enemyMini, enemy.template, enemyPortraitImage);
+    const playerPortraitImage = usesAlternatePortrait(player) ? player.template.altImage : player.template.image;
+    const enemyPortraitImage = usesAlternatePortrait(enemy) ? enemy.template.altImage : enemy.template.image;
+    updateHudPortrait(dom.playerMini, player.template, playerPortraitImage, player.aemeath?.form === "down");
+    updateHudPortrait(dom.enemyMini, enemy.template, enemyPortraitImage, enemy.aemeath?.form === "down");
     setHudText(dom.timerText, showcaseTrainingActive ? "∞" : String(Math.ceil(battleTimer)).padStart(2, "0"));
     dom.timerOrb.classList.toggle("is-low", !showcaseTrainingActive && battleTimer <= 10 && state === "playing");
-    const energy = clamp(player.energy, 0, 100);
-    const enemyEnergy = clamp(enemy.energy, 0, 100);
+    const energy = fighterGaugePercent(player);
+    const enemyEnergy = fighterGaugePercent(enemy);
     dom.playerEnergyBar.style.width = `${energy}%`;
     dom.enemyEnergyBar.style.width = `${enemyEnergy}%`;
-    setHudText(dom.playerEnergyText, `共鸣 ${Math.round(energy)}%${player.template.id === "06" ? ` · 芽愈 Lv.${player.verinaHealLevel}` : ""}`);
-    setHudText(dom.enemyEnergyText, enemy.infiniteHealth
-      ? "无限承伤"
-      : `共鸣 ${Math.round(enemyEnergy)}%${enemy.template.id === "06" ? ` · 芽愈 Lv.${enemy.verinaHealLevel}` : ""}`);
+    setHudText(dom.playerEnergyText, fighterGaugeText(player));
+    setHudText(dom.enemyEnergyText, enemy.infiniteHealth ? "无限承伤" : fighterGaugeText(enemy));
     const playerHasSpecial = ["kakarot-test", "01", "07", "08"].includes(player.template.id);
     const enemyHasSpecial = ["kakarot-test", "01", "07", "08"].includes(enemy.template.id);
     const playerHasAbyss = player.template.id === "02";
@@ -9135,7 +9626,9 @@
       && aeroUnlocked
       && conductiveUnlocked
       && !(player.template.ultimateType === "overclock" && player.overclock > 0);
-    const energyReady = player.conductive
+    const energyReady = player.aemeath
+      ? player.aemeath.form === "mech" && player.aemeath.sync >= 100 && !player.aemeath.finisherUsed && canBeginAemeathAction(player)
+      : player.conductive
       ? conductiveUnlocked
       : player.template.ultimateType === "jinhsiDragon"
       ? jinhsiUnlocked
@@ -9148,7 +9641,9 @@
     dom.abilityButton.classList.toggle("is-ready", ready);
     if (state === "playing" && !voicePauseActive) {
       let status;
-      if (player.vortexLockTimer > 0) {
+      if (player.aemeath?.form === "down") {
+        status = aemeathActionText(player);
+      } else if (player.vortexLockTimer > 0) {
         status = `时间乱流锁定 ${player.vortexLockTimer.toFixed(1)}s`;
       } else if (isCantarellaFeared(player)) {
         status = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
@@ -9166,6 +9661,8 @@
         status = `对手时停 ${timeStopTimer.toFixed(1)}s`;
       } else if (player.overclock > 0) {
         status = `共鸣解放 ${player.overclock.toFixed(1)}s`;
+      } else if (player.aemeath) {
+        status = aemeathActionText(player);
       } else if (player.abyssForm) {
         status = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
       } else if (player.template.id === "06" && player.hp < 160) {
@@ -9416,7 +9913,7 @@
     drawEffects(true);
     verinaVfx.contacts();
     getActiveFighters().forEach((fighter, index) => {
-      if (!fighter.jinhsiAirborne && (fighter.hp > 0 || (voicePauseActive && voiceFocusFighter === fighter))) {
+      if (!fighter.jinhsiAirborne && (fighter.hp > 0 || fighter.aemeath?.form === "down" || (voicePauseActive && voiceFocusFighter === fighter))) {
         drawFighter(fighter, visualTime + index * 0.7);
       }
     });
@@ -9463,6 +9960,11 @@
 
   function replaySpecialReadout(fighter) {
     const id = fighter.template.id;
+    if (fighter.aemeath) {
+      const pilot = fighter.aemeath;
+      const tiers = `同频 ${pilot.tier}/4`;
+      return pilot.form === "mech" ? `${tiers} · 同步率 ${Math.round(pilot.sync)}%` : tiers;
+    }
     if (id === "kakarot-test") {
       return `死告 ${Math.round(fighter.specialEnergy)}/3${fighter.overclock > 0 ? ` · 超频 ${fighter.overclock.toFixed(1)}s` : ""}`;
     }
@@ -9521,6 +10023,7 @@
 
   function replayFighterStatus(fighter) {
     const states = [];
+    if (fighter.aemeath) states.push(aemeathActionText(fighter));
     if (fighter.shield > 0) states.push("护盾");
     if (fighter.overclock > 0) states.push("超频");
     if (fighter.horned) states.push("羊角");
@@ -9546,12 +10049,13 @@
   }
 
   function drawReplayPortrait(paint, fighter, x, y, radius) {
-    const usesAlternate = (fighter.horned || fighter.abyssForm) && fighter.template.altImage;
+    const usesAlternate = usesAlternatePortrait(fighter);
     const portraitKey = usesAlternate
       ? (fighter.template.altPortraitKey || `${fighter.template.id}:alt`)
       : (fighter.template.portraitKey || fighter.template.id);
     const portrait = fighterPortraits.get(portraitKey);
     paint.save();
+    if (fighter.aemeath?.form === "down") paint.filter = "grayscale(1)";
     paint.beginPath();
     paint.arc(x, y, radius, 0, Math.PI * 2);
     paint.clip();
@@ -9597,7 +10101,7 @@
     paint.fillText(`HP ${Math.ceil(fighter.hp)} / ${Math.ceil(fighter.maxHp)}`, contentRight, 29);
 
     replayBar(paint, contentX, 39, contentRight - contentX, 9, hpRatio, hpColor, "rgba(255,255,255,0.1)");
-    replayBar(paint, contentX, 52, contentRight - contentX, 4, fighter.energy / 100, "#ffd84d", "rgba(255,255,255,0.1)");
+    replayBar(paint, contentX, 52, contentRight - contentX, 4, fighterGaugePercent(fighter) / 100, "#ffd84d", "rgba(255,255,255,0.1)");
     const hasSpecialBar = fighter.template.id === "07" || fighter.template.id === "08";
     if (fighter.template.id === "07") {
       replayBar(paint, contentX, 59, contentRight - contentX, 3, fighter.specialEnergy / 4, "#ffe39a", "rgba(255,255,255,0.08)");
@@ -9607,7 +10111,8 @@
     paint.textAlign = "left";
     paint.font = "700 8px 'Microsoft YaHei'";
     paint.fillStyle = "#aeb6c6";
-    paint.fillText(`共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`, contentX, hasSpecialBar ? 72 : 65);
+    const resources = fighter.aemeath ? replaySpecialReadout(fighter) : `共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`;
+    paint.fillText(resources, contentX, hasSpecialBar ? 72 : 65);
     paint.fillStyle = colorWithAlpha(fighter.template.color, 0.94);
     paint.fillText(replayFighterStatus(fighter), contentX, hasSpecialBar ? 84 : 80);
   }
@@ -9616,7 +10121,7 @@
     const padding = compact ? 9 : 12;
     const nameY = y + (compact ? 15 : 19);
     const hpRatio = fighter.hp / Math.max(1, fighter.maxHp);
-    const energyRatio = fighter.energy / 100;
+    const energyRatio = fighterGaugePercent(fighter) / 100;
     paint.save();
     replayRoundedRect(paint, x, y, width, height, compact ? 9 : 11);
     paint.fillStyle = "rgba(5, 8, 15, 0.82)";
@@ -9643,7 +10148,12 @@
     paint.font = `700 ${compact ? 8 : 10}px 'Microsoft YaHei'`;
     paint.fillStyle = "#b9bfd0";
     paint.textAlign = "left";
-    paint.fillText(`共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`, x + padding, energyY + (compact ? 11 : 16));
+    if (fighter.aemeath) {
+      const prefix = compact ? `${aemeathActionText(fighter)} · ` : "";
+      paint.fillText(prefix + replaySpecialReadout(fighter), x + padding, energyY + (compact ? 11 : 16), barWidth);
+    } else {
+      paint.fillText(`共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`, x + padding, energyY + (compact ? 11 : 16));
+    }
     if (!compact) {
       paint.fillStyle = colorWithAlpha(fighter.template.color, 0.92);
       paint.font = "700 9px 'Microsoft YaHei'";
@@ -9728,8 +10238,9 @@
       paint.textAlign = "left";
       paint.fillStyle = "#aebaca";
       paint.font = "700 12px 'Microsoft YaHei'";
-      paint.fillText("共鸣", barX, 500);
-      replayBar(paint, barX, 516, barWidth, 7, fighter.energy / 100, "#ffd84d");
+      const resourceName = fighter.aemeath ? (fighter.aemeath.form === "mech" ? "同步率" : "同频") : "共鸣";
+      paint.fillText(resourceName, barX, 500);
+      replayBar(paint, barX, 516, barWidth, 7, fighterGaugePercent(fighter) / 100, "#ffd84d");
 
       paint.fillStyle = colorWithAlpha(fighter.template.color, 0.96);
       paint.font = "800 14px 'Microsoft YaHei'";
@@ -15775,6 +16286,18 @@
 
   function drawFighter(fighter, t) {
     if (!fighter) return;
+    if (fighter.aemeath?.form === "down") {
+      const portrait = fighterPortraits.get("aemeath:fallen");
+      ctx.save();
+      ctx.translate(fighter.x, fighter.y);
+      ctx.fillStyle = "#363b47";
+      ctx.beginPath();
+      ctx.arc(0, 0, fighter.r, 0, Math.PI * 2);
+      ctx.fill();
+      if (portrait?.naturalWidth) drawFighterPortrait(portrait, fighter.r, false, "#777680");
+      ctx.restore();
+      return;
+    }
     if (fighter.trainingDummy) {
       drawTrainingDummy(fighter, t);
       return;
@@ -15924,7 +16447,14 @@
     if (fighter.template.id === "07" && !jinhsiWeaponInFront) {
       drawJinhsiWeapon(fighter, radius, t, windupAngle);
     }
-    if (portrait?.complete && portrait.naturalWidth > 0) {
+    const mechImage = fighter.aemeath?.form === "mech" && fighterPortraits.get("aemeath:alt");
+    if (mechImage?.naturalWidth && window.AemeathVFX) {
+      ctx.save();
+      const scale = radius / 54;
+      ctx.scale(scale, scale);
+      window.AemeathVFX.mech(ctx, { mech: mechImage }, t, fighter.aemeath.cast?.type === "wings" ? 1 : 0.35);
+      ctx.restore();
+    } else if (portrait?.complete && portrait.naturalWidth > 0) {
       drawFighterPortrait(
         portrait,
         radius,
@@ -15932,7 +16462,17 @@
         fighter.template.id === "02" && fighter.abyssForm ? "#24152e" : "#d8e4f0"
       );
     }
-    if (fighter.template.id === "kakarot-test") {
+    if (fighter.aemeath && window.AemeathVFX) {
+      const weapon = weaponPortraits.get("aemeath");
+      const swing = fighter.aemeath.weaponFx;
+      if (weapon?.naturalWidth && !(swing?.life > 0 && !swing.cast?.cancelled && effects.includes(swing))) {
+        const lookRight = Math.abs(fighter.vx) > 1 ? fighter.vx >= 0 : fighter.side === 0;
+        ctx.save();
+        if (!lookRight) ctx.scale(-1, 1);
+        window.AemeathVFX.blade(ctx, weapon, radius * 0.5, radius * 0.51, -0.79, radius * 2.3);
+        ctx.restore();
+      }
+    } else if (fighter.template.id === "kakarot-test") {
       drawKakarotWeapon(fighter, radius, t);
     } else if (fighter.template.id === "01") {
       drawWandererWeapon(fighter, radius, t);
@@ -18292,6 +18832,10 @@
 
   function drawEffects(front) {
     effects.forEach((effect) => {
+      if (effect.type === "aemeath") {
+        drawAemeathEffect(effect, front);
+        return;
+      }
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
       if (heartVfx.event(effect, 1 - alpha, front)) return;
       // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
@@ -19164,6 +19708,19 @@
     if (!showcaseTrainingActive || !player) return;
     if (!force && showcaseTrainingReadoutClock < 0.12) return;
     showcaseTrainingReadoutClock = 0;
+    const pilot = player.aemeath;
+    if (pilot || force) {
+      const down = pilot?.form === "down";
+      const mech = pilot?.form === "mech";
+      const busy = Boolean(pilot?.cast);
+      const skillFull = pilot?.form === "human" && pilot.tier >= 4;
+      dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0);
+      dom.trainingSkill.disabled = down || busy || skillFull;
+      dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
+      setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : "普攻");
+      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "同频") : "技能");
+      setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "隧者大剑" : "阵亡复活") : "共鸣解放");
+    }
     const stateText = replayFighterStatus(player);
     dom.showcaseTrainingReadout.textContent = `木桩累计承伤 ${Math.round(showcaseTrainingDamage).toLocaleString("zh-CN")} · ${replaySpecialReadout(player)} · ${stateText}`;
   }
@@ -19221,6 +19778,7 @@
     dom.showcaseTrainingHint.textContent = window.matchMedia("(pointer: coarse)").matches
       ? "按住方向盘可接管移动，使用按钮演示攻击、技能与共鸣解放。"
       : "按住方向盘或使用方向键 / WASD 接管移动。木桩与演示团子都不会被击败。";
+    if (player.aemeath) dom.showcaseTrainingHint.textContent = "使用同频积累格数，点击「阵亡复活」演示机兵形态。";
     dom.battleLog.innerHTML = "";
     addLog(`${template.name} 进入实机演示训练场。`, "system");
     addLog("共鸣木桩拥有无限生命，不会移动或反击。", "system");
@@ -19300,6 +19858,17 @@
   function triggerShowcaseTrainingBasic() {
     if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
+    if (player.aemeath) {
+      const pilot = player.aemeath;
+      if (pilot.form === "down" || pilot.cast || pilot.brake > 0) return;
+      player.attackClock = 0;
+      positionShowcaseTrainingTarget(pilot.form === "mech" ? 3.5 : 2.7);
+      if (beginAemeathAttack(player, enemy)) {
+        dom.showcaseTrainingHint.textContent = pilot.form === "mech" ? "机兵移动中向木桩发动弧斩。" : "向木桩发动直线刺击。";
+      }
+      updateShowcaseTrainingReadout(true);
+      return;
+    }
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相期间锁定普攻。";
       return;
@@ -19367,6 +19936,14 @@
     player.vortexLockTimer = 0;
     let description = `正在演示${player.template.name}的核心技能。`;
     switch (player.template.id) {
+      case "aemeath": {
+        const pilot = player.aemeath;
+        if (pilot.form === "down" || pilot.cast || (pilot.form === "human" && pilot.tier >= 4)) return;
+        pilot.skillClock = 0;
+        if (!beginAemeathSkill(player)) return;
+        description = pilot.form === "mech" ? "六枚光翼依次瞄准并发射激光。" : `同频已积累 ${pilot.tier}/4 格。`;
+        break;
+      }
       case "kakarot-test":
         player.specialEnergy = 2;
         gainKakarotSpecialEnergy(player, enemy);
@@ -19466,7 +20043,20 @@
     player.abilityCooldown = 0;
     player.ultimateCooldown = 0;
     let description = `正在演示${player.template.name}的共鸣解放。`;
-    if (player.template.id === "kakarot-test") {
+    if (player.aemeath) {
+      const pilot = player.aemeath;
+      if (pilot.form === "down") return;
+      if (pilot.form === "human") {
+        beginAemeathRebirth(player);
+        description = "已模拟人形阵亡。5 秒后将在原地复活为机兵，并继承当前同频。";
+      } else {
+        if (pilot.cast || pilot.finisherUsed) return;
+        positionShowcaseTrainingTarget(4);
+        pilot.sync = 100;
+        if (!beginAemeathUltimate(player)) return;
+        description = "训练场已补满同步率。机兵正在蓄力，2 秒后隧者大剑将插入地面。";
+      }
+    } else if (player.template.id === "kakarot-test") {
       player.overclock = 0;
       player.hp = Math.min(player.hp, player.template.ultimateThreshold - 1);
       description = "生命压低至阈值，低血共鸣将在下一帧自动开启。";
@@ -19533,7 +20123,7 @@
       enemy.hp = Number.POSITIVE_INFINITY;
       enemy.maxHp = Number.POSITIVE_INFINITY;
     }
-    if (player.hp <= 0) player.hp = 1;
+    if (player.hp <= 0 && player.aemeath?.form !== "down") player.hp = 1;
     battleTimer = roundSeconds;
     showcaseTrainingClock += dt;
     showcaseTrainingReadoutClock += dt;
@@ -20432,8 +21022,21 @@
     loadCanvasImage(fighterPortraits, template.portraitKey || template.id, template.image);
   }
 
+  let aemeathVisualScript;
+  function loadAemeathArtwork() {
+    loadCanvasImage(fighterPortraits, "aemeath:fallen", "assets/web/aemeath-fallen.webp");
+    if (window.AemeathVFX || aemeathVisualScript) return;
+    const script = document.createElement("script");
+    aemeathVisualScript = script;
+    script.src = "assets/aemeath/fx.js";
+    script.onload = () => { if (manualPaused) draw(); };
+    script.onerror = () => { script.remove(); aemeathVisualScript = null; };
+    document.head.append(script);
+  }
+
   function loadBattleArtwork(template) {
     const id = template.id;
+    if (id === "aemeath") loadAemeathArtwork();
     loadCanvasImage(fighterPortraits, template.altPortraitKey || `${id}:alt`, template.altImage);
     loadCanvasImage(weaponPortraits, id, template.weaponImage);
     loadCanvasImage(weaponPortraits, `${id}:ranged`, template.rangedWeaponImage);

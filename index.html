@@ -18,10 +18,11 @@
     if (location.protocol === "file:") {
       document.write('<script src="assets/canvas-image-data.js"><\/script>');
       document.write('<script src="assets/arenas/offline.js"><\/script>');
+      document.write('<script src="assets/aemeath/offline.js"><\/script>');
       document.write('<script src="assets/canvas-audio-data.js"><\/script>');
     }
   </script>
-  <script defer src="game.js?v=ba05443f06d0"></script>
+  <script defer src="game.js?v=f2d6ff676c09"></script>
   <style>
     #mapSelect, #gameOverlay:is([data-arena="mt20"], [data-arena="shore20"], [data-arena="ragunna20"], [data-arena="inferno20"]) h1 {
       font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
@@ -87,7 +88,7 @@
             <h2 id="rosterTitle">选择出战团子</h2>
           </div>
           <a class="return-to-arena" href="#arena">返回赛场 ↑</a>
-          <span class="count-badge" id="rosterCount">13</span>
+          <span class="count-badge" id="rosterCount"></span>
         </div>
         <p id="rosterHint" class="panel-copy">选择一侧，再点选该侧的出战团子。</p>
         <div class="config-side" role="group" aria-label="选择要配置的团子阵营">
@@ -96,7 +97,7 @@
         </div>
         <div id="multiHint" class="multi-hint" hidden>
           <span>点击角色加入或移出混战</span>
-          <b><span id="multiCount">13</span> 只参战</b>
+          <b><span id="multiCount"></span> 只参战</b>
         </div>
         <label class="map-select" for="mapSelect">
           <span>对战地图</span>
@@ -476,7 +477,7 @@
         <p>浏览角色外观、战斗定位与核心机制</p>
       </div>
       <div class="showcase-header-actions">
-        <span id="showcaseIndex" class="showcase-index">01 / 12</span>
+        <span id="showcaseIndex" class="showcase-index"></span>
         <button id="showcasePrev" class="showcase-nav" type="button" aria-label="上一个团子">‹</button>
         <button id="showcaseNext" class="showcase-nav" type="button" aria-label="下一个团子">›</button>
         <button id="showcaseClose" class="archive-close" type="button" aria-label="关闭团子展示厅">×</button>
