@@ -1032,7 +1032,7 @@
   };
 
   const canvas = document.getElementById("gameCanvas");
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { alpha: false });
   const arenaLayer = document.createElement("canvas");
   const arenaLayerCtx = arenaLayer.getContext("2d");
   const solarisArenaFloor = new Image();
@@ -1221,6 +1221,7 @@
   let pickupTimer = 3;
   let ambientTimer = 0;
   let lastFrame = performance.now();
+  let arenaLoopActive = false;
   let visualTime = 0;
   const videoCamera = {
     x: ARENA_SIZE / 2,
@@ -1307,7 +1308,6 @@
   const replayRecords = [];
   let activeReplaySession = null;
   let selectedReplayId = null;
-  let replaySequence = 0;
   let replayStatusMessage = "";
   let replayStartGeneration = 0;
   let autoReplayEnabled = false;
@@ -1324,6 +1324,8 @@
   let multiResultVoicePending = false;
   let lastRoundFinishReason = "KO";
   let lastHudRefreshAt = -Infinity;
+  let multiBoardRows = [];
+  const hudPortraits = new WeakMap();
   const GAME_SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
   const keys = Object.create(null);
   const touchDirection = { up: false, down: false, left: false, right: false };
@@ -1366,13 +1368,17 @@
   ];
 
   function nearestOpponent(fighter) {
-    const candidates = getDamageableUnits().filter((candidate) => (
-      candidate !== fighter
-      && candidate.hp > 0
-      && candidate.side !== fighter.side
-    ));
-    candidates.sort((a, b) => distance(fighter, a) - distance(fighter, b));
-    return candidates[0] || null;
+    let nearest = null;
+    let bestDistance = Infinity;
+    for (const candidate of getDamageableUnits()) {
+      if (candidate === fighter || candidate.hp <= 0 || candidate.side === fighter.side) continue;
+      const separation = distance(fighter, candidate);
+      if (separation < bestDistance) {
+        nearest = candidate;
+        bestDistance = separation;
+      }
+    }
+    return nearest;
   }
 
   function seededEnemyOptions() {
@@ -1762,12 +1768,8 @@
     dom.enemyPreviewTag.textContent = rival.tagline;
     const leftFighter = templateById(selectedId);
     const rightFighter = templateById(enemyId);
-    dom.playerMini.style.setProperty("--avatar-color", leftFighter.color);
-    dom.enemyMini.style.setProperty("--avatar-color", rightFighter.color);
-    dom.playerMini.classList.toggle("has-image", Boolean(leftFighter.image));
-    dom.enemyMini.classList.toggle("has-image", Boolean(rightFighter.image));
-    if (leftFighter.image) dom.playerMini.style.setProperty("--portrait", `url("${leftFighter.image}")`);
-    if (rightFighter.image) dom.enemyMini.style.setProperty("--portrait", `url("${rightFighter.image}")`);
+    updateHudPortrait(dom.playerMini, leftFighter, leftFighter.image);
+    updateHudPortrait(dom.enemyMini, rightFighter, rightFighter.image);
     updateAbilityControlLabel();
   }
 
@@ -1951,6 +1953,7 @@
   }
 
   function syncPauseControl() {
+    wakeArenaLoop();
     const canPause = (state === "playing" || state === "countdown") && !voicePauseActive && openingRoundFighter !== player;
     dom.pauseButton.disabled = !canPause;
     dom.pauseButton.textContent = manualPaused ? "继续" : "暂停";
@@ -2445,7 +2448,6 @@
     dom.matchState.textContent = `${multiFighters.length} 团同场`;
     dom.battleStatus.textContent = "混战倒计时";
     dom.statusDot.classList.remove("live");
-    renderMultiBoard(multiFighters);
     updateHud();
     addLog(`${multiFighters.length} 只团子进入多团混战。`, "system");
     announce("多团混战", "#ffd84d");
@@ -8788,8 +8790,10 @@
     visualTime += dt;
     screenShake *= Math.pow(0.035, dt);
     if (screenShake < 0.05) screenShake = 0;
-    announcementTimer -= dt;
-    if (announcementTimer <= 0) dom.announcement.classList.remove("show");
+    if (announcementTimer > 0) {
+      announcementTimer -= dt;
+      if (announcementTimer <= 0) dom.announcement.classList.remove("show");
+    }
     if (combo.timer > 0) {
       combo.timer -= dt;
       if (combo.timer <= 0) {
@@ -8798,13 +8802,14 @@
         dom.comboBadge.classList.remove("show");
       }
     }
+    const particleDrag = Math.pow(0.08, dt);
     for (let i = particles.length - 1; i >= 0; i -= 1) {
       const particle = particles[i];
       particle.life -= dt;
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
-      particle.vx *= Math.pow(0.08, dt);
-      particle.vy *= Math.pow(0.08, dt);
+      particle.vx *= particleDrag;
+      particle.vy *= particleDrag;
       if (particle.life <= 0) particles.splice(i, 1);
     }
     for (let i = effects.length - 1; i >= 0; i -= 1) {
@@ -8861,14 +8866,32 @@
     }));
   }
 
-  function renderMultiBoard(entries) {
-    if (!entries?.length) {
-      dom.multiBoard.innerHTML = "";
-      dom.multiBoard.dataset.lineup = "";
-      return;
-    }
-    const lineupKey = entries.map((entry) => entry.id || entry.template.id).join("|");
-    if (dom.multiBoard.dataset.lineup !== lineupKey) {
+  function setHudText(element, text) {
+    if (element.textContent !== text) element.textContent = text;
+  }
+
+  function setHudHidden(element, hidden) {
+    if (element.hidden !== hidden) element.hidden = hidden;
+  }
+
+  function updateHudPortrait(element, template, image) {
+    const previous = hudPortraits.get(element);
+    if (previous && previous.image === image && previous.color === template.color && previous.symbol === template.symbol) return;
+    hudPortraits.set(element, { image, color: template.color, symbol: template.symbol });
+    element.style.setProperty("--avatar-color", template.color);
+    element.classList.toggle("has-image", Boolean(image));
+    setHudText(element.querySelector("span"), image ? "" : template.symbol);
+    if (image) element.style.setProperty("--portrait", `url("${image}")`);
+    else element.style.removeProperty("--portrait");
+  }
+
+  function renderMultiBoard(entries, inBattle = false) {
+    const rebuild = entries.length !== multiBoardRows.length || entries.some((entry, index) => {
+      const row = multiBoardRows[index];
+      return row.id !== entry.template.id || row.image !== entry.template.image;
+    });
+    if (rebuild) {
+      const lineupKey = entries.map(entry => entry.template.id).join("|");
       dom.multiBoard.dataset.lineup = lineupKey;
       dom.multiBoard.innerHTML = entries.map((entry) => {
         const template = entry.template;
@@ -8888,25 +8911,59 @@
           </article>
         `;
       }).join("");
+      multiBoardRows = Array.from(dom.multiBoard.children, (card, index) => ({
+        card,
+        id: entries[index].template.id,
+        image: entries[index].template.image,
+        hp: card.querySelector(".multi-bar.hp i"),
+        shield: card.querySelector(".multi-bar.shield i"),
+        energy: card.querySelector(".multi-bar.energy i"),
+        stateLabel: card.querySelector(".multi-state")
+      }));
     }
-    entries.forEach((entry) => {
-      const id = entry.id || entry.template.id;
-      const card = dom.multiBoard.querySelector(`[data-multi-id="${id}"]`);
-      if (!card) return;
-      const hpPercent = clamp(entry.hp / Math.max(1, entry.maxHp), 0, 1) * 100;
-      card.querySelector(".multi-bar.hp i").style.width = `${hpPercent}%`;
-      const shieldBar = card.querySelector(".multi-bar.shield i");
-      if (shieldBar) {
-        shieldBar.style.width = `${clamp(entry.shield / Math.max(1, entry.maxShield), 0, 1) * 100}%`;
-        shieldBar.parentElement.hidden = entry.shield <= 0;
+    entries.forEach((entry, index) => {
+      const { card, hp, shield, energy, stateLabel } = multiBoardRows[index];
+      hp.style.width = `${clamp(entry.hp / Math.max(1, entry.maxHp), 0, 1) * 100}%`;
+      if (shield) {
+        shield.style.width = `${clamp(entry.shield / Math.max(1, entry.maxShield), 0, 1) * 100}%`;
+        setHudHidden(shield.parentElement, entry.shield <= 0);
       }
-      card.querySelector(".multi-bar.energy i").style.width = `${clamp(entry.energy, 0, 100)}%`;
+      energy.style.width = `${clamp(entry.energy, 0, 100)}%`;
+      const status = inBattle ? multiFighterStatus(entry) : entry.status || "";
       card.classList.toggle("is-defeated", entry.hp <= 0);
-      card.classList.toggle("is-frozen", Boolean(entry.status));
-      const stateLabel = card.querySelector(".multi-state");
-      stateLabel.textContent = entry.hp <= 0 ? "出局" : entry.status || "";
-      stateLabel.hidden = !stateLabel.textContent;
+      card.classList.toggle("is-frozen", Boolean(status));
+      const label = entry.hp <= 0 ? "出局" : status;
+      setHudText(stateLabel, label);
+      setHudHidden(stateLabel, !label);
     });
+  }
+
+  function multiFighterStatus(fighter) {
+    if (fighter.vortexLockTimer > 0) return "乱流";
+    if (isCantarellaFeared(fighter)) return "恐惧";
+    if (timeStopOwner === fighter && timeStopTimer > 0) return "时停";
+    if (fighter.knockback) return "击飞";
+    if (fighter.charge) return "蓄力";
+    if (fighter.stunned > 0) return "眩晕";
+    if (fighter.abyssForm) return "镰刀";
+    if (fighter.template.id === "06" && hasVerinaVine(fighter)) return `藤 · Lv.${fighter.verinaHealLevel}`;
+    if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return "落锚定身";
+    if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) return "空中";
+    if (fighter.template.id === "04" && fighter.brantUltimateTimer > 0) return "加速";
+    if (fighter.template.id === "05" && fighter.cantarellaMirageTimer > 0) return "蜃境";
+    if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase === "skillChannel") return "定界";
+    if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") return "腾空";
+    if (fighter.template.id === "07" && fighter.jinhsiUltimateUnlocked) return "龙吟";
+    if (fighter.template.id === "07" && fighter.jinhsiEmpowered) return "强化";
+    if (fighter.template.id === "08") return getAeroStatus(fighter) || `风息 ${Math.round(fighter.aeroWind)}/100`;
+    if (fighter.template.id === "sigrika") return getSigrikaStatus(fighter);
+    if (fighter.conductive) return getConductiveStatus(fighter);
+    if (fighter.template.id === "09" && fighter.heartBarrierPending) return `分界 ${fighter.heartBarrierWindup.toFixed(1)}s`;
+    if (fighter.template.id === "09" && heartBarriers.some((item) => item.owner === fighter)) return "心界屏障";
+    if (fighter.template.id === "09") return `随机技能 ${fighter.skillClock.toFixed(1)}s`;
+    if (fighter.overclock > 0) return "解放";
+    if (fighter.horned) return "羊角";
+    return "";
   }
 
   function updateHud(force = false) {
@@ -8919,54 +8976,17 @@
     ) return;
     lastHudRefreshAt = now;
     if (mode === "multi") {
-      const activeEntries = (state === "idle" ? [] : multiFighters).map((fighter) => {
-        let status = "";
-        if (fighter.vortexLockTimer > 0) status = "乱流";
-        else if (isCantarellaFeared(fighter)) status = "恐惧";
-        else if (timeStopOwner === fighter && timeStopTimer > 0) status = "时停";
-        else if (fighter.knockback) status = "击飞";
-        else if (fighter.charge) status = "蓄力";
-        else if (fighter.stunned > 0) status = "眩晕";
-        else if (fighter.abyssForm) status = "镰刀";
-        else if (fighter.template.id === "06" && hasVerinaVine(fighter)) status = `藤 · Lv.${fighter.verinaHealLevel}`;
-        else if (fighter.template.id === "04" && fighter.brantBigAnchorLock) status = "落锚定身";
-        else if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) status = "空中";
-        else if (fighter.template.id === "04" && fighter.brantUltimateTimer > 0) status = "加速";
-        else if (fighter.template.id === "05" && fighter.cantarellaMirageTimer > 0) status = "蜃境";
-        else if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase === "skillChannel") status = "定界";
-        else if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") status = "腾空";
-        else if (fighter.template.id === "07" && fighter.jinhsiUltimateUnlocked) status = "龙吟";
-        else if (fighter.template.id === "07" && fighter.jinhsiEmpowered) status = "强化";
-        else if (fighter.template.id === "08") status = getAeroStatus(fighter) || `风息 ${Math.round(fighter.aeroWind)}/100`;
-        else if (fighter.template.id === "sigrika") status = getSigrikaStatus(fighter);
-        else if (fighter.conductive) status = getConductiveStatus(fighter);
-        else if (fighter.template.id === "09" && fighter.heartBarrierPending) status = `分界 ${fighter.heartBarrierWindup.toFixed(1)}s`;
-        else if (fighter.template.id === "09" && heartBarriers.some((item) => item.owner === fighter)) status = "心界屏障";
-        else if (fighter.template.id === "09") status = `随机技能 ${fighter.skillClock.toFixed(1)}s`;
-        else if (fighter.overclock > 0) status = "解放";
-        else if (fighter.horned) status = "羊角";
-        return {
-          id: fighter.template.id,
-          template: fighter.template,
-          hp: fighter.hp,
-          maxHp: fighter.maxHp,
-          shield: fighter.shield,
-          maxShield: fighter.maxShield,
-          energy: fighter.energy,
-          status
-        };
-      });
-      if (activeEntries.length) renderMultiBoard(activeEntries);
+      if (state !== "idle" && multiFighters.length) renderMultiBoard(multiFighters, true);
       else renderMultiSetupBoard();
-      dom.timerText.textContent = String(Math.ceil(battleTimer)).padStart(2, "0");
+      setHudText(dom.timerText, String(Math.ceil(battleTimer)).padStart(2, "0"));
       dom.timerOrb.classList.toggle("is-low", battleTimer <= 10 && state === "playing");
-      dom.abilityButton.disabled = true;
+      if (!dom.abilityButton.disabled) dom.abilityButton.disabled = true;
       if (state === "playing" && !voicePauseActive) {
         if (timeStopOwner && timeStopTimer > 0) {
-          dom.battleStatus.textContent = `${timeStopOwner.template.name}时停 ${timeStopTimer.toFixed(1)}s`;
+          setHudText(dom.battleStatus, `${timeStopOwner.template.name}时停 ${timeStopTimer.toFixed(1)}s`);
         } else {
           const alive = multiFighters.filter((fighter) => fighter.hp > 0).length;
-          dom.battleStatus.textContent = `混战中 · 剩余 ${alive} 团`;
+          setHudText(dom.battleStatus, `混战中 · 剩余 ${alive} 团`);
         }
       }
       return;
@@ -8976,56 +8996,42 @@
     const enemyPercent = enemy.infiniteHealth ? 100 : clamp(enemy.hp / enemy.maxHp, 0, 1) * 100;
     dom.playerHpBar.style.width = `${playerPercent}%`;
     dom.enemyHpBar.style.width = `${enemyPercent}%`;
-    dom.playerHpText.textContent = formatNumber(player.hp);
-    dom.enemyHpText.textContent = enemy.infiniteHealth ? "∞" : formatNumber(enemy.hp);
+    setHudText(dom.playerHpText, formatNumber(player.hp));
+    setHudText(dom.enemyHpText, enemy.infiniteHealth ? "∞" : formatNumber(enemy.hp));
     const playerHasShield = player.shield > 0;
     const enemyHasShield = enemy.shield > 0;
-    dom.playerShield.hidden = !playerHasShield;
-    dom.enemyShield.hidden = !enemyHasShield;
+    setHudHidden(dom.playerShield, !playerHasShield);
+    setHudHidden(dom.enemyShield, !enemyHasShield);
     dom.playerShield.classList.toggle("is-brant", player.template.id === "04");
     dom.enemyShield.classList.toggle("is-brant", enemy.template.id === "04");
     if (playerHasShield) {
       dom.playerShieldBar.style.width = `${clamp(player.shield / Math.max(1, player.maxShield), 0, 1) * 100}%`;
-      dom.playerShieldText.textContent = `护盾 ${formatNumber(player.shield)}`;
+      setHudText(dom.playerShieldText, `护盾 ${formatNumber(player.shield)}`);
     }
     if (enemyHasShield) {
       dom.enemyShieldBar.style.width = `${clamp(enemy.shield / Math.max(1, enemy.maxShield), 0, 1) * 100}%`;
-      dom.enemyShieldText.textContent = `护盾 ${formatNumber(enemy.shield)}`;
+      setHudText(dom.enemyShieldText, `护盾 ${formatNumber(enemy.shield)}`);
     }
-    dom.playerName.textContent = player.template.name;
-    dom.enemyName.textContent = enemy.template.name;
+    setHudText(dom.playerName, player.template.name);
+    setHudText(dom.enemyName, enemy.template.name);
     const playerPortraitImage = player.horned || player.abyssForm
       ? (player.template.altImage || player.template.image)
       : player.template.image;
     const enemyPortraitImage = enemy.horned || enemy.abyssForm
       ? (enemy.template.altImage || enemy.template.image)
       : enemy.template.image;
-    dom.playerMini.style.setProperty("--avatar-color", player.template.color);
-    dom.enemyMini.style.setProperty("--avatar-color", enemy.template.color);
-    dom.playerMini.classList.toggle("has-image", Boolean(playerPortraitImage));
-    dom.enemyMini.classList.toggle("has-image", Boolean(enemyPortraitImage));
-    dom.playerMini.querySelector("span").textContent = playerPortraitImage ? "" : player.template.symbol;
-    dom.enemyMini.querySelector("span").textContent = enemyPortraitImage ? "" : enemy.template.symbol;
-    if (playerPortraitImage) dom.playerMini.style.setProperty("--portrait", `url("${playerPortraitImage}")`);
-    else dom.playerMini.style.removeProperty("--portrait");
-    if (enemyPortraitImage) dom.enemyMini.style.setProperty("--portrait", `url("${enemyPortraitImage}")`);
-    else dom.enemyMini.style.removeProperty("--portrait");
-    if (player.template.altImage) {
-      dom.playerMini.style.setProperty("--portrait", `url("${player.horned || player.abyssForm ? player.template.altImage : player.template.image}")`);
-    }
-    if (enemy.template.altImage) {
-      dom.enemyMini.style.setProperty("--portrait", `url("${enemy.horned || enemy.abyssForm ? enemy.template.altImage : enemy.template.image}")`);
-    }
-    dom.timerText.textContent = String(Math.ceil(battleTimer)).padStart(2, "0");
-    dom.timerOrb.classList.toggle("is-low", battleTimer <= 10 && state === "playing");
+    updateHudPortrait(dom.playerMini, player.template, playerPortraitImage);
+    updateHudPortrait(dom.enemyMini, enemy.template, enemyPortraitImage);
+    setHudText(dom.timerText, showcaseTrainingActive ? "∞" : String(Math.ceil(battleTimer)).padStart(2, "0"));
+    dom.timerOrb.classList.toggle("is-low", !showcaseTrainingActive && battleTimer <= 10 && state === "playing");
     const energy = clamp(player.energy, 0, 100);
     const enemyEnergy = clamp(enemy.energy, 0, 100);
     dom.playerEnergyBar.style.width = `${energy}%`;
     dom.enemyEnergyBar.style.width = `${enemyEnergy}%`;
-    dom.playerEnergyText.textContent = `共鸣 ${Math.round(energy)}%${player.template.id === "06" ? ` · 芽愈 Lv.${player.verinaHealLevel}` : ""}`;
-    dom.enemyEnergyText.textContent = enemy.infiniteHealth
+    setHudText(dom.playerEnergyText, `共鸣 ${Math.round(energy)}%${player.template.id === "06" ? ` · 芽愈 Lv.${player.verinaHealLevel}` : ""}`);
+    setHudText(dom.enemyEnergyText, enemy.infiniteHealth
       ? "无限承伤"
-      : `共鸣 ${Math.round(enemyEnergy)}%${enemy.template.id === "06" ? ` · 芽愈 Lv.${enemy.verinaHealLevel}` : ""}`;
+      : `共鸣 ${Math.round(enemyEnergy)}%${enemy.template.id === "06" ? ` · 芽愈 Lv.${enemy.verinaHealLevel}` : ""}`);
     const playerHasSpecial = ["kakarot-test", "01", "07", "08"].includes(player.template.id);
     const enemyHasSpecial = ["kakarot-test", "01", "07", "08"].includes(enemy.template.id);
     const playerHasAbyss = player.template.id === "02";
@@ -9034,21 +9040,21 @@
     const enemyHasSigrika = enemy.template.id === "sigrika";
     const playerHasBrant = player.template.id === "04";
     const enemyHasBrant = enemy.template.id === "04";
-    dom.playerSpecialGauge.hidden = !playerHasSpecial;
-    dom.enemySpecialGauge.hidden = !enemyHasSpecial;
+    setHudHidden(dom.playerSpecialGauge, !playerHasSpecial);
+    setHudHidden(dom.enemySpecialGauge, !enemyHasSpecial);
     dom.playerSpecialGauge.classList.toggle("is-jinhsi", player.template.id === "07");
     dom.enemySpecialGauge.classList.toggle("is-jinhsi", enemy.template.id === "07");
     dom.playerSpecialGauge.classList.toggle("is-aero", player.template.id === "08");
     dom.enemySpecialGauge.classList.toggle("is-aero", enemy.template.id === "08");
-    dom.playerAbyssGauge.hidden = !(playerHasAbyss || playerHasSigrika);
-    dom.enemyAbyssGauge.hidden = !(enemyHasAbyss || enemyHasSigrika);
-    dom.playerBrantGauge.hidden = !playerHasBrant;
-    dom.enemyBrantGauge.hidden = !enemyHasBrant;
+    setHudHidden(dom.playerAbyssGauge, !(playerHasAbyss || playerHasSigrika));
+    setHudHidden(dom.enemyAbyssGauge, !(enemyHasAbyss || enemyHasSigrika));
+    setHudHidden(dom.playerBrantGauge, !playerHasBrant);
+    setHudHidden(dom.enemyBrantGauge, !enemyHasBrant);
     if (playerHasSpecial) {
       const isTime = player.template.id === "01";
       const isJinhsi = player.template.id === "07";
       const isAero = player.template.id === "08";
-      dom.playerSpecialLabel.textContent = isJinhsi ? "龙刃" : isTime ? "时序" : isAero ? "风息" : "死告";
+      setHudText(dom.playerSpecialLabel, isJinhsi ? "龙刃" : isTime ? "时序" : isAero ? "风息" : "死告");
       if (isAero) {
         updateAeroGauge(player, dom.playerSpecialGauge, dom.playerSpecialText);
       } else {
@@ -9066,7 +9072,7 @@
       const isTime = enemy.template.id === "01";
       const isJinhsi = enemy.template.id === "07";
       const isAero = enemy.template.id === "08";
-      dom.enemySpecialLabel.textContent = isJinhsi ? "龙刃" : isTime ? "时序" : isAero ? "风息" : "死告";
+      setHudText(dom.enemySpecialLabel, isJinhsi ? "龙刃" : isTime ? "时序" : isAero ? "风息" : "死告");
       if (isAero) {
         updateAeroGauge(enemy, dom.enemySpecialGauge, dom.enemySpecialText);
       } else {
@@ -9082,31 +9088,31 @@
     }
     if (playerHasAbyss) {
       dom.playerAbyssGauge.querySelector("i").style.width = `${clamp(player.abyssEnergy, 0, 100)}%`;
-      dom.playerAbyssText.textContent = `${Math.round(player.abyssEnergy)}`;
+      setHudText(dom.playerAbyssText, `${Math.round(player.abyssEnergy)}`);
     }
     if (enemyHasAbyss) {
       dom.enemyAbyssGauge.querySelector("i").style.width = `${clamp(enemy.abyssEnergy, 0, 100)}%`;
-      dom.enemyAbyssText.textContent = `${Math.round(enemy.abyssEnergy)}`;
+      setHudText(dom.enemyAbyssText, `${Math.round(enemy.abyssEnergy)}`);
     }
     if (playerHasSigrika) {
       const total = player.template.sigrikaRuneTotal;
-      dom.playerAbyssGauge.querySelector("span").textContent = "符文";
+      setHudText(dom.playerAbyssGauge.querySelector("span"), "符文");
       dom.playerAbyssGauge.querySelector("i").style.width = `${clamp((player.sigrikaRunes / total) * 100, 0, 100)}%`;
-      dom.playerAbyssText.textContent = `${player.sigrikaRunes}/${total}`;
+      setHudText(dom.playerAbyssText, `${player.sigrikaRunes}/${total}`);
     }
     if (enemyHasSigrika) {
       const total = enemy.template.sigrikaRuneTotal;
-      dom.enemyAbyssGauge.querySelector("span").textContent = "符文";
+      setHudText(dom.enemyAbyssGauge.querySelector("span"), "符文");
       dom.enemyAbyssGauge.querySelector("i").style.width = `${clamp((enemy.sigrikaRunes / total) * 100, 0, 100)}%`;
-      dom.enemyAbyssText.textContent = `${enemy.sigrikaRunes}/${total}`;
+      setHudText(dom.enemyAbyssText, `${enemy.sigrikaRunes}/${total}`);
     }
     if (playerHasBrant) {
       dom.playerBrantGauge.querySelector("i").style.width = `${clamp(player.brantSpecialEnergy, 0, 100)}%`;
-      dom.playerBrantText.textContent = `${Math.round(player.brantSpecialEnergy)}`;
+      setHudText(dom.playerBrantText, `${Math.round(player.brantSpecialEnergy)}`);
     }
     if (enemyHasBrant) {
       dom.enemyBrantGauge.querySelector("i").style.width = `${clamp(enemy.brantSpecialEnergy, 0, 100)}%`;
-      dom.enemyBrantText.textContent = `${Math.round(enemy.brantSpecialEnergy)}`;
+      setHudText(dom.enemyBrantText, `${Math.round(enemy.brantSpecialEnergy)}`);
     }
     const verinaUnlocked = player.template.ultimateType !== "verinaBloom" || hasVerinaVine(player);
     const cantarellaUnlocked = player.template.ultimateType !== "cantarellaMirage"
@@ -9138,96 +9144,96 @@
         : energy >= 100;
     const playerCooldownReady = player.abilityCooldown <= 0;
     const ready = mode === "play" && energyReady && playerCooldownReady && ultimateAvailable && state === "playing" && !manualPaused;
-    dom.abilityButton.disabled = !ready;
+    if (dom.abilityButton.disabled === ready) dom.abilityButton.disabled = !ready;
     dom.abilityButton.classList.toggle("is-ready", ready);
     if (state === "playing" && !voicePauseActive) {
+      let status;
       if (player.vortexLockTimer > 0) {
-        dom.battleStatus.textContent = `时间乱流锁定 ${player.vortexLockTimer.toFixed(1)}s`;
+        status = `时间乱流锁定 ${player.vortexLockTimer.toFixed(1)}s`;
       } else if (isCantarellaFeared(player)) {
-        dom.battleStatus.textContent = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
+        status = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
       } else if (player.charge) {
-        dom.battleStatus.textContent = `风障蓄力 ${player.charge.timer.toFixed(1)}s`;
+        status = `风障蓄力 ${player.charge.timer.toFixed(1)}s`;
       } else if (player.knockback) {
-        dom.battleStatus.textContent = "被风波击退";
+        status = "被风波击退";
       } else if (player.stunned > 0) {
-        dom.battleStatus.textContent = `眩晕 ${player.stunned.toFixed(1)}s`;
+        status = `眩晕 ${player.stunned.toFixed(1)}s`;
       } else if (enemy.vortexLockTimer > 0) {
-        dom.battleStatus.textContent = `对手时间锁定 ${enemy.vortexLockTimer.toFixed(1)}s`;
+        status = `对手时间锁定 ${enemy.vortexLockTimer.toFixed(1)}s`;
       } else if (timeStopOwner === player && timeStopTimer > 0) {
-        dom.battleStatus.textContent = `时序停界 ${timeStopTimer.toFixed(1)}s`;
+        status = `时序停界 ${timeStopTimer.toFixed(1)}s`;
       } else if (timeStopOwner === enemy && timeStopTimer > 0) {
-        dom.battleStatus.textContent = `对手时停 ${timeStopTimer.toFixed(1)}s`;
+        status = `对手时停 ${timeStopTimer.toFixed(1)}s`;
       } else if (player.overclock > 0) {
-        dom.battleStatus.textContent = `共鸣解放 ${player.overclock.toFixed(1)}s`;
+        status = `共鸣解放 ${player.overclock.toFixed(1)}s`;
       } else if (player.abyssForm) {
-        dom.battleStatus.textContent = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
+        status = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
       } else if (player.template.id === "06" && player.hp < 160) {
-        dom.battleStatus.textContent = "生命低于 160 · 生命庭院锁定";
+        status = "生命低于 160 · 生命庭院锁定";
       } else if (player.template.id === "06" && hasVerinaVine(player)) {
-        dom.battleStatus.textContent = `生命共鸣 · 芽愈 Lv.${player.verinaHealLevel}`;
+        status = `生命共鸣 · 芽愈 Lv.${player.verinaHealLevel}`;
       } else if (player.template.id === "06" && player.verinaSlowTimer > 0) {
-        dom.battleStatus.textContent = "藤蔓束缚 · 移速 -50%";
+        status = "藤蔓束缚 · 移速 -50%";
       } else if (player.template.id === "04" && player.brantBigAnchorLock) {
-        dom.battleStatus.textContent = "中场落锚 · 定身";
+        status = "中场落锚 · 定身";
       } else if (player.template.id === "04" && player.brantAirborneTimer > 0) {
-        dom.battleStatus.textContent = `绳索巡航 ${player.brantAirborneTimer.toFixed(1)}s · ${Math.round(player.template.brantAirborneDodgeChance * 100)}% 闪避`;
+        status = `绳索巡航 ${player.brantAirborneTimer.toFixed(1)}s · ${Math.round(player.template.brantAirborneDodgeChance * 100)}% 闪避`;
       } else if (player.template.id === "04" && player.brantUltimateTimer > 0) {
-        dom.battleStatus.textContent = `船长狂想 ${player.brantUltimateTimer.toFixed(1)}s`;
+        status = `船长狂想 ${player.brantUltimateTimer.toFixed(1)}s`;
       } else if (player.template.id === "05" && player.cantarellaMirageTimer > 0) {
-        dom.battleStatus.textContent = `蜃境迷梦 ${player.cantarellaMirageTimer.toFixed(1)}s`;
+        status = `蜃境迷梦 ${player.cantarellaMirageTimer.toFixed(1)}s`;
       } else if (player.template.id === "05" && player.cantarellaJellyDeaths < player.template.jellyDeathsToUnlock) {
-        dom.battleStatus.textContent = `水母死亡 ${player.cantarellaJellyDeaths}/${player.template.jellyDeathsToUnlock}`;
+        status = `水母死亡 ${player.cantarellaJellyDeaths}/${player.template.jellyDeathsToUnlock}`;
       } else if (player.template.id === "07" && player.jinhsiUltimatePhase === "charge") {
-        dom.battleStatus.textContent = "天光蓄势 · 停滞";
+        status = "天光蓄势 · 停滞";
       } else if (player.template.id === "07" && player.jinhsiUltimatePhase === "airborne") {
-        dom.battleStatus.textContent = "腾空御龙 · 无法被索敌";
+        status = "腾空御龙 · 无法被索敌";
       } else if (player.template.id === "07" && player.jinhsiUltimatePhase === "skillChannel") {
-        dom.battleStatus.textContent = "逐光定界 · 停滞";
+        status = "逐光定界 · 停滞";
       } else if (player.template.id === "07" && player.jinhsiUltimateUnlocked) {
-        dom.battleStatus.textContent = "天光龙吟 · 已解锁";
+        status = "天光龙吟 · 已解锁";
       } else if (player.template.id === "07" && player.jinhsiEmpowered) {
-        dom.battleStatus.textContent = `强化普攻 · ${player.jinhsiAttackCount}/4`;
+        status = `强化普攻 · ${player.jinhsiAttackCount}/4`;
       } else if (player.template.id === "07") {
-        dom.battleStatus.textContent = `初始普攻 · ${player.jinhsiAttackCount}/4`;
+        status = `初始普攻 · ${player.jinhsiAttackCount}/4`;
       } else if (player.template.id === "08") {
-        dom.battleStatus.textContent = getAeroStatus(player) || `风息 ${Math.round(player.aeroWind)}/100`;
+        status = getAeroStatus(player) || `风息 ${Math.round(player.aeroWind)}/100`;
       } else if (player.template.id === "sigrika") {
-        dom.battleStatus.textContent = getSigrikaStatus(player);
+        status = getSigrikaStatus(player);
       } else if (player.conductive) {
-        dom.battleStatus.textContent = getConductiveStatus(player);
+        status = getConductiveStatus(player);
       } else if (player.template.id === "09" && player.heartBarrierPending) {
-        dom.battleStatus.textContent = `心界分界蓄势 ${player.heartBarrierWindup.toFixed(1)}s`;
+        status = `心界分界蓄势 ${player.heartBarrierWindup.toFixed(1)}s`;
       } else if (player.template.id === "09" && heartBarriers.some((item) => item.owner === player)) {
         const barrier = heartBarriers.find((item) => item.owner === player);
-        dom.battleStatus.textContent = `心界屏障 ${barrier.life.toFixed(1)}s`;
+        status = `心界屏障 ${barrier.life.toFixed(1)}s`;
       } else if (player.template.id === "09") {
         const bambooCount = heartBamboos.filter((item) => item.owner === player).length;
         const blueCount = heartBlueLines.filter((item) => item.owner === player).length;
         const lanternCount = heartLanterns.filter((item) => item.owner === player).length;
-        dom.battleStatus.textContent = `心阵竹${bambooCount} · 纵线${blueCount} · 赤灯${lanternCount} · 技能 ${player.skillClock.toFixed(1)}s`;
+        status = `心阵竹${bambooCount} · 纵线${blueCount} · 赤灯${lanternCount} · 技能 ${player.skillClock.toFixed(1)}s`;
       } else if (player.template.id === "01") {
-        dom.battleStatus.textContent = `时序 ${Math.round(player.specialEnergy)}/3 · 普攻范围 +${player.wandererRangeBonus.toFixed(1)} · 伤害 +${player.wandererDamageBonus}`;
+        status = `时序 ${Math.round(player.specialEnergy)}/3 · 普攻范围 +${player.wandererRangeBonus.toFixed(1)} · 伤害 +${player.wandererDamageBonus}`;
       } else if (player.timeForceTimer > 0) {
-        dom.battleStatus.textContent = `时序加速 ${player.timeForceTimer.toFixed(1)}s`;
+        status = `时序加速 ${player.timeForceTimer.toFixed(1)}s`;
       } else if (player.horned) {
-        dom.battleStatus.textContent = "羊角形态 · 黑咩待命";
+        status = "羊角形态 · 黑咩待命";
       } else if (player.paralyzed > 0) {
-        dom.battleStatus.textContent = `麻痹 ${player.paralyzed.toFixed(1)}s`;
+        status = `麻痹 ${player.paralyzed.toFixed(1)}s`;
       } else if (enemy.overclock > 0) {
-        dom.battleStatus.textContent = `对手共鸣解放 ${enemy.overclock.toFixed(1)}s`;
+        status = `对手共鸣解放 ${enemy.overclock.toFixed(1)}s`;
       } else if (enemy.paralyzed > 0) {
-        dom.battleStatus.textContent = `对手麻痹 ${enemy.paralyzed.toFixed(1)}s`;
+        status = `对手麻痹 ${enemy.paralyzed.toFixed(1)}s`;
       } else if (!player.inContact) {
-        dom.battleStatus.textContent = "激战中";
+        status = "激战中";
       }
+      if (status !== undefined) setHudText(dom.battleStatus, status);
     }
     if (showcaseTrainingActive) {
-      dom.timerText.textContent = "∞";
-      dom.timerOrb.classList.remove("is-low");
-      dom.roundLabel.textContent = "实机演示";
-      dom.matchState.textContent = "无限木桩";
-      dom.enemyHpText.textContent = "∞";
-      dom.enemyEnergyText.textContent = "无限承伤";
+      setHudText(dom.roundLabel, "实机演示");
+      setHudText(dom.matchState, "无限木桩");
+      setHudText(dom.enemyHpText, "∞");
+      setHudText(dom.enemyEnergyText, "无限承伤");
     }
   }
 
@@ -9237,9 +9243,10 @@
       pip.classList.toggle("is-unused", index >= maxValue);
       pip.classList.toggle("is-filled", index < filled);
     });
-    if (knifeCount > 0) label.textContent = `飞刃 ×${knifeCount}`;
-    else label.textContent = filled >= maxValue && countdown > 0 ? `${countdown.toFixed(1)}s` : `${filled}/${maxValue}`;
-    gauge.setAttribute("aria-label", knifeCount > 0 ? `永久时序飞刃 ${knifeCount} 柄` : `特殊能量 ${filled}/${maxValue}`);
+    if (knifeCount > 0) setHudText(label, `飞刃 ×${knifeCount}`);
+    else setHudText(label, filled >= maxValue && countdown > 0 ? `${countdown.toFixed(1)}s` : `${filled}/${maxValue}`);
+    const description = knifeCount > 0 ? `永久时序飞刃 ${knifeCount} 柄` : `特殊能量 ${filled}/${maxValue}`;
+    if (gauge.getAttribute("aria-label") !== description) gauge.setAttribute("aria-label", description);
   }
 
   function getConductiveStatus(fighter) {
@@ -9282,13 +9289,14 @@
       pip.classList.toggle("is-filled", index < filled);
     });
     if (fighter.aeroUltimateTimer > 0) {
-      text.textContent = `无相 ${fighter.aeroUltimateTimer.toFixed(1)}s`;
+      setHudText(text, `无相 ${fighter.aeroUltimateTimer.toFixed(1)}s`);
     } else if (fighter.aeroWindUnlockTimer > 0) {
-      text.textContent = `${wind}/100 · ${fighter.aeroWindUnlockTimer.toFixed(1)}s`;
+      setHudText(text, `${wind}/100 · ${fighter.aeroWindUnlockTimer.toFixed(1)}s`);
     } else {
-      text.textContent = `${wind}/100`;
+      setHudText(text, `${wind}/100`);
     }
-    gauge.setAttribute("aria-label", `风息 ${wind}/100`);
+    const description = `风息 ${wind}/100`;
+    if (gauge.getAttribute("aria-label") !== description) gauge.setAttribute("aria-label", description);
   }
 
   function spawnBurst(x, y, color, count, speed, style) {
@@ -9340,6 +9348,7 @@
   }
 
   function announce(text, color = "#ffffff", duration = 1.3) {
+    wakeArenaLoop();
     dom.announcement.textContent = text;
     dom.announcement.style.color = color;
     dom.announcement.classList.add("show");
@@ -9367,7 +9376,6 @@
     const shakeX = screenShake > 0 ? random(-screenShake, screenShake) : 0;
     const shakeY = screenShake > 0 ? random(-screenShake, screenShake) : 0;
     ctx.save();
-    ctx.clearRect(0, 0, ARENA_SIZE, ARENA_SIZE);
     ctx.fillStyle = "#0d111b";
     ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
     if (mode === "video" && player && enemy && state !== "idle" && state !== "matchEnd") {
@@ -10035,13 +10043,24 @@
   const regionFloors = new Map();
 
   function regionFloor(theme) {
-    if (regionFloors.has(theme)) return regionFloors.get(theme);
+    const cached = regionFloors.get(theme);
+    if (cached) {
+      regionFloors.delete(theme);
+      regionFloors.set(theme, cached);
+      return cached;
+    }
     const image = new Image();
+    // Retain the current artwork and one quick switch on larger devices.
+    if (regionFloors.size >= (LOW_POWER_DEVICE ? 1 : 2)) {
+      regionFloors.delete(regionFloors.keys().next().value);
+    }
     regionFloors.set(theme, image);
     image.onload = () => {
-      if (ARENA_THEME === theme) drawArena(arenaLayerCtx);
+      if (ARENA_THEME === theme && regionFloors.get(theme) === image) redrawArenaFloor();
     };
-    image.onerror = () => regionFloors.delete(theme);
+    image.onerror = () => {
+      if (regionFloors.get(theme) === image) regionFloors.delete(theme);
+    };
     image.src = canvasImageSource(regionArenas.get(theme).image);
     return image;
   }
@@ -18923,7 +18942,7 @@
     MAP_SIZE = nextSize;
     CELL_SIZE = (ARENA_SIZE - MAP_PADDING * 2) / MAP_SIZE;
     dom.mapSelect.value = selectedValue;
-    resizeCanvas();
+    resizeCanvas(true);
     if (needsRestart && player && enemy) {
       syncArenaPoster();
       startMatch();
@@ -19584,32 +19603,34 @@
     });
   }
 
-  async function persistReplayRecords() {
-    if (!replayRecordingSupported() || !replayRecords.length) return;
+  async function persistReplayRecord(record) {
     try {
       const database = await openReplayDatabase();
       await new Promise((resolve, reject) => {
         const transaction = database.transaction(REPLAY_DB_STORE, "readwrite");
         const store = transaction.objectStore(REPLAY_DB_STORE);
-        store.clear();
-        replayRecords.filter((record) => !record.meta?.exportFps).forEach((record) => {
-          store.put({
-            key: String(record.id),
-            id: record.id,
-            size: record.size,
-            mimeType: record.mimeType,
-            extension: record.extension,
-            createdAt: record.createdAt,
-            meta: record.meta,
-            blob: record.blob
-          });
+        store.put({
+          key: String(record.id), id: record.id, size: record.size, mimeType: record.mimeType,
+          extension: record.extension, createdAt: record.createdAt, meta: record.meta, blob: record.blob
+        });
+        // Serialized across tabs. Legacy keys are sequence numbers; newer keys start with epoch milliseconds.
+        const keys = store.getAllKeys();
+        keys.addEventListener("success", () => {
+          const ordered = keys.result.sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+          for (const key of ordered.slice(0, -REPLAY_LIMIT)) store.delete(key);
         });
         transaction.addEventListener("complete", resolve, { once: true });
         transaction.addEventListener("error", () => reject(transaction.error), { once: true });
+        database.close();
       });
     } catch {
       replayStatusMessage = "浏览器禁止持久保存，本次页面关闭前仍可正常播放和下载。";
     }
+  }
+
+  function newestReplayFirst(a, b) {
+    // Match the database key order when two tabs finish in the same millisecond.
+    return b.createdAt - a.createdAt || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0);
   }
 
   async function restoreReplayRecords() {
@@ -19621,17 +19642,17 @@
         const request = transaction.objectStore(REPLAY_DB_STORE).getAll();
         request.addEventListener("success", () => resolve(request.result || []), { once: true });
         request.addEventListener("error", () => reject(request.error), { once: true });
+        database.close();
       });
       const existingIds = new Set(replayRecords.map((record) => record.id));
       rows
-        .sort((a, b) => b.createdAt - a.createdAt)
+        .sort(newestReplayFirst)
         .slice(0, REPLAY_LIMIT)
         .forEach((row) => {
           if (existingIds.has(row.id) || !(row.blob instanceof Blob)) return;
           replayRecords.push({
             id: row.id,
             blob: row.blob,
-            url: URL.createObjectURL(row.blob),
             size: row.size,
             mimeType: row.mimeType,
             extension: row.extension,
@@ -19639,9 +19660,10 @@
             meta: row.meta
           });
         });
-      replayRecords.sort((a, b) => b.createdAt - a.createdAt);
-      replayRecords.splice(REPLAY_LIMIT);
-      replaySequence = Math.max(replaySequence, ...replayRecords.map((record) => record.id), 0);
+      replayRecords.sort(newestReplayFirst);
+      for (const removed of replayRecords.splice(REPLAY_LIMIT)) {
+        if (removed.url) URL.revokeObjectURL(removed.url);
+      }
       if (!selectedReplayId && replayRecords.length) selectedReplayId = replayRecords[0].id;
       updateReplayButton();
       renderReplayList();
@@ -19702,6 +19724,7 @@
   function selectReplayRecord(recordId) {
     const record = replayRecords.find((item) => item.id === recordId);
     if (!record) return;
+    record.url ||= URL.createObjectURL(record.blob);
     selectedReplayId = record.id;
     dom.replayEmpty.hidden = true;
     dom.replayVideo.hidden = false;
@@ -19725,7 +19748,8 @@
   }
 
   function downloadReplayRecord(record) {
-    if (!record?.url) return;
+    if (!record?.blob) return;
+    record.url ||= URL.createObjectURL(record.blob);
     const quality = record.meta.exportFps
       ? `-${record.meta.exportWidth || VIDEO_EXPORT_WIDTH}p-${record.meta.exportFps}fps`
       : "";
@@ -19739,6 +19763,7 @@
   }
 
   function renderReplayList() {
+    if (!dom.replayDialog.open) return;
     dom.replayList.innerHTML = "";
     const status = document.createElement("p");
     status.className = "replay-list-status";
@@ -19845,6 +19870,7 @@
         releaseReplayAudioTimeline(audioDestination);
         return;
       }
+      resizeCanvas();
       if (floor?.naturalWidth) drawArena(arenaLayerCtx);
       // Size the capture canvas and replace the previous round's image before attaching the track.
       draw();
@@ -19937,16 +19963,16 @@
         const mimeType = recorder.mimeType || session.chunks[0].type || "video/webm";
         const blob = new Blob(session.chunks, { type: mimeType });
         if (blob.size > 0) {
-          const id = ++replaySequence;
+          const createdAt = Date.now();
+          const id = `${createdAt}-${crypto.getRandomValues(new Uint32Array(2)).join("-")}`;
           const extension = mimeType.includes("mp4") ? "mp4" : "webm";
           const record = {
             id,
             blob,
-            url: URL.createObjectURL(blob),
             size: blob.size,
             mimeType,
             extension,
-            createdAt: Date.now(),
+            createdAt,
             meta: {
               ...session.meta,
               durationMs: Math.round((session.stoppedAt || performance.now()) - session.startedAt)
@@ -19956,7 +19982,7 @@
           selectedReplayId = record.id;
           while (replayRecords.length > REPLAY_LIMIT) {
             const removed = replayRecords.pop();
-            URL.revokeObjectURL(removed.url);
+            if (removed.url) URL.revokeObjectURL(removed.url);
           }
           replayStatusMessage = `${replayRecordTitle(record)}回放已保存${hasAudio ? "（含声音）" : ""}，可播放或下载。`;
           if (session.autoDownload) {
@@ -19965,7 +19991,7 @@
             dom.videoExportStatus.textContent = `${exportFormat} · ${record.meta.exportWidth}×${record.meta.exportHeight} · ${record.meta.exportFps}帧视频已生成并开始下载`;
             replayStatusMessage = `${record.meta.exportWidth}×${record.meta.exportHeight} · ${record.meta.exportFps}帧 ${exportFormat} 视频已自动下载。`;
           }
-          if (!record.meta.exportFps) persistReplayRecords();
+          if (!record.meta.exportFps) persistReplayRecord(record);
         }
       } else if (!session.discard) {
         replayStatusMessage = "本局没有生成有效录像，请确认浏览器允许画布录制。";
@@ -20022,8 +20048,9 @@
   }
 
   function openReplayDialog() {
-    renderReplayList();
     if (!dom.replayDialog.open) dom.replayDialog.showModal();
+    renderReplayList();
+    void restoreReplayRecords();
   }
 
   function setAutoReplayEnabled(enabled) {
@@ -20063,26 +20090,62 @@
     }
   }
 
-  function resizeCanvas() {
-    const dprCap = 1.5;
-    const dpr = Math.min(dprCap, Math.max(1.5, window.devicePixelRatio || 1));
-    canvas.width = Math.round(ARENA_SIZE * dpr);
-    canvas.height = Math.round(ARENA_SIZE * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    arenaLayer.width = canvas.width;
-    arenaLayer.height = canvas.height;
-    arenaLayerCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function redrawArenaFloor() {
     drawArena(arenaLayerCtx);
+    if (manualPaused) draw();
+  }
+
+  function resizeCanvas(redrawFloor = false) {
+    const recording = mode === "video" || autoReplayEnabled || activeReplaySession;
+    const fullSize = Math.round(ARENA_SIZE * 1.5);
+    const size = recording ? fullSize : clamp(Math.ceil(canvas.clientWidth * (window.devicePixelRatio || 1)), ARENA_SIZE, fullSize);
+    if (canvas.width !== size || arenaLayer.width !== size) {
+      canvas.width = canvas.height = size;
+      arenaLayer.width = arenaLayer.height = size;
+      const scale = size / ARENA_SIZE;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      arenaLayerCtx.setTransform(scale, 0, 0, scale, 0, 0);
+    } else if (!redrawFloor) {
+      return;
+    }
+    redrawArenaFloor();
+  }
+
+  function wakeArenaLoop() {
+    if (arenaLoopActive) return;
+    arenaLoopActive = true;
+    lastFrame = performance.now();
+    requestAnimationFrame(frame);
   }
 
   function frame(now) {
     const realDt = Math.min(0.05, Math.max(0.001, (now - lastFrame) / 1000));
     const simulatedDt = realDt * gameSpeed;
+    lastFrame = now;
+    // The opaque lobby and result posters cover the canvas. Let outstanding notices finish.
+    if ((state === "idle" || state === "matchEnd") && !activeReplaySession && !voicePauseActive
+        && !dom.gameOverlay.classList.contains("is-hidden")) {
+      if (announcementTimer > 0 || combo.timer > 0) {
+        updateVisualEffects(simulatedDt);
+        requestAnimationFrame(frame);
+      } else {
+        arenaLoopActive = false;
+      }
+      return;
+    }
+    if (manualPaused) {
+      if (activeReplaySession) {
+        updateReplayCompositionFrame(activeReplaySession);
+        requestAnimationFrame(frame);
+      } else {
+        arenaLoopActive = false;
+      }
+      return;
+    }
     const steps = Math.min(12, Math.max(1, Math.ceil(simulatedDt / 0.025)));
     const dt = simulatedDt / steps;
-    lastFrame = now;
     updateVoiceCamera(realDt);
-    if (manualPaused || (state === "countdown" && openingRoundFighter === player)) {
+    if (state === "countdown" && openingRoundFighter === player) {
       draw();
       requestAnimationFrame(frame);
       return;
@@ -20114,7 +20177,8 @@
     requestAnimationFrame(frame);
   }
 
-  window.addEventListener("resize", resizeCanvas);
+  window.addEventListener("resize", () => resizeCanvas());
+  if ("ResizeObserver" in window) new ResizeObserver(() => resizeCanvas()).observe(canvas);
   window.addEventListener("keydown", (event) => {
     if (dom.fighterShowcase.open) {
       if (event.code === "ArrowLeft" || event.code === "ArrowRight") {
@@ -20351,13 +20415,14 @@
   });
 
   solarisArenaFloor.onload = () => {
-    if (ARENA_THEME === "solaris") drawArena(arenaLayerCtx);
+    if (ARENA_THEME === "solaris") redrawArenaFloor();
   };
   solarisArenaFloor.src = canvasImageSource("assets/solaris-arena-floor.webp");
 
   function loadCanvasImage(cache, key, path) {
     if (!path || cache.has(key)) return;
     const image = new Image();
+    image.onload = () => { if (manualPaused) draw(); };
     image.onerror = () => cache.delete(key);
     cache.set(key, image);
     image.src = canvasImageSource(path);
@@ -20400,5 +20465,5 @@
   setRoundSeconds(dom.durationInput.value);
   setMode("watch");
   resizeCanvas();
-  requestAnimationFrame(frame);
+  wakeArenaLoop();
 })();
