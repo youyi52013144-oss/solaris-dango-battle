@@ -382,6 +382,7 @@
       bottleCapacity: 5,
       bottleBlastRange: 4,
       bottleDamage: 60,
+      bottleFullDamage: 50,
       bottlePoisonStacks: 5,
       jellyDeathsToUnlock: 5,
       mirageJellyCount: 3,
@@ -854,7 +855,7 @@
       mechanics: [
         "生命 1000、移动速度 8 格/秒；普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入恐怖镰刀人形态。",
-        "两种形态下，碰到地图边缘都会持续追击距离最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。",
+        "只有恐怖镰刀人形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
         "恐怖镰刀人形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
         "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 60 点伤害并恢复 10 点暗涌，冷却 1 秒。",
         "恐怖镰刀人形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
@@ -935,15 +936,16 @@
     },
     "05": {
       role: "召唤控场 / 蜃境减速",
-      range: "雨伞索敌 4 格 / 毒瓶爆炸 4 格 / 水母近战 2 格",
+      range: "雨伞索敌 4 格 / 毒瓶提前破碎 4 格、蓄满全场 / 水母近战 2 格",
       interval: "雨伞 4 秒 / 毒药瓶 10 秒 / 水母普攻 2 秒 / 共鸣解放 18 秒",
       mechanics: [
         "生命 660、移动速度 3 格/秒。",
         "敌人或可索敌召唤物进入半径 4 格后，坎特蕾拉沿攻击方向丢出雨伞。",
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
-        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每瓶有 50 点生命，固定在原地，可被敌人索敌攻击。瓶身会挡住地面上的团子、水母和白咩，破碎后即可通行。",
-        "每个瓶子独立蓄养水母，每 2 秒存入 1 只，上限 5 只。瓶子破碎时释放其中全部水母，对半径 4 格内的敌人造成 60 点爆炸伤害并施加 5 层中毒。",
+        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每瓶有 50 点生命，固定在原地，可被敌人索敌攻击。团子、水母和白咩均可自由穿过瓶身。",
+        "每个瓶子每 2 秒蓄养 1 只水母。蓄满 5 只时立即引爆，对全场敌人造成 50 点伤害并施加 5 层中毒，同时释放 5 只水母。",
+        "提前打破毒瓶会释放当时已蓄养的全部水母，对半径 4 格内的敌人造成 60 点伤害并施加 5 层中毒。",
         "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
         "雨伞每段命中、水母普攻每次命中，各施加 1 层中毒。从目标首次中毒起，每 4 秒自然减少 1 层，追加层数不刷新计时。",
@@ -2685,7 +2687,6 @@
     updateVerinaPlants(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
-    resolveCantarellaBottleCollisions();
     updateCombat(dt);
     if (voicePauseActive) {
       updateHud();
@@ -2761,7 +2762,6 @@
     updateVerinaPlants(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
-    resolveCantarellaBottleCollisions();
     updateMultiCombat(dt);
     if (voicePauseActive) {
       updateHud();
@@ -4872,6 +4872,7 @@
   function exitAbyssForm(fighter) {
     if (!fighter.abyssForm) return;
     fighter.abyssForm = false;
+    restoreAbyssTrajectory(fighter);
     fighter.abyssHitsTaken = 0;
     fighter.abyssEnergy = 0;
     fighter.abyssScytheSwing = 0;
@@ -4883,17 +4884,27 @@
   function restoreAbyssTrajectory(fighter) {
     if (!fighter.abyssHoming) return;
     fighter.abyssHoming = false;
-    fighter.abyssHomingCooldown = fighter.template.abyssHomingCooldownTime || 0;
+    if (fighter.abyssForm) fighter.abyssHomingCooldown = fighter.template.abyssHomingCooldownTime;
     const savedSpeed = Math.hypot(fighter.abyssSavedVx, fighter.abyssSavedVy);
     if (savedSpeed > 0.01) {
       const speed = getEffectiveMoveSpeed(fighter);
-      fighter.vx = (fighter.abyssSavedVx / savedSpeed) * speed;
-      fighter.vy = (fighter.abyssSavedVy / savedSpeed) * speed;
+      const dx = fighter.abyssSavedVx / savedSpeed;
+      const dy = fighter.abyssSavedVy / savedSpeed;
+      fighter.vx = dx * speed;
+      fighter.vy = dy * speed;
+      if (fighter.knockback) {
+        fighter.knockback.resumeX = dx;
+        fighter.knockback.resumeY = dy;
+      }
+      if (fighter.cantarellaFear) {
+        fighter.cantarellaFear.resumeVx = fighter.vx;
+        fighter.cantarellaFear.resumeVy = fighter.vy;
+      }
     }
   }
 
   function activateAbyssHoming(fighter) {
-    if (fighter.abyssHoming || fighter.abyssHomingCooldown > 0) return;
+    if (!fighter.abyssForm || fighter.abyssHoming || fighter.abyssHomingCooldown > 0) return;
     fighter.abyssHoming = true;
     fighter.abyssSavedVx = fighter.vx;
     fighter.abyssSavedVy = fighter.vy;
@@ -5374,92 +5385,31 @@
       shield: 0, flash: 0, age: 0, stored: 0, broken: false
     };
     cantarellaBottles.push(bottle);
-    resolveCantarellaBottleCollisions();
     playAttackVoice(owner, "cantarellaSummon");
     spawnBurst(bottle.x, bottle.y, "#d49bfa", 8, 80);
     return bottle;
   }
 
-  function resolveCantarellaBottleCollisions() {
-    if (!cantarellaBottles.length || timeStopOwner) return;
-    const bottles = cantarellaBottles.filter((bottle) => bottle.hp > 0 && !bottle.broken);
-    if (!bottles.length) return;
-    for (const fighter of getActiveFighters()) {
-      if (fighter.hp <= 0 || fighter.trainingDummy || (fighter.brantBigAnchorLock && !isCantarellaFeared(fighter))
-        || fighter.jinhsiAirborne || fighter.sigrikaAirborne || fighter.aeroAirTimer > 0
-        || fighter.aeroDashTimer > 0 || isConductiveTraveling(fighter)) continue;
-      separateFromPoisonBottles(fighter, bottles);
-    }
-    for (const jelly of cantarellaJellies) {
-      if (jelly.hp > 0) separateFromPoisonBottles(jelly, bottles);
-    }
-    for (const summon of summonUnits) {
-      if (summon.owner.hp > 0) separateFromPoisonBottles(summon, bottles);
-    }
-  }
-
-  function separateFromPoisonBottles(unit, bottles) {
-    if (unit.vortexLockTimer > 0 || unit.heartBarrierLock) return;
-    const radius = heartBarrierUnitRadius(unit);
-    const hit = bottles.find((bottle) => distance(unit, bottle) < radius + bottle.r);
-    if (!hit) return;
-    const bounds = timeStopTeleportBounds(radius);
-    const dx = unit.x - hit.x;
-    const dy = unit.y - hit.y;
-    // A bottle appears at its owner's feet. If the centers coincide, exit along the current heading.
-    const heading = dx || dy ? Math.atan2(dy, dx) : Math.atan2(unit.vy, unit.vx);
-    const gap = radius + hit.r + 0.01;
-    let x = hit.x + Math.cos(heading) * gap;
-    let y = hit.y + Math.sin(heading) * gap;
-    function isClear(px, py) {
-      return px >= bounds.minX && px <= bounds.maxX && py >= bounds.minY && py <= bounds.maxY
-        && bottles.every((bottle) => Math.hypot(px - bottle.x, py - bottle.y) >= radius + bottle.r);
-    }
-    if (!isClear(x, y)) {
-      // At a wall or between bottles the radial exit can be blocked. Use the nearest clear rim.
-      let best = Infinity;
-      for (const bottle of bottles) {
-        const rim = radius + bottle.r + 0.01;
-        if (distance(unit, bottle) - rim >= best) continue;
-        for (let step = 0; step < 32; step++) {
-          const angle = step * Math.PI / 16;
-          const px = bottle.x + rim * Math.cos(angle);
-          const py = bottle.y + rim * Math.sin(angle);
-          const travel = Math.hypot(px - unit.x, py - unit.y);
-          if (travel < best && isClear(px, py)) {
-            best = travel;
-            x = px;
-            y = py;
-          }
-        }
-      }
-      if (best === Infinity) return;
-    }
-    const displacement = Math.hypot(x - unit.x, y - unit.y);
-    const nx = (x - unit.x) / displacement;
-    const ny = (y - unit.y) / displacement;
-    unit.x = x;
-    unit.y = y;
-    const motion = unit.knockback || unit;
-    const inward = motion.vx * nx + motion.vy * ny;
-    if (inward < 0) {
-      motion.vx -= 2 * inward * nx;
-      motion.vy -= 2 * inward * ny;
-    }
-  }
-
   function breakCantarellaBottle(bottle) {
-    if (bottle.broken) return;
+    if (bottle.broken || state !== "playing") return;
     bottle.broken = true;
     bottle.hp = 0;
     const owner = bottle.owner;
+    const full = bottle.stored >= owner.template.bottleCapacity;
     const radius = owner.template.bottleBlastRange * CELL_SIZE;
-    effects.push({ type: "ring", x: bottle.x, y: bottle.y, radius, growth: 0,
-      life: 0.38, maxLife: 0.38, color: "#cc8bfa", width: 3 });
+    const damage = full ? owner.template.bottleFullDamage : owner.template.bottleDamage;
+    if (full) {
+      const reach = Math.hypot(Math.max(bottle.x, ARENA_SIZE - bottle.x), Math.max(bottle.y, ARENA_SIZE - bottle.y));
+      effects.push({ type: "cantarellaFullBlast", x: bottle.x, y: bottle.y, reach, life: 0.65, maxLife: 0.65 });
+      spawnDamageText(bottle.x, bottle.y - bottle.r, "满瓶爆裂", "#ebc4ff", true);
+    } else {
+      effects.push({ type: "ring", x: bottle.x, y: bottle.y, radius, growth: 0,
+        life: 0.38, maxLife: 0.38, color: "#cc8bfa", width: 3 });
+    }
     spawnBurst(bottle.x, bottle.y, "#ca8fea", 24, 220);
     for (const target of getDamageableUnits()) {
-      if (target.hp <= 0 || target.side === bottle.side || distance(bottle, target) > radius) continue;
-      const dealt = applySpecialDamage(target, owner.template.bottleDamage, owner, "毒瓶爆裂", {
+      if (target.hp <= 0 || target.side === bottle.side || (!full && distance(bottle, target) > radius)) continue;
+      const dealt = applySpecialDamage(target, damage, owner, "毒瓶爆裂", {
         color: "#d493ff", noEnergy: true
       });
       if (dealt > 0 && target.hp > 0) applyCantarellaPoison(target, owner, owner.template.bottlePoisonStacks);
@@ -5643,6 +5593,11 @@
       updateCantarellaPoisonDecay(bottle, dt);
       updateCantarellaFear(bottle, dt);
     }
+    // Advance every bottle first so simultaneous blasts use the same frame's stored counts.
+    for (const bottle of cantarellaBottles) {
+      if (bottle.stored >= bottle.owner.template.bottleCapacity) breakCantarellaBottle(bottle);
+    }
+    if (state !== "playing") return;
     const owners = getActiveFighters().filter((fighter) => fighter.template.id === "05" && fighter.hp > 0);
     owners.forEach((owner) => {
       owner.cantarellaBottleCooldown = Math.max(0, owner.cantarellaBottleCooldown - dt);
@@ -13354,6 +13309,19 @@
       ctx.globalAlpha = alpha;
       if (effect.kakarotFx) {
         kakarotVfx.ring(effect, 1 - alpha);
+      } else if (effect.type === "cantarellaFullBlast") {
+        const progress = 1 - alpha;
+        const radius = 12 + effect.reach * (1 - Math.pow(alpha, 3));
+        ctx.fillStyle = "rgba(165,86,215,0.09)";
+        ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y, radius, 0, Math.PI * 2);
+        ctx.strokeStyle = "#b76de3";
+        ctx.lineWidth = 9 - 6 * progress;
+        ctx.stroke();
+        ctx.strokeStyle = "#f2d1ff";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
       } else if (effect.type === "ring") {
         ctx.globalCompositeOperation = "lighter";
         ctx.strokeStyle = effect.color;
@@ -15136,7 +15104,7 @@
         break;
       case "05":
         placeCantarellaBottle(player);
-        description = "在脚下放置毒药瓶，药瓶每 2 秒存蓄 1 只水母。";
+        description = "已放置毒药瓶。每 2 秒蓄养 1 只水母，蓄满 5 只时立即全场引爆。";
         break;
       case "06":
         spawnVerinaPlant(player, player.x, player.y, false);
