@@ -1303,6 +1303,7 @@
   let manualPaused = false;
   let audioContext = null;
   let audioMixNode = null;
+  let bladeNoiseBuffer = null;
   let screenShake = 0;
   let collisionLock = 0;
   let timeStopOwner = null;
@@ -3738,6 +3739,7 @@
 
   function resolveAemeathHit(fighter, cast, port) {
     const kit = fighter.template.aemeath;
+    playSound(`aemeath-${cast.type}`);
     let targets, damage, label;
     if (cast.type === "thrust" || port) {
       const scale = CELL_SIZE / 64;
@@ -8684,6 +8686,8 @@
     mech.resumeAngle = Math.hypot(fighter.vx, fighter.vy) > 0
       ? Math.atan2(fighter.vy, fighter.vx) : (fighter.side === 0 ? 0 : Math.PI);
     if (mech.cast) mech.cast.cancelled = true;
+    if (mech.weaponFx?.cast) mech.weaponFx.cast.cancelled = true;
+    mech.weaponFx = null;
     mech.cast = null;
     mech.brake = 0;
     markFighterDefeated(fighter);
@@ -9192,7 +9196,7 @@
     const model = effect.fighter.aemeath;
     if (effect.cast?.cancelled) return 0;
     let age;
-    if (effect.cast && model.cast === effect.cast) age = effect.cast.age;
+    if (state === "playing" && effect.cast && model.cast === effect.cast) age = effect.cast.age;
     else if (effect.kind === "rebirth" && model.form === "down") age = 5 - model.reviveRemaining;
     else if (effect.kind === "brake" && model.brake > 0) age = 2 - model.brake;
     else if (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter)) return effect.life;
@@ -9221,10 +9225,12 @@
     } else {
       fx.draw(ctx, aemeathArt, { kind, x, y, t, angle: effect.angle, tier: effect.tier, ports: effect.ports,
         unit: CELL_SIZE, layer: background ? "back" : "front" });
-      if (!background && (kind === "slash" || kind === "thrust")) {
+      if (!background && fighter.hp > 0 && fighter.aemeath.weaponFx === effect) {
         const sword = weaponPortraits.get("aemeath");
         if (sword?.naturalWidth) {
-          ctx.translate(x, y);
+          // The thrust marks its original hit line while the held blade travels with the pilot.
+          const weaponOrigin = kind === "thrust" ? fighter : effect;
+          ctx.translate(weaponOrigin.x, weaponOrigin.y);
           ctx.rotate(effect.angle);
           ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
           fx.weapon(ctx, { sword }, kind, t);
@@ -9264,7 +9270,10 @@
       const effect = effects[i];
       if (effect.type === "aemeath") {
         effect.life = updateAemeathEffect(effect, dt);
-        if (effect.life <= 0) effects.splice(i, 1);
+        if (effect.life <= 0) {
+          if (effect.fighter.aemeath.weaponFx === effect) effect.fighter.aemeath.weaponFx = null;
+          effects.splice(i, 1);
+        }
         continue;
       }
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
@@ -19348,6 +19357,32 @@
     timeline.stream.getTracks().forEach((track) => track.stop());
   }
 
+  function playBladeNoise(audio, now, fromHz, toHz, duration, volume) {
+    if (!bladeNoiseBuffer) {
+      bladeNoiseBuffer = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.25), audio.sampleRate);
+      const samples = bladeNoiseBuffer.getChannelData(0);
+      // Keep the audio texture independent of the battle's random sequence.
+      let seed = 12345;
+      for (let i = 0; i < samples.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        samples[i] = seed / 2147483648 - 1;
+      }
+    }
+    const source = audio.createBufferSource();
+    source.buffer = bladeNoiseBuffer;
+    const filter = audio.createBiquadFilter();
+    filter.type = "bandpass";
+    filter.frequency.setValueAtTime(fromHz, now);
+    filter.frequency.exponentialRampToValueAtTime(toHz, now + duration);
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    source.connect(filter).connect(gain).connect(audioMixNode);
+    source.start(now);
+    source.stop(now + duration);
+  }
+
   function playSound(name) {
     if (!soundEnabled) return;
     const audio = ensureAudio();
@@ -19382,6 +19417,19 @@
       tone(420, 0.08, "square", 0.02, 980);
     } else if (name === "blade") {
       tone(680, 0.18, "triangle", 0.025, 1180);
+    } else if (name === "aemeath-thrust") {
+      playBladeNoise(audio, eventTime, 1700, 4500, 0.085, 0.068);
+      tone(1640, 0.075, "triangle", 0.011, 1370, 0.016);
+    } else if (name === "aemeath-slash") {
+      playBladeNoise(audio, eventTime, 2350, 470, 0.18, 0.085);
+      tone(340, 0.145, "triangle", 0.023, 115);
+    } else if (name === "aemeath-wings") {
+      tone(1350, 0.085, "sine", 0.018, 590);
+      tone(760, 0.09, "triangle", 0.009, 390, 0.008);
+    } else if (name === "aemeath-finish") {
+      playBladeNoise(audio, eventTime, 1850, 260, 0.21, 0.095);
+      tone(145, 0.34, "sine", 0.042, 48);
+      tone(810, 0.24, "triangle", 0.018, 430, 0.014);
     } else if (name === "timeStop") {
       tone(110, 0.42, "sine", 0.032, 70);
       tone(880, 0.26, "triangle", 0.018, 220);
