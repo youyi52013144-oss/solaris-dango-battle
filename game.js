@@ -4870,8 +4870,8 @@
     fighter.abyssForm = true;
     fighter.abyssEnergy = fighter.template.abyssThreshold;
     fighter.attackClock = Math.min(fighter.attackClock, 0.25);
-    effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 720, life: 0.7, maxLife: 0.7, color: "#b565ff", width: 10 });
-    spawnBurst(fighter.x, fighter.y, "#c981ff", 42, 320);
+    effects.push({ havocFx: "awaken", type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 720, life: 0.7, maxLife: 0.7, color: "#b565ff", width: 10 });
+    spawnBurst(fighter.x, fighter.y, "#c981ff", 42, 320, "havoc");
     announce(`${fighter.template.name} · 恐怖镰刀人`, "#d7a4ff", 1.35);
     addLog(`${fighter.template.name} 暗涌达到 100，进入恐怖镰刀人形态。`, "ability");
     playSound("timeStop");
@@ -4930,8 +4930,8 @@
   }
 
   function healAbyssDamage(fighter, damage) {
-    if (!fighter.abyssForm || damage <= 0) return;
-    healFighter(fighter, damage * (fighter.template.abyssLifestealRatio || 0), { color: "#d9a3ff" });
+    if (!fighter.abyssForm || damage <= 0) return 0;
+    return healFighter(fighter, damage * (fighter.template.abyssLifestealRatio || 0), { color: "#d9a3ff" });
   }
 
   function performAbyssSweep(fighter, opponent) {
@@ -4939,10 +4939,14 @@
     fighter.abyssScytheSwing = 0.34;
     fighter.thrustAngle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     const conductive = fighter.conductive?.phase === "surge";
+    const havocSweep = fighter.template.id === "02"
+      ? { havocFx: "sweep", hitX: opponent.x, hitY: opponent.y, drain: false }
+      : null;
     const dealt = applyDamage(opponent, fighter.template.abyssScytheDamage, fighter, conductive ? "千声镰刀" : "暗涌镰刀", {
       color: "#c477ff",
       melee: conductive,
-      conductiveStrike: conductive
+      conductiveStrike: conductive,
+      havocSweep
     }) || 0;
     if (dealt > 0) {
       if (fighter.abyssForm) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
@@ -4951,6 +4955,7 @@
     }
     effects.push({
       type: "abyssSlash",
+      ...havocSweep,
       fighter,
       angle: fighter.thrustAngle,
       radius: fighter.template.abyssScytheRange * CELL_SIZE,
@@ -4958,7 +4963,7 @@
       maxLife: 0.38,
       color: "#b65dff"
     });
-    spawnBurst(opponent.x, opponent.y, "#c477ff", 20, 220);
+    spawnBurst(havocSweep?.hitX ?? opponent.x, havocSweep?.hitY ?? opponent.y, "#c477ff", 20, 220, havocSweep ? "havoc" : undefined);
     addLog(
       conductive
         ? `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害。`
@@ -7503,6 +7508,7 @@
       fighter,
       angle,
       range: rangeCells * CELL_SIZE,
+      ...(fighter.template.id === "02" ? { havocFx: "thrust", originX: fighter.x, originY: fighter.y } : {}),
       ...(fighter.template.id === "01" ? {
         spectroFx: "thrust", originX: fighter.x, originY: fighter.y, charged: fighter.wandererRangeBonus > 0
       } : {}),
@@ -7524,7 +7530,7 @@
       fighter.template.id === "02" ? "#b56dff" : "#ffd76b",
       16,
       210,
-      fighter.template.id === "01" ? "spectro" : undefined
+      fighter.template.id === "01" ? "spectro" : fighter.template.id === "02" ? "havoc" : undefined
     );
     addLog(`${fighter.template.name} 使用武器前刺，造成 ${damage} 点伤害。`, "ability");
     playSound("thrust");
@@ -7968,7 +7974,7 @@
           if (dealt > 0) restoreAbyssTrajectory(fighter);
         });
       effects.push({ type: "abyssBurst", x: blastX, y: blastY, radius: blastRadius, life: 0.8, maxLife: 0.8, color: "#b65dff" });
-      spawnBurst(blastX, blastY, "#c97aff", 60, 420);
+      spawnBurst(blastX, blastY, "#c97aff", 60, 420, "havoc");
       screenShake = 13;
       playSound("abyss");
     } else if (fighter.template.ultimateType === "verinaBloom") {
@@ -8182,7 +8188,8 @@
     if (totalEffectiveDamage > 0) rewindConductiveHit(target, source);
     target.flash = options.noText ? Math.max(target.flash, 0.16) : (finalAmount > 0 ? 1 : 0.45);
     if (!options.noLifesteal && source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
-      healAbyssDamage(source, rawHpDamage);
+      const healed = healAbyssDamage(source, rawHpDamage);
+      if (options.havocSweep) options.havocSweep.drain = healed > 0;
     }
     if (source?.template.id === "04" && options.brantAttack) {
       gainBrantSpecialEnergy(source, source.template.brantHitEnergy);
@@ -8764,7 +8771,7 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
-      if (voicePauseActive && effect.fighter?.kakarotSweep === effect) continue;
+      if (voicePauseActive && (effect.havocFx === "sweep" || effect.fighter?.kakarotSweep === effect)) continue;
       effect.life -= dt;
       if (effect.type === "ring") effect.radius += effect.growth * dt;
       if (effect.type === "fire") effect.radius += 36 * dt;
@@ -9254,7 +9261,7 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" ? { type: "spectro" } : {}),
+        ...(style === "spectro" || style === "havoc" ? { type: style } : {}),
         color
       });
     }
@@ -10273,6 +10280,10 @@
     ctx.save();
     getActiveFighters().forEach((fighter) => {
       if (!fighter) return;
+      if (fighter.template.id === "02" && fighter.abyssForm && fighter.abyssHoming) {
+        havocVfx.trail(fighter);
+        return;
+      }
       if (
         fighter.template.id === "kakarot-test"
         && fighter.overclock > 0
@@ -12876,6 +12887,7 @@
     ctx.fill();
     ctx.restore();
 
+    if (fighter.template.id === "02" && fighter.abyssForm) havocVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "kakarot-test" && fighter.overclock > 0) {
       kakarotVfx.mantle(fighter, radius, t);
     }
@@ -13006,7 +13018,7 @@
       ctx.setLineDash([]);
     }
 
-    if (fighter.abyssForm) {
+    if (fighter.abyssForm && fighter.template.id !== "02") {
       drawAbyssAura(radius, t);
     }
     if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) {
@@ -13892,6 +13904,332 @@
     }
   }
 
+  // 02 · 漂泊者（湮灭）。只读取已触发的特效、姿态和轨迹，不推进战斗时钟。
+  const havocVfx = (() => {
+    const unit = x => clamp(x, 0, 1);
+    const out = x => 1 - Math.pow(1 - unit(x), 3);
+    const ink = "#0f081e", rose = "#ff67de", lilac = "#b58aff", ice = "#fff4ff";
+
+    function glow(x, y, r, color, power) {
+      if (r < 0.1 || power <= 0) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, colorWithAlpha(color, unit(power)));
+      g.addColorStop(1, colorWithAlpha(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+
+    function kite(x, y, angle, len, w, color) {
+      const dx = Math.cos(angle), dy = Math.sin(angle);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(x - dx * len, y - dy * len);
+      ctx.lineTo(x - dy * w, y + dx * w);
+      ctx.lineTo(x + dx * len, y + dy * len);
+      ctx.lineTo(x + dy * w, y - dx * w);
+      ctx.fill();
+    }
+
+    function glint(x, y, a, size) {
+      glow(x, y, size * 0.66, "#df51ff", 0.8);
+      kite(x, y, a, size, size * 0.056, ice);
+      kite(x, y, a + Math.PI / 2, size * 0.54, size * 0.046, "#ffbdfb");
+    }
+
+    // One tapered, open crescent. Its bright edge follows the same curve as the dark body.
+    function moon(r, angle, span, width, color, edge) {
+      ctx.save();
+      ctx.rotate(angle);
+      const steps = LOW_POWER_DEVICE ? 14 : 25;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, span);
+      for (let i = steps - 1; i >= 0; i--) {
+        const p = i / steps, a = span * p;
+        const d = r - width * Math.sin(Math.PI * p) * (1.22 - p * 0.56);
+        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
+      }
+      ctx.fillStyle = color;
+      ctx.fill();
+      if (edge) {
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0.03 * span, span * 0.95);
+        ctx.lineWidth = Math.min(1.4, r / 35);
+        ctx.strokeStyle = edge;
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // A curved shaft, separated barbs and a pale leading edge. The root is at (0, 0).
+    function feather(x, y, a, len, width, bright) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(len, width);
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.bezierCurveTo(0.24, -0.97, 0.67, -0.2, 1, -1.22);
+      ctx.quadraticCurveTo(0.87, -0.37, 0.65, 0.03);
+      ctx.lineTo(0.73, -0.04);
+      ctx.quadraticCurveTo(0.55, 0.43, 0.32, 0.47);
+      ctx.lineTo(0.43, 0.26);
+      ctx.quadraticCurveTo(0.17, 0.7, 0, 0);
+      ctx.fillStyle = bright ? "#371262" : ink;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0.05, 0);
+      ctx.quadraticCurveTo(0.52, -0.14, 1, -1.22);
+      ctx.quadraticCurveTo(0.78, -0.35, 0.48, -0.04);
+      ctx.fillStyle = bright ? "#ed90ff" : "#8952de";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Draw one side of the silhouette. Long outer feathers fan out from a single joint.
+    function wing(size, spread, bright) {
+      ctx.save();
+      ctx.scale(size / 100, size / 100);
+      ctx.rotate((1 - spread) * 0.65);
+      const g = ctx.createLinearGradient(0, 0, 89, -54);
+      g.addColorStop(0, bright ? "#ffd3ff" : "#502273");
+      g.addColorStop(0.34, bright ? "#bb49ff" : "#140c27");
+      g.addColorStop(0.78, bright ? "#42209c" : "#231145");
+      g.addColorStop(1, bright ? "#9a59ff" : "#35125a");
+      for (let i = 6; i >= 0; --i) {
+        const p = i / 6;
+        const x = 92 + 9 * Math.sin(p * Math.PI) - p * p * 38 + (i % 2) * 3;
+        const y = -88 + p * (49 + 55 * spread) + (i % 2) * 3;
+        const knee = -40 + p * 33;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(20, knee + 3, x * 0.78, y * 0.39, x, y);
+        ctx.quadraticCurveTo(x - 5, y + 17 - 11 * p, x * 0.64, y * 0.5 + 5);
+        ctx.lineTo(x * 0.76, y * 0.59 + 6);
+        ctx.quadraticCurveTo(37, knee + 14, 0, 5);
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.strokeStyle = bright ? "#c58bff" : "#8e50eb";
+        ctx.lineWidth = i === 0 ? 1.6 : 0.72;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(8, 0);
+        ctx.bezierCurveTo(32, knee + 3, x * 0.8, y * 0.42, x, y);
+        ctx.bezierCurveTo(x * 0.83, y * 0.49, 38, knee + 12, 8, 0);
+        ctx.fillStyle = bright ? "#f6acff" : "#5830a2";
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.moveTo(0, 6);
+      ctx.quadraticCurveTo(19, -48, 60, -55);
+      ctx.lineTo(50, -43);
+      ctx.lineTo(69, -49);
+      ctx.quadraticCurveTo(35, -9, 0, 6);
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(0, 2);
+      ctx.quadraticCurveTo(24, -41, 60, -55);
+      ctx.quadraticCurveTo(28, -33, 0, 2);
+      ctx.fillStyle = bright ? ice : "#df93ff";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function mantle(f, r, t) {
+      ctx.save();
+      const fold = out(f.abyssEnergy / 16);
+      const beat = Math.sin(4 * t);
+      glow(0, 0, r * 2.3, "#7f2dff", 0.48);
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.rotate(0.09 * beat - (f.abyssHoming ? 0.28 : 0));
+      wing(r * (2.2 + 0.13 * beat) * (0.45 + 0.55 * fold), (0.84 + beat * 0.09) * fold, false);
+      ctx.restore();
+      const a = -0.65 + 0.12 * beat;
+      moon(r + 5, a, 2.36, 4, "#702ab3", "#ed98ff");
+      moon(r + 4, a + Math.PI, 1.91, 3, "#381064", lilac);
+      glint((r + 4) * Math.cos(a), (r + 4) * Math.sin(a), -0.38, 8 + 2 * beat);
+      ctx.restore();
+    }
+
+    function trail(f) {
+      const points = f.trail;
+      if (points.length < 2) return;
+      ctx.save();
+      const angle = Math.atan2(f.vy, f.vx), nx = -Math.sin(angle), ny = Math.cos(angle);
+      const tail = points[0];
+      for (const lane of [0, -1, 1]) {
+        const d = lane * f.r * 0.77;
+        ctx.beginPath();
+        ctx.moveTo(tail.x + nx * d * 1.45, tail.y + ny * d * 1.45);
+        for (let i = 1; i < points.length; i++) {
+          const k = d * (1.45 - i / points.length * 0.6);
+          ctx.lineTo(points[i].x + nx * k, points[i].y + ny * k);
+        }
+        ctx.lineTo(f.x + nx * d * 0.62, f.y + ny * d * 0.62);
+        const g = ctx.createLinearGradient(tail.x, tail.y, f.x, f.y);
+        g.addColorStop(0, "rgba(102,51,255,0)");
+        g.addColorStop(0.65, lane ? "#a455ff" : "#1d063d");
+        g.addColorStop(1, lane ? "#ffe1ff" : "#8533ff");
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = g;
+        ctx.lineWidth = lane ? 1.65 : f.r * 0.75;
+        ctx.stroke();
+        if (!lane) {
+          ctx.strokeStyle = "rgba(255,151,250,0.77)";
+          ctx.lineWidth = 1.25;
+          ctx.stroke();
+        }
+      }
+      for (let i = 1; i < points.length; i += 2) {
+        const p = points[i], sign = i % 4 === 1 ? -1 : 1;
+        ctx.globalAlpha = unit(p.life / p.maxLife);
+        feather(p.x + nx * sign * f.r, p.y + ny * sign * f.r, angle + Math.PI - 0.32 * sign, f.r * 0.87, 4, true);
+      }
+      ctx.restore();
+    }
+
+    function thrust(e, p) {
+      ctx.translate(e.originX, e.originY);
+      ctx.rotate(e.angle);
+      const r = e.range, k = out(p * 3.4), w = r * (0.07 + 0.08 * Math.sin(Math.PI * p));
+      const end = r * (0.96 + k * 0.48);
+      const start = (p - 0.26) * r;
+      const mid = (end + start) / 2, len = (end - start) / 2;
+      glow(r, 0, r * 0.58, "#a323ff", 0.79);
+      kite(mid, 0, 0, len, w, "#a951ff");
+      kite(mid, 0, 0, len * 0.98, w * 0.78, ink);
+      for (const s of [-1, 1]) {
+        kite(mid, s * w * 0.88, -s * 0.04, len * 1.09, 0.92, "#ffc9ff");
+        kite(mid - r * 0.21, s * w * 1.85, -s * 0.1, len * 0.56, 0.74, lilac);
+      }
+      kite(mid, 0, 0, len, 1.28, ice);
+      glint(r * 0.98, 0, -1.07, r * 0.6 * (1 - p));
+    }
+
+    function flash(e, p) {
+      ctx.translate(e.originX, e.originY);
+      ctx.rotate(e.angle);
+      const r = e.range, t = out(3 * p);
+      const x = r * (0.56 + t * 0.39), len = r * (0.45 + 0.25 * t);
+      ctx.globalAlpha *= 1 - p * p;
+      kite(x, 0, 0, len, 3.3, "#a648ee");
+      kite(x, 0, 0, len * 0.97, 2.35, "#280f45");
+      kite(x, 0, 0, len * 1.12, 1, ice);
+      glint(r * (0.52 + 0.12 * t), 0, -1.14, r * 0.52 * (1 - p));
+    }
+
+    function awaken(e, p) {
+      ctx.translate(e.x, e.y);
+      const k = out(p * 2.8), r = 16 + 92 * k;
+      glow(0, 0, r * 1.35, "#7116ff", 0.68);
+      ctx.save();
+      ctx.scale(-1, 1);
+      ctx.rotate(0.18 - 0.32 * k);
+      wing(r * (1.15 - 0.58 * p * p), k, false);
+      ctx.restore();
+      moon(r * 0.79, 0.28 + 1.7 * p, 2.86, 13 * (1 - p), "#351258", "#b279ff");
+      moon(r * 0.84, 3.79 + 1.7 * p, 1.97, 4, "#a55fff", ice);
+      for (let i = 0; i < (LOW_POWER_DEVICE ? 6 : 11); ++i) {
+        const a = i * 2.4 - p * 0.49, s = r * (0.67 + 0.1 * (i % 5) + p * 0.28);
+        feather(s * Math.cos(a), s * Math.sin(a), a + 1.5 - p, 14 + i % 4 * 4, 5, i % 3 === 0);
+      }
+      glint(0, 0, -0.17, 110 * (1 - p));
+    }
+
+    function sweep(e, p) {
+      const f = e.fighter, r = e.radius;
+      const progress = unit(p * e.maxLife / 0.34);
+      const a = -0.45 * Math.PI + progress * 1.9 * Math.PI;
+      const span = 1.08 + out(progress * 2.4) * 2.9;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(clamp(f.tilt, -0.13, 0.13));
+      ctx.translate(f.r * 0.45, 0);
+      const g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r);
+      g.addColorStop(0, "#4f1889");
+      g.addColorStop(0.6, ink);
+      g.addColorStop(0.85, "#35115d");
+      g.addColorStop(1, "#a13aff");
+      moon(r, a - span, span, r * 0.31, g, "#eec2ff");
+      moon(r * 0.98, a - span * 0.91, span * 0.9, r * 0.044, ice);
+      moon(r * 0.92, a - span * 1.1, span * 0.95, r * 0.035, rose);
+      moon(r * 0.73, a - span * 0.81, span * 0.72, r * 0.033, lilac);
+      moon(r * 1.045, a - span * 0.87, span * 0.67, 1.3, lilac);
+      glint(Math.cos(a - 0.32) * r, Math.sin(a - 0.32) * r, a + 1.14, r * 0.26);
+      ctx.restore();
+      if (!e.drain) return;
+      // Follow only a confirmed health gain, using the already resolved hit as the origin.
+      for (let i = 0; i < 12; i++) {
+        const q = unit(1.36 * p - i * 0.024);
+        if (q <= 0 || q >= 1) continue;
+        const bow = Math.sin(Math.PI * q) * r * 0.48;
+        const x = e.hitX + (f.x - e.hitX) * q - Math.sin(e.angle) * bow;
+        const y = e.hitY + (f.y - e.hitY) * q + Math.cos(e.angle) * bow;
+        if (!i) glint(x, y, -0.4, 11);
+        kite(x, y, e.angle, (12 - i) * 0.55, (12 - i) * 0.23, i < 4 ? ice : rose);
+      }
+    }
+
+    function burst(e, p) {
+      ctx.translate(e.x, e.y);
+      const r = e.radius, open = out((p - 0.055) * 3.25);
+      const pulse = Math.sin(Math.PI * unit(p * 1.35));
+      const core = r * (0.35 + 0.63 * out(p * 4));
+      glow(0, 0, r * 1.25, "#120221", 0.97);
+      glow(0, 0, core, "#6000d9", 0.85);
+      moon(r, -0.56 + p, 2.93, 0.034 * r, "#7140cb", lilac);
+      moon(r, 2.58 + p, 2.93, 0.034 * r, "#7140cb", lilac);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const a = -1.37 + 0.5 * p;
+        moon(core * 0.84, a, 2.42, r * 0.16, ink, "#d47cff");
+        moon(core * 0.86, a + 0.14, 2.1, r * 0.044, "#cd60ff", ice);
+        if (open > 0) {
+          ctx.save();
+          ctx.rotate(0.45 - open * 0.34 + p * 0.13);
+          ctx.scale(0.45 + open * 0.55, 0.74 + 0.26 * pulse);
+          wing(r * (0.47 + open * 0.59), open, true);
+          ctx.restore();
+          ctx.save();
+          ctx.scale(1, -0.63);
+          ctx.rotate(0.05 + 0.34 * p);
+          wing(r * open * 0.73, open, false);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      for (let i = 0; i < (LOW_POWER_DEVICE ? 14 : 26); i++) {
+        const a = 2.4 * i + p * (0.18 + (i % 3) * 0.25);
+        const d = r * (0.24 + (i % 7) * 0.067 + open * 0.39 + p * 0.26);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        if (i % 3 === 0) feather(x, y, a + 1.4 * p, r * 0.18, r * 0.046, false);
+        else kite(x, y, a + 0.18, r * (0.04 + pulse * (i % 4) * 0.055), r * 0.011, i % 2 ? lilac : "#ffceff");
+      }
+      glow(0, 0, r * 0.66, "#fa3bda", pulse * 0.85);
+      for (const s of [-1, 1]) {
+        kite(0, 0, s * (0.12 + 0.27 * open), r * open * 1.12, r * 0.043 * pulse, rose);
+        kite(0, 0, s * (0.12 + 0.27 * open), r * open * 1.15, r * 0.013 * pulse, ice);
+      }
+      glint(0, 0, -0.06, r * (0.94 - p * 0.41));
+    }
+
+    function mote(b) {
+      const a = Math.atan2(b.vy, b.vx);
+      ctx.save();
+      if (b.size > 3.54) {
+        ctx.globalCompositeOperation = "source-over";
+        feather(b.x, b.y, a + 1.7 * (1 - b.life / b.maxLife), b.size * 3.1, b.size * 0.93, false);
+      } else {
+        kite(b.x, b.y, a, b.size * 2.4, b.size * 0.5, b.size > 2.6 ? "#ff91f7" : lilac);
+      }
+      ctx.restore();
+    }
+
+    return { mantle, trail, thrust, flash, awaken, sweep, burst, mote };
+  })();
+
   function drawAbyssAura(radius, t) {
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
@@ -14012,6 +14350,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "havoc") {
+        havocVfx.mote(particle);
+        return;
+      }
       if (particle.type === "spectro") {
         spectroVfx.mote(particle);
         return;
@@ -14197,6 +14539,17 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
+      // Keep the large silhouettes behind portraits, except for the thin thrust flash.
+      if (effect.havocFx || effect.type === "abyssBurst") {
+        if (front || effect.havocFx === "thrust") {
+          ctx.save();
+          ctx.globalAlpha = 1 - Math.pow(1 - alpha, 2);
+          if (front) havocVfx[effect.havocFx || "burst"](effect, 1 - alpha);
+          else havocVfx.flash(effect, 1 - alpha);
+          ctx.restore();
+        }
+        return;
+      }
       const kakarotSweep = effect.type === "sweep" && effect.fighter?.template.id === "kakarot-test";
       const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
       if (isFront !== front) return;
@@ -14576,22 +14929,6 @@
         ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(0, 0, effect.radius * 0.95, startAngle, startAngle + sweepAngle);
-        ctx.stroke();
-      } else if (effect.type === "abyssBurst") {
-        const pulse = Math.sin((1 - alpha) * Math.PI);
-        ctx.globalCompositeOperation = "lighter";
-        const blast = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, effect.radius * (0.45 + pulse * 0.55));
-        blast.addColorStop(0, colorWithAlpha("#f0c8ff", alpha * 0.82));
-        blast.addColorStop(0.28, colorWithAlpha("#b75dff", alpha * 0.54));
-        blast.addColorStop(1, colorWithAlpha("#640fa2", 0));
-        ctx.fillStyle = blast;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.45 + pulse * 0.55), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#d99bff", alpha * 0.8);
-        ctx.lineWidth = 7 * alpha;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.35 + (1 - alpha) * 0.7), 0, Math.PI * 2);
         ctx.stroke();
       } else if (effect.type === "windBurst") {
         const progress = 1 - alpha;
@@ -15126,7 +15463,16 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.text === "普攻强化" && text.color === "#ffd76b") {
+      if (text.color === "#c878ff") {
+        ctx.strokeStyle = "#2c103e";
+        ctx.lineWidth = 2.5;
+        ctx.strokeText(text.text, text.x + text.drift * (1 - alpha), text.y);
+        ctx.fillStyle = "#edcaff";
+        ctx.fillText(text.text, text.x + text.drift * (1 - alpha), text.y);
+      } else if (text.color === "#d9a3ff" && text.text.startsWith("+")) {
+        ctx.font = "900 17px 'Trebuchet MS', sans-serif";
+        ctx.fillText(text.text, text.x + text.drift * (1 - alpha), Math.max(12, text.y - 29));
+      } else if (text.text === "普攻强化" && text.color === "#ffd76b") {
         ctx.font = "900 13px 'Trebuchet MS', sans-serif";
         ctx.fillText(text.text, text.x + text.drift * (1 - alpha), Math.max(12, text.y - 30));
       } else {
