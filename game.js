@@ -4381,12 +4381,13 @@
       fighter,
       life: 0.65,
       ...(fighter.template.id === "03" ? { jxFx: "gather" } : {}),
+      ...(fighter.template.id === "04" ? { brFx: "guard" } : {}),
       maxLife: 0.65,
       color
     });
-    spawnDamageText(fighter.x, fighter.y - fighter.r, `${Math.round(amount)} 护盾`, color, true, fighter.template.id === "03");
-    spawnBurst(fighter.x, fighter.y, fighter.template.id === "04" ? "#9f508d" : color, 22, 190, fighter.template.id === "03" ? "jxPearl" : undefined);
-    if (fighter.template.id === "04") spawnBurst(fighter.x, fighter.y, "#e58d9d", 12, 125);
+    spawnDamageText(fighter.x, fighter.y - fighter.r, `${Math.round(amount)} 护盾`, color, true, fighter.template.id === "03", fighter.template.id === "04");
+    spawnBurst(fighter.x, fighter.y, fighter.template.id === "04" ? "#9f508d" : color, 22, 190, fighter.template.id === "03" ? "jxPearl" : fighter.template.id === "04" ? "brSpark" : undefined);
+    if (fighter.template.id === "04") spawnBurst(fighter.x, fighter.y, "#e58d9d", 12, 125, "brSpark");
   }
 
   function healFighter(fighter, amount, options = {}) {
@@ -5229,7 +5230,7 @@
       maxLife: owner.template.brantChestDuration,
       phase: random(0, Math.PI * 2)
     });
-    effects.push({ type: "ring", x, y, radius: 6, growth: 190, life: 0.5, maxLife: 0.5, color: "#d7749b", width: 3 });
+    effects.push({ brFx: "chest", type: "ring", x, y, radius: 6, growth: 190, life: 0.5, maxLife: 0.5, color: "#d7749b", width: 3 });
     addLog("布兰特团子的宝箱在赛场中出现了。", "item");
     playSound("pickup");
   }
@@ -5239,7 +5240,7 @@
     const previous = fighter.brantSpecialEnergy;
     fighter.brantSpecialEnergy = Math.min(fighter.template.brantSpecialMax, fighter.brantSpecialEnergy + amount);
     if (fighter.brantSpecialEnergy > previous) {
-      spawnDamageText(fighter.x, fighter.y - fighter.r, `+${amount} 船锚`, "#d7749b", true);
+      spawnDamageText(fighter.x, fighter.y - fighter.r, `+${amount} 船锚`, "#d7749b", true, false, amount === fighter.template.brantAnchorEnergy ? "anchor" : true);
     }
     if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax && !isCantarellaFeared(fighter)) {
       startBrantAirborne(fighter);
@@ -5251,8 +5252,8 @@
     fighter.brantSpecialEnergy = 0;
     fighter.brantAirborneTimer = fighter.template.brantAirborneDuration;
     fighter.flash = 1;
-    effects.push({ type: "brantAirborne", fighter, life: 0.7, maxLife: 0.7, color: "#d3658f" });
-    spawnBurst(fighter.x, fighter.y, "#e58ab0", 34, 250);
+    effects.push({ brFx: "board", type: "brantAirborne", fighter, life: 0.7, maxLife: 0.7, color: "#d3658f" });
+    spawnBurst(fighter.x, fighter.y, "#e58ab0", 34, 250, "brSpark");
     announce(`${fighter.template.name} · 绳索巡航`, "#efa0c1", 1.2);
     addLog(
       `${fighter.template.name} 登上绳索，8 秒内获得 ${Math.round(fighter.template.brantAirborneDodgeChance * 100)}% 闪避率。`,
@@ -5339,11 +5340,12 @@
         });
         if (!dealt) return;
         hitAny = true;
-        spawnBurst(target.x, target.y, "#df6f96", isBig ? 34 : 22, isBig ? 300 : 220);
+        spawnBurst(target.x, target.y, "#df6f96", isBig ? 34 : 22, isBig ? 300 : 220, "brSpark");
       });
     if (!isBig && hitAny) gainBrantSpecialEnergy(anchor.owner, anchor.owner.template.brantAnchorEnergy);
     effects.push({
       type: "brantAnchorImpact",
+      brFx: "impact", brBig: isBig,
       x: anchor.x,
       y: anchor.y,
       radiusX,
@@ -5397,7 +5399,7 @@
         spawnBrantAnchor(owner, chest.x, chest.y, "small", owner.template.brantAnchorWindup);
         announce(`${owner.template.name} · 宝箱开启`, "#ef9aba", 0.8);
         addLog(`${owner.template.name} 获取宝箱，获得 ${owner.template.brantPickupShield} 护盾并召唤火焰船锚。`, "item");
-        spawnBurst(chest.x, chest.y, "#e38cb1", 24, 210);
+        spawnBurst(chest.x, chest.y, "#e38cb1", 24, 210, "brSpark");
         playSound("pickup");
       }
       if (picked || chest.life <= 0 || (owner && owner.hp <= 0)) brantChests.splice(i, 1);
@@ -7455,6 +7457,7 @@
     fighter.thrustAngle = angle;
     fighter.thrustTime = 0.28;
     effects.push({
+      brFx: "thrust",
       type: "thrust",
       fighter,
       angle,
@@ -7476,7 +7479,7 @@
           melee: true,
           brantAttack: true
         });
-        spawnBurst(target.x, target.y, "#d26083", 14, 190);
+        spawnBurst(target.x, target.y, "#d26083", 14, 190, "brSpark");
       });
     addLog(`${fighter.template.name} 挥剑前刺，造成 ${fighter.template.meleeAttackDamage} 点伤害。`, "ability");
     playSound("thrust");
@@ -7505,6 +7508,7 @@
       brantAttack: true
     });
     effects.push({
+      brFx: "muzzle", brAngle: angle, brOffset: fighter.r * 1.84,
       type: "ring",
       x: fighter.x,
       y: fighter.y,
@@ -8007,8 +8011,8 @@
     } else if (fighter.template.ultimateType === "brantOverdrive") {
       fighter.brantUltimateTimer = fighter.template.ultimateDuration;
       fighter.brantChestClock = Math.min(fighter.brantChestClock, getBrantChestInterval(fighter));
-      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 780, life: 0.7, maxLife: 0.7, color: "#d7749b", width: 9 });
-      spawnBurst(fighter.x, fighter.y, "#e58ab0", 42, 320);
+      effects.push({ brFx: "curtain", type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 780, life: 0.7, maxLife: 0.7, color: "#d7749b", width: 9 });
+      spawnBurst(fighter.x, fighter.y, "#e58ab0", 42, 320, "brSpark");
       addLog(`${fighter.template.name} 开启船长狂想：移速翻倍，宝箱生成速度提升至 400%。`, "ability");
       playSound("timeStop");
     } else if (fighter.template.ultimateType === "cantarellaMirage") {
@@ -8114,8 +8118,9 @@
       && target.brantAirborneTimer > 0
       && random(0, 1) < target.template.brantAirborneDodgeChance
     ) {
-      spawnDamageText(target.x, target.y - target.r, "闪避", "#f2bad2", true);
+      spawnDamageText(target.x, target.y - target.r, "闪避", "#f2bad2", true, false, true);
       effects.push({
+        brFx: "evade",
         type: "ring",
         x: target.x,
         y: target.y,
@@ -8181,10 +8186,10 @@
           target.template.id === "04" ? "#9f508d" : "#b9f3a4",
           target.shield === 0 ? 22 : 9,
           target.shield === 0 ? 230 : 130,
-          target.template.id === "03" ? "jxPearl" : undefined
+          target.template.id === "03" ? "jxPearl" : target.template.id === "04" ? "brSpark" : undefined
         );
         if (target.template.id === "04") {
-          spawnBurst(target.x, target.y, "#e58d9d", target.shield === 0 ? 14 : 6, 115);
+          spawnBurst(target.x, target.y, "#e58d9d", target.shield === 0 ? 14 : 6, 115, "brSpark");
         }
       }
       if (target.shield === 0) {
@@ -8192,6 +8197,7 @@
           type: "shieldBreak",
           x: target.x,
           ...(target.template.id === "03" ? { jxFx: "shatter" } : {}),
+          ...(target.template.id === "04" ? { brFx: "break" } : {}),
           y: target.y,
           radius: target.r + 12,
           life: 0.55,
@@ -8229,7 +8235,7 @@
       spawnEnergyGain(source, recovery);
     }
     if (finalAmount > 0 && !options.noText) {
-      spawnDamageText(target.x, target.y - target.r, Math.round(finalAmount), options.color || source?.template.color || "#ffffff", false, source?.template.id === "03");
+      spawnDamageText(target.x, target.y - target.r, Math.round(finalAmount), options.color || source?.template.color || "#ffffff", false, source?.template.id === "03", source?.template.id === "04");
     }
     if (absorbed > 0 && !options.noText) {
       floatingTexts.push({
@@ -8237,6 +8243,7 @@
         y: target.y - target.r - (finalAmount > 0 ? 15 : 0),
         text: `护盾 −${Math.round(absorbed)}`,
         color: target.template.id === "04" ? "#e9a1b2" : "#d8ffca",
+        ...(target.template.id === "04" ? { brLabel: true } : {}),
         life: 0.82,
         maxLife: 0.82,
         drift: random(-8, 8)
@@ -8722,7 +8729,8 @@
           life: 0.24,
           maxLife: 0.24,
           size: 4,
-          color: projectile.color
+          color: projectile.color,
+          ...(projectile.kind === "brantShot" ? { type: "brTrail" } : {})
         });
       }
       const hitTarget = target && Math.hypot(projectile.x - target.x, projectile.y - target.y) < target.r + projectile.r;
@@ -8735,7 +8743,7 @@
             color: projectile.color,
             brantAttack: Boolean(projectile.brantAttack)
           });
-          spawnBurst(projectile.x, projectile.y, projectile.color, 10, 150);
+          spawnBurst(projectile.x, projectile.y, projectile.color, 10, 150, projectile.kind === "brantShot" ? "brSpark" : undefined);
         }
         projectiles.splice(i, 1);
       } else if (
@@ -8800,6 +8808,7 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
+      if (effect.brFx === "thrust" && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
       if (voicePauseActive && (
         effect.aeroFx === "sweep" || effect.havocFx === "sweep"
         || effect.voltFx === "scythe" || effect.fighter?.kakarotSweep === effect
@@ -9293,18 +9302,19 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" ? { type: style } : {}),
+        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" ? { type: style } : {}),
         color
       });
     }
   }
 
-  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false) {
+  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false, brLabel = false) {
     floatingTexts.push({
       x,
       y,
       text: `${positive ? "" : "−"}${value}`,
       ...(jxLabel ? { jxLabel } : {}),
+      ...(brLabel ? { brLabel } : {}),
       color,
       life: 0.82,
       maxLife: 0.82,
@@ -9372,7 +9382,7 @@
     drawHeartSystem();
     drawJinhsiSystem();
     drawCantarellaMirage();
-    drawBrantTreasures();
+    brantVfx.world();
     drawVerinaPlants();
     drawWindFields();
     drawCraters();
@@ -10315,6 +10325,10 @@
     ctx.save();
     getActiveFighters().forEach((fighter) => {
       if (!fighter) return;
+      if (fighter.template.id === "04" && (fighter.brantAirborneTimer > 0 || fighter.brantUltimateTimer > 0)) {
+        brantVfx.wake(fighter);
+        return;
+      }
       if (fighter.conductive) voltVfx.trail(fighter);
       if (fighter.template.id === "02" && fighter.abyssForm && fighter.abyssHoming) {
         havocVfx.trail(fighter);
@@ -10383,111 +10397,613 @@
     ctx.restore();
   }
 
-  function drawBrantTreasures() {
-    const chestPortrait = summonPortraits.get("brant-chest");
-    brantChests.forEach((chest) => {
-      const pulse = 1 + Math.sin(visualTime * 4 + chest.phase) * 0.06;
-      const fade = chest.life < 2 ? 0.45 + Math.sin(visualTime * 12) * 0.25 : 1;
-      ctx.save();
-      ctx.globalAlpha = fade;
-      ctx.strokeStyle = "rgba(218, 105, 151, 0.48)";
-      ctx.fillStyle = "rgba(169, 65, 111, 0.07)";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([5, 6]);
-      ctx.lineDashOffset = -visualTime * 12;
-      ctx.beginPath();
-      ctx.arc(chest.x, chest.y, chest.r * pulse, 0, Math.PI * 2);
-      ctx.fill();
+  // 04 · 布兰特。所有运动取自原有事件、轨迹和倒计时，绘制不消耗对局随机数。
+  const brantVfx = (() => {
+    const pi = Math.PI, tau = 2 * pi, cos = Math.cos, sin = Math.sin;
+    const unit = x => clamp(x, 0, 1), out = x => 1 - (1 - unit(x)) ** 3;
+    const ink = "#15152f", purple = "#8f53ff", lilac = "#cca4ff", pink = "#ff66ac";
+    const pearl = "#fff9ee", gold = "#ffd585", flame = "#ff864f", ice = "#8deaff";
+    const tint = colorWithAlpha;
+    function ramp(g, ...colors) {
+      colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
+      return g;
+    }
+    const linear = (x, y, u, v, ...colors) => ramp(ctx.createLinearGradient(x, y, u, v), ...colors);
+    function line(c, w) {
+      ctx.strokeStyle = c;
+      ctx.lineWidth = w;
       ctx.stroke();
-      ctx.setLineDash([]);
-      if (chestPortrait?.complete) {
-        const height = CELL_SIZE * 1.5;
-        const width = height * (chestPortrait.naturalWidth / chestPortrait.naturalHeight);
-        ctx.shadowColor = "#d7749b";
-        ctx.shadowBlur = 15;
-        ctx.drawImage(
-          chestPortrait,
-          chest.x - width / 2,
-          chest.y - height / 2 + Math.sin(visualTime * 2.7 + chest.phase) * 3,
-          width,
-          height
-        );
+    }
+    function fill(c) {
+      ctx.fillStyle = c;
+      ctx.fill();
+    }
+    function path(...xy) {
+      ctx.beginPath();
+      ctx.moveTo(xy[0], xy[1]);
+      for (let i = 2; i < xy.length; i += 2) ctx.lineTo(xy[i], xy[i + 1]);
+    }
+    function oval(x, y, a, b, turn = 0, start = 0, end = tau) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, a, b, turn, start, end);
+    }
+    function glow(x, y, r, c, a) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, tint(c, a));
+      g.addColorStop(0.45, tint(c, a * 0.44));
+      g.addColorStop(1, tint(c, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    function shard(x, y, a, l, w, c) {
+      const u = cos(a), v = sin(a);
+      path(x + l*u, y + l*v, x - w*v, y + w*u, x - l*u, y - l*v, x + w*v, y - w*u);
+      fill(c);
+    }
+    // A concave four-point flare, repeated on the compass, the rope and the shot.
+    const flare = new Path2D("M0 -1 Q.04 -.08 .72 0 Q.04 .08 0 1 Q-.04 .08 -.72 0 Q-.04 -.08 0 -1Z");
+    function star(x, y, r, c = pearl, a = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(r, r);
+      ctx.fillStyle = c;
+      ctx.fill(flare);
+      ctx.restore();
+    }
+    function crest(r, turn, c, inner) {
+      ctx.save();
+      ctx.rotate(turn);
+      oval(0, 0, r * 0.69, r * 0.69);
+      line(c, 1.25);
+      for (let i = 0; i < 8; i++) {
+        const d = i % 2 ? 0.54 * r : r;
+        path(-d * 0.13, -d * 0.14, 0, -d, d * 0.13, -d * 0.14, 0, -d * 0.19);
+        fill(c);
+        path(0, -d, d * 0.13, -d * 0.14, 0, -d * 0.19);
+        fill(inner);
+        ctx.rotate(pi / 4);
       }
       ctx.restore();
-    });
-
-    getActiveFighters().forEach((fighter) => {
-      if (fighter?.template.id !== "04" || fighter.brantAirborneTimer <= 0) return;
+    }
+    // A curve with a thin leading edge and a wide coloured silk lining.
+    function sweep(r, start, span, w, c, edge) {
       ctx.save();
-      ctx.strokeStyle = "rgba(225, 126, 167, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([5, 6]);
-      ctx.lineDashOffset = -visualTime * 28;
+      ctx.rotate(start);
       ctx.beginPath();
-      ctx.moveTo(fighter.x, 0);
-      ctx.lineTo(fighter.x + Math.sin(visualTime * 2.2) * 8, fighter.y - fighter.r);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.arc(0, 0, r, 0, span);
+      const segments = LOW_POWER_DEVICE ? 14 : 22;
+      for (let i = segments; i >= 0; --i) {
+        const v = i / segments, a = span * v, d = r - w * sin(pi * v) * (0.28 + v);
+        ctx.lineTo(d * cos(a), d * sin(a));
+      }
+      fill(c);
+      oval(0, 0, r, r, 0, 0.07 * span, span * 0.992);
+      line(edge, 1.33);
       ctx.restore();
-    });
+    }
+    function sparks(n, p, distance, seed) {
+      const k = 1 - p;
+      const count = LOW_POWER_DEVICE ? Math.ceil(n / 2) : n;
+      for (let i = 0; i < count; i++) {
+        const a = i * 2.39996 + seed, v = 0.57 + 0.42 * sin(i * 4.12 + 1.7);
+        const d = distance * (0.18 + (0.5 + v * 0.52) * out(p));
+        const x = cos(a) * d, y = sin(a) * d - 13 * p;
+        if (i % 5 === 1) star(x, y, (4 + 9 * v) * k, i % 2 ? gold : pearl, a);
+        else shard(x, y, a, k * (3 + v * 14), 0.5 + v * 1.3, [gold, lilac, pink, pearl][i % 4]);
+      }
+    }
 
-    brantAnchors.forEach((anchor) => {
-      const radiusX = (anchor.kind === "big" ? anchor.owner.template.brantBigRadiusX : anchor.owner.template.brantSmallRadiusX) * CELL_SIZE;
-      const radiusY = (anchor.kind === "big" ? anchor.owner.template.brantBigRadiusY : anchor.owner.template.brantSmallRadiusY) * CELL_SIZE;
-      const progress = 1 - Math.max(0, anchor.timer) / anchor.maxTimer;
+    // The flukes, bevels and stock are separate so a lit edge survives at small scale.
+    const bow = new Path2D("M-2 -5 Q31 -11 46 -41 L38 -41 L63 -69 L60 -30 L54 -35 Q43 -6 0 4Z");
+    const bevel = new Path2D("M1 -1 Q38 -9 50 -39 L45 -42 L62 -67 L60 -30 L54 -35 Q43 -6 0 4Z");
+    const fillet = new Path2D("M5 -3 Q38 -12 51 -38 L57 -34 L62 -65");
+    const stock = new Path2D("M0 -113 L25 -117 L32 -114 L36 -120 L42 -113 L35 -106 L29 -109 L0 -105Z");
+    function iron(scale, tilt, fire) {
       ctx.save();
-      ctx.translate(anchor.x, anchor.y);
-      ctx.rotate(anchor.angle);
-      ctx.fillStyle = "rgba(157, 45, 92, 0.1)";
-      ctx.strokeStyle = "rgba(229, 121, 162, 0.72)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 7]);
-      ctx.lineDashOffset = -visualTime * 14;
-      ctx.beginPath();
-      ctx.ellipse(0, 0, radiusX, radiusY, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.rotate(tilt);
+      ctx.scale(scale, scale);
+      ctx.lineJoin = "round";
+      const edge = linear(-6, 0, 7, 0, lilac, ink, "#594387", ink, gold);
+      const steel = linear(2, -10, 62, -55, "#221647", "#4b397b", "#101730", "#26264d");
+      const shine = linear(0, -4, 55, -51, pink, pearl, purple, "#5646a1");
+      const tip = linear(0, -35, 45, -62, flame, lilac, gold);
+      ctx.shadowColor = fire ? "#ff6598" : "#a171ff";
+      ctx.shadowBlur = 13;
+      path(0, 9, -10, -12, -5, -25, -6, -114, 0, -130, 6, -114, 5, -25, 10, -12, 0, 9);
+      fill(edge); line(lilac, 1.3);
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+        ctx.fillStyle = steel;
+        ctx.strokeStyle = tip;
+        ctx.lineWidth = 1.8;
+        ctx.fill(bow); ctx.stroke(bow);
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = shine; ctx.fill(bevel);
+        ctx.strokeStyle = pearl; ctx.lineWidth = 1.07; ctx.stroke(fillet);
+        ctx.fillStyle = steel; ctx.fill(stock);
+        ctx.strokeStyle = gold; ctx.lineWidth = 1.15; ctx.stroke(stock);
+        path(5, -109, 29, -113); line(lilac, 1.3);
+        shard(35, -113, pi / 2, 4, 2.1, gold);
+        for (let i = 0; i < 3; i++) shard(18+i*7, -8-i*3.65, -0.53, 2.35, 0.95, gold);
+        ctx.restore();
+      }
+      ctx.shadowBlur = 0;
+      oval(0, -133, 9.8, 9.8);
+      line(ink, 6); line(gold, 1.55);
+      path(0, -122, 0, -16); line("#9560f3", 3.7); line(pearl, 1);
+      shard(0, -20, pi / 2, 16, 9, gold);
+      shard(0, -20, pi / 2, 13.5, 7, ink);
+      star(0, -20, 11, pearl);
+      star(0, -110, 17, gold);
       ctx.restore();
-      drawBrantAnchorGlyph(
-        anchor.x,
-        anchor.y - (1 - progress) * 170,
-        anchor.kind === "big" ? 1.25 : 0.85,
-        anchor.kind === "big" ? "#ed7ea7" : "#cb5a82",
-        0.82
-      );
-    });
-  }
+    }
 
-  function drawBrantAnchorGlyph(x, y, scale, color, alpha = 1) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = alpha;
-    ctx.strokeStyle = color;
-    ctx.fillStyle = color;
-    ctx.lineWidth = 5;
-    ctx.lineCap = "round";
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 18;
-    ctx.beginPath();
-    ctx.moveTo(0, -24);
-    ctx.lineTo(0, 20);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, -24, 7, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-17, 7);
-    ctx.quadraticCurveTo(-15, 27, 0, 27);
-    ctx.quadraticCurveTo(15, 27, 17, 7);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(-8, -7);
-    ctx.lineTo(8, -7);
-    ctx.stroke();
-    ctx.restore();
-  }
+    function anchorWarning(a) {
+      if (!a.owner || a.owner.hp <= 0) return;
+      const big = a.kind === "big", t = a.owner.template;
+      const rx = (big ? t.brantBigRadiusX : t.brantSmallRadiusX) * CELL_SIZE;
+      const ry = (big ? t.brantBigRadiusY : t.brantSmallRadiusY) * CELL_SIZE;
+      const p = unit(1 - a.timer / a.maxTimer);
+      ctx.save();
+      ctx.translate(a.x, a.y);
+      ctx.save();
+      ctx.rotate(a.angle);
+      const rim = linear(-rx, 0, rx, 0, gold, pink, "#f8d4ff", pink, gold);
+      oval(0, 0, rx, ry);
+      fill(tint("#90286c", 0.11 + 0.13 * p)); line(tint(ink, 0.85), 4.6); line(rim, 2.2);
+      ctx.setLineDash([3.5, 6]);
+      ctx.lineDashOffset = -p * 13;
+      oval(0, 0, rx - 5, ry - 5);
+      line(tint("#ffe7e3", 0.7), 1);
+      ctx.setLineDash([]);
+      const k = 0.87 - 0.74 * p;
+      oval(0, 0, rx*k, ry*k); line(tint(pink, 0.68), 1.4);
+      for (let i = 0; i < 4; i++) {
+        const x = cos(i * pi/2) * (rx - 1), y = sin(i * pi/2) * (ry - 1);
+        shard(x, y, i*pi/2, 11, 5.5, ink);
+        shard(x, y, i*pi/2, 9, 4.2, gold);
+        shard(x, y, i*pi/2, 5, 2, pink);
+      }
+      crest(ry * 0.77, a.phase + p * 0.48, tint(gold, 0.46), tint(purple, 0.25));
+      ctx.restore();
+      // Tip arrives at the marked centre exactly as the original countdown expires.
+      const size = big ? 1.16 : 0.77;
+      const h = Math.min(a.y + 4, big ? 212 : 147) * (1 - p ** 1.8);
+      const lean = -0.18 + 0.24 * (1 - p) + 0.07 * sin(a.phase) * (1 - p);
+      ctx.translate(0, -h);
+      ctx.save();
+      ctx.rotate(lean);
+      ctx.scale(size, size);
+      path(0, -133, 0, -520); line(tint(purple, 0.67), 4); line(pearl, 1.4);
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 17, y = -i * i * 4 - 17;
+        const g = linear(x, y, x, y-156, tint(i % 2 ? pink : lilac, 0.65), tint(purple, 0));
+        path(x-12, y, x+5, y-183, x+11, y);
+        fill(g);
+        path(x, y, x, y-109); line(g, 2);
+      }
+      ctx.restore();
+      glow(0, -48 * size, size * 87, purple, 0.48);
+      iron(size, lean, !big);
+      star(0, 0, 14 + p*9, gold, 0.31);
+      ctx.restore();
+    }
+
+    // The initial fracture sits on the floor. Fragments rise separately in screen space.
+    function impact(e, p) {
+      const x = e.radiusX, y = e.radiusY, big = e.brBig;
+      const k = 1 - p, d = 0.14 + 0.86 * out(p * 1.83);
+      ctx.save();
+      ctx.rotate(e.angle);
+      ctx.save();
+      ctx.scale(1, y / x);
+      glow(0, 0, x * 1.11, "#44127c", 0.79 * k);
+      glow(0, 0, x * d, "#c077ff", 0.87 * k);
+      for (let i = 0; i < 11; i++) {
+        const a = (i + 0.11*sin(13*i)) * tau / 11;
+        const l = (0.43 + 0.44 * (0.5 + 0.5*cos(i*4.64))) * x;
+        ctx.save();
+        ctx.rotate(a);
+        path(0, 0, 0.42*l, 5, 0.51*l, -2, 0.72*l, 1, l, -9);
+        line(tint(ink, k), 6.5);
+        line(tint(i % 3 ? gold : pearl, k), 2.7);
+        path(0.51*l, -2, 0.63*l, -12, 0.8*l, -15); line(tint(flame, k), 1.7);
+        ctx.restore();
+      }
+      if (p < 0.58) {
+        const ring = linear(-x, 0, x, 0, flame, pink, lilac, pearl, purple);
+        ctx.globalAlpha *= unit((0.58 - p) * 4);
+        oval(0, 0, x*d, x*d);
+        line(tint(purple, 0.5), 14*k); line(ring, 5*k); line(pearl, 1.4);
+        for (let i = 0; i < 5; i++) {
+          sweep(x*d*0.99, tau*i/5 + p*0.46, 1.09, 15*k, ring, pearl);
+        }
+      }
+      ctx.restore();
+      ctx.globalAlpha *= k * unit((0.85-p) * 3);
+      const flames = big ? 29 : 18;
+      const count = LOW_POWER_DEVICE ? Math.ceil(flames / 2) : flames;
+      for (let i = 0; i < count; i++) {
+        const a = i * 2.4, v = 0.5 + 0.5*sin(i*6.93 + e.angle);
+        const l = d * (0.63 + v*0.41);
+        const u = x * l * cos(a), h = y * l * sin(a);
+        ctx.save();
+        ctx.translate(u, h);
+        ctx.rotate(-e.angle + 0.43*cos(a+e.angle) + 0.2*sin(i));
+        const b = (big ? 20 : 15) * (0.44 + v) * k;
+        const height = (big ? 92 : 66) * (0.17 + 0.93*v) * sin(pi * Math.sqrt(p));
+        const fire = linear(0, 3, 0, -height - 1, tint(purple, 0), tint(i % 4 ? lilac : flame, 0.86), tint(i%3 ? purple : pink, 0.04));
+        path(-b, 0);
+        ctx.bezierCurveTo(-b*0.33, -height*0.47, -b*0.49, -height*0.55, b*0.57, -height);
+        ctx.quadraticCurveTo(b*0.2, -height*0.58, b*0.28, -height*0.41);
+        ctx.lineTo(b*0.86, -height*0.69);
+        ctx.quadraticCurveTo(b*0.37, -height*0.28, b, 0);
+        fill(fire);
+        path(-b*0.38, 0);
+        ctx.quadraticCurveTo(0, -height*0.5, b*0.36, -height*0.67);
+        line(fire, 3);
+        shard(b*0.56, -height*0.73, -1.1, height*0.18, 1.24, i%4 ? lilac : gold);
+        ctx.restore();
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha *= k;
+      glow(0, 0, x * 0.67 * k, pink, 0.56*k);
+      const pulse = k ** 6;
+      for (const a of [0.34, 2.15]) {
+        shard(0, 0, a, x * pulse, 10 * pulse, "#ff9650");
+        shard(0, 0, a, x * pulse, 4 * pulse, pearl);
+      }
+      sparks(big ? 30 : 17, p, y * 1.24, e.angle);
+      ctx.restore();
+      if (p < 0.49) {
+        ctx.save();
+        ctx.globalAlpha *= unit((0.49-p) * 6);
+        ctx.translate(0, -out((p-0.24)*2.1)*85);
+        iron(big ? 1.16 : 0.77, -0.18, !big);
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.globalAlpha *= k * k;
+      glow(0, -9, 60, flame, 0.5);
+      star(0, -7, x * 0.34 * k ** 5, pearl, 1.08);
+      ctx.restore();
+    }
+
+    function chest(b) {
+      const img = summonPortraits.get("brant-chest");
+      const t = visualTime, a = t * 2.8 + b.phase, r = b.r, h = sin(a) * 2.6;
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.globalAlpha = b.life < 2 ? 0.59 + 0.3*sin(t * 12) : 1;
+      glow(0, 0, r * 1.52, "#ff63b6", 0.32 + 0.11*sin(a));
+      oval(0, r*0.42, r, r*0.46);
+      fill(tint(ink, 0.66)); line(tint(purple, 0.91), 2.6);
+      oval(0, r*0.42, r, r*0.46, 0, a, a + pi);
+      line(gold, 1.32);
+      const light = linear(0, 0, 0, -r*2.18, tint(gold, 0.56), tint(pink, 0.18), tint(pink, 0));
+      path(-r*0.51, 4, -r*0.87, -r*2.22, r*0.87, -r*2.22, r*0.51, 4); fill(light);
+      if (img?.complete && img.naturalWidth) {
+        const w = r * 1.71, height = w * img.naturalHeight / img.naturalWidth;
+        ctx.drawImage(img, -w/2, h-height*0.58, w, height);
+      }
+      for (let i = 0; i < 4; i++) {
+        const age = (t * 0.81 + i/4 + b.phase) % 1;
+        star(cos(i*3.7+b.phase) * r * 0.86, -r*(0.31+age*1.46), 5.6*sin(age*pi), i%2 ? pearl : gold, 0.2);
+      }
+      star(-r*0.42, h-r*0.49, 7+3*sin(a*2), pearl);
+      ctx.restore();
+    }
+
+    function rope(f) {
+      const t = visualTime, r = f.r, top = f.y - r - 5;
+      const dx = clamp(-f.vx * 0.08, -40, 40) + 5*sin(t*2.8);
+      ctx.save();
+      ctx.translate(f.x, top);
+      const length = Math.hypot(dx, top);
+      ctx.rotate(Math.atan2(dx, top));
+      path(0, 0, 0, -length);
+      line(tint(ink, 0.84), 4.1); line(pink, 2.2); line("#ffe3f4", 0.86);
+      for (let i = 0; i < 3; ++i) {
+        const h = -length * ((t * 0.73 + i/3) % 1);
+        star(0, h, 8 - i*2, i === 0 ? pearl : gold);
+      }
+      shard(0, -4, pi/2, 11, 5.5, gold);
+      shard(0, -4, pi/2, 8, 3.4, ink);
+      star(0, -4, 6, pearl);
+      ctx.restore();
+    }
+    function world() {
+      brantChests.forEach(chest);
+      for (const f of getActiveFighters()) {
+        if (f?.template.id === "04" && f.hp > 0 && f.brantAirborneTimer > 0) rope(f);
+      }
+      brantAnchors.forEach(anchorWarning);
+    }
+
+    function guard(f, r, t) {
+      ctx.save();
+      const size = r + 11 + 1.2*sin(5*t);
+      const coat = linear(-size, -size, size, size, ice, purple, pink, gold);
+      oval(0, 0, size, size); line(tint(ink, 0.83), 4); line(coat, 2);
+      for (let i = 0; i < 4; ++i) {
+        const a = i*pi/2 + 0.35 + sin(t*1.7)*0.19;
+        sweep(size + 3, a+0.07, 1.43, 6.3, coat, tint(pearl, 0.89));
+        const x = cos(a) * size, y = sin(a) * size;
+        shard(x, y, a, 6.3, 4.3, gold); shard(x, y, a, 4.1, 2.5, ink);
+      }
+      ctx.restore();
+    }
+    function states(f, r, t) {
+      const air = f.brantAirborneTimer, fast = f.brantUltimateTimer;
+      if (air <= 0 && fast <= 0) return;
+      ctx.save();
+      if (air > 0) {
+        const y = r + 10, pct = unit(air / f.template.brantAirborneDuration);
+        const a = -0.11 + t*4;
+        oval(0, y, r * 1.43, r*0.33, -0.09);
+        line(tint(ink, 0.9), 4.2);
+        oval(0, y, r * 1.43, r*0.33, -0.09, 0, pct*tau);
+        line(linear(-r, y, r, y, purple, lilac, pearl, pink), 2.5);
+        star(cos(a)*r*1.43, y+sin(a)*r*0.33-cos(a)*r*0.13, 6.5, pearl, 0.2);
+        for (const s of [-1, 1]) {
+          shard(s*r*1.41, r*0.71+sin(t*4)*4, pi/2 + s*0.24, 12, 1.5, lilac);
+        }
+      }
+      if (fast > 0) {
+        const p = unit(fast / f.template.ultimateDuration);
+        ctx.rotate(Math.atan2(f.vy, f.vx) - clamp(f.tilt, -0.13, 0.13));
+        const d = r + 16;
+        for (const s of [-1,1]) {
+          ctx.save(); ctx.scale(1, s);
+          const c = linear(-r*1.9, 0, r*1.5, 0, tint(purple, 0), lilac, pink, gold);
+          path(-r*1.95,d*0.66, r*0.32,d*0.98, r*1.26,d*0.47, r*0.46,d*0.73);
+          fill(c);
+          shard(r*0.8, d*0.73, -0.68, 9, 1.65, pearl);
+          ctx.restore();
+        }
+        oval(0, 0, d, d, 0, -p*1.15, p*1.15); line(gold, 1.6);
+        star(d, 0, 9 + sin(t*9)*2, pearl, 0.48);
+      }
+      ctx.restore();
+    }
+
+    // Stitch the existing movement samples into a wake. Never bridge a teleport.
+    function wake(f) {
+      const points = f.trail, n = points.length;
+      if (!n || f.brantBigAnchorLock) return;
+      const fast = f.brantUltimateTimer > 0, width = fast ? f.r * 0.94 : f.r*0.51;
+      const limit = Math.max(54, getEffectiveMoveSpeed(f) * 0.118);
+      ctx.save();
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
+        let prev = f;
+        const rail = [];
+        for (let i = n - 1; i >= 0; --i) {
+          const q = points[i], dx = prev.x-q.x, dy = prev.y-q.y, len = Math.hypot(dx, dy);
+          if (len > limit) break;
+          if (len < 0.4) continue;
+          const v = q.life/q.maxLife;
+          const d = side * width * (0.52 + 0.44*v + 0.1*sin(6*v+visualTime*8));
+          if (!rail.length) rail.push({ x: f.x - dy/len*d, y: f.y + dx/len*d, v: 1 });
+          rail.push({ x: q.x - dy/len*d, y: q.y + dx/len*d, v });
+          prev = q;
+        }
+        if (rail.length < 2) continue;
+        const first = rail[0], last = rail[rail.length-1];
+        const hue = side < 0 ? purple : pink;
+        const silk = linear(first.x, first.y, last.x, last.y, hue, tint(hue, 0.51), tint(hue, 0));
+        path(first.x, first.y);
+        for (let i = 1; i < rail.length; ++i) {
+          const a = rail[i], b = rail[i+1] || a;
+          ctx.quadraticCurveTo(a.x, a.y, (a.x+b.x)/2, (a.y+b.y)/2);
+          if (fast && i % 3 === 1) {
+            ctx.save();
+            ctx.globalAlpha *= a.v;
+            star(a.x, a.y, 6*a.v, pearl, a.v);
+            ctx.restore();
+          }
+        }
+        line(silk, fast ? 12 : 6);
+        line(linear(first.x, first.y, last.x, last.y, pearl, side<0 ? lilac : gold, tint(hue, 0)), fast ? 2.6 : 1.7);
+      }
+      ctx.restore();
+    }
+
+    // 船长狂想只强化自身。罗盘在起手位置亮起，速度流光随团子移动。
+    function curtain(p) {
+      const q = out(p * 1.63), k = unit((1-p)*2.5), r = 62 + 58*q;
+      ctx.save();
+      ctx.globalAlpha *= k;
+      ctx.rotate(-0.32 + 0.21*p);
+      glow(0, 0, r * 1.45, "#502798", 0.65);
+      const mono = p > 0.21 && p < 0.284;
+      const beam = linear(-r, 0, r, 0, tint(purple, 0.12), purple, pink, flame, tint(gold, 0.18));
+      const sail = linear(-r, 0, r, 0, "#553bba", "#35196c", "#871c6a", "#f14778");
+      ctx.save();
+      ctx.scale(0.55+q*0.45, 0.65+q*0.35);
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+        const y = sin(p * 6.7) * 14;
+        path(9, 32);
+        ctx.bezierCurveTo(45, 36, 95, 6+y, 131, -67+y);
+        ctx.lineTo(95, -53+y);
+        ctx.quadraticCurveTo(114, -79, 115, -101+y);
+        ctx.bezierCurveTo(86, -72, 36, -77+y, 11, -40);
+        ctx.closePath(); fill(mono ? ink : sail); line(mono ? pearl : gold, 1.4);
+        path(23, 24);
+        ctx.quadraticCurveTo(83, 5+y, 109, -92+y);
+        ctx.quadraticCurveTo(57, -59+y, 46, -43);
+        fill(mono ? pearl : tint(pink, 0.41));
+        path(19, 25);
+        ctx.quadraticCurveTo(55, 18+y, 99, -48+y); line(gold, 1.2);
+        star(80, -41+y, 15, gold, 0.55);
+        star(94, -53+y, 6, pearl, -0.12);
+        ctx.restore();
+      }
+      ctx.restore();
+      oval(0, 0, r*0.58, r*0.58);
+      fill(mono ? pearl : tint(ink, 0.88)); line(mono ? ink : lilac, 2.1);
+      crest(r * 1.01, -0.68 + q * 0.87, mono ? ink : gold, mono ? ink : "#c56698");
+      for (let i = 0; i < 2; i++) {
+        ctx.save();
+        ctx.rotate(-0.11+i*0.32);
+        ctx.scale(1, 0.35 + i*0.17);
+        sweep(r * (1.2 + 0.09*i), p*2.1 + i*pi, 3.8, 32, beam, mono ? ink : pearl);
+        ctx.restore();
+      }
+      if (!mono) {
+        ctx.globalCompositeOperation = "lighter";
+        for (const side of [-1, 1]) {
+          const x = side * (26 + q*55);
+          glow(x, 5 - 48*q, 64, side < 0 ? purple : pink, 0.49);
+          star(x, 5 - 48*q, 12+sin(12*p)*6, pearl, side*0.3);
+        }
+      }
+      sparks(32, p, r*1.25, -0.75);
+      ctx.restore();
+    }
+
+    function thrust(e, p) {
+      const r = e.range, k = 1 - p, q = out(p*2.7);
+      ctx.rotate(e.angle);
+      ctx.globalAlpha *= unit(k * 1.64);
+      const wash = linear(-r, 0, r, 0, tint(purple, 0.12), "#6a3aa7", pink, gold);
+      for (let i = 0; i < 2; ++i) {
+        sweep(r * (0.87 + 0.13*q), -2.92 + i*pi + p*2.26, 2.82, r*0.21*k, wash, i ? lilac : pearl);
+      }
+      ctx.rotate(-0.09*k);
+      ctx.save();
+      ctx.scale(1, 0.42);
+      ctx.rotate(-0.5);
+      sweep(r * 1.04, p*3.7-1.2, 3.94, 7.5*k, wash, pearl);
+      ctx.restore();
+      for (let i = 0; i < 13; i++) {
+        const a = pi*i/6.5 + p*1.53;
+        const d = r * (0.76 + sin(i*4.68)*0.16);
+        shard(d*cos(a), d*sin(a), a+1.79, (6+4*cos(i))*k, 1.3*k, i%3 ? lilac : gold);
+      }
+      const beam = linear(0, 0, r*1.21, 0, tint(purple, 0), purple, pink, pearl);
+      path(-10, 1, r*0.62, -13*k, r*1.27, 0, r*0.53, 10*k); fill(beam);
+      shard(r*0.62, 0, 0, 0.62*r, 2.1*k, pearl);
+      star(r*(0.55+0.42*q), 0, 27*k, gold, 0.87);
+      star(r*0.83, 0, 15*k, pearl, 0.19);
+    }
+    function muzzle(e, p) {
+      ctx.rotate(e.brAngle);
+      ctx.translate(e.brOffset, 0);
+      ctx.globalAlpha *= (1-p) ** 1.65;
+      glow(0, 0, 32, purple, 0.93);
+      star(0, 0, 28, pearl, 0.75);
+      shard(13, 0, 0, 31, 3, gold);
+      for (let i = 0; i < 7; i++) {
+        const a = i*0.38-1.14, d = 12 + (26+12*sin(i*3.95))*out(p);
+        shard(cos(a)*d, sin(a)*d, a, 9*(1-p), 1.35, i%2 ? lilac : gold);
+      }
+    }
+    function shot(b) {
+      ctx.save();
+      ctx.shadowBlur = 0;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.translate(b.x, b.y);
+      ctx.rotate(Math.atan2(b.vy, b.vx));
+      const l = Math.max(7, Math.min(67, Math.hypot(b.vx,b.vy) * (10 - b.life)));
+      const g = linear(-l, 0, 5, 0, tint(purple, 0), purple, "#ef86ff", pearl);
+      path(-l, 0, -8, -4, 7, 0, -8, 4); fill(g);
+      glow(0, 0, 19, pink, 0.72);
+      for (const s of [-1, 1]) {
+        path(-l, -s*6);
+        ctx.bezierCurveTo(-l*0.78, s*12, -l*0.29, -s*13, 0, 0);
+        line(g, 1.55);
+      }
+      shard(-5, 0, 0, 13, 3.6, pearl);
+      star(0, 0, 14, gold, 0.35);
+      shard(-8, 0, 0, 21, 1.5, pearl);
+      ctx.restore();
+    }
+    function mote(m) {
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      const p = m.life / m.maxLife;
+      if (m.type === "brTrail") {
+        ctx.globalAlpha *= 0.5;
+        star(0, 0, 3.8*p, lilac, m.vx);
+      } else {
+        const n = Math.floor(m.size*10), r = m.size*(0.55 + 0.45*p);
+        const c = [gold, lilac, pink, flame, pearl][n%5];
+        if (n%4 === 0) star(0, 0, r*2.48, c, m.vx*0.01);
+        else shard(0, 0, Math.atan2(m.vy, m.vx), r*2.33, r*0.47, c);
+      }
+      ctx.restore();
+    }
+    function other(e, p) {
+      const k = 1 - p, q = out(p);
+      ctx.globalAlpha *= k;
+      if (e.brFx === "evade") {
+        for (const s of [-1, 1]) {
+          ctx.save();
+          ctx.rotate(-0.53);
+          ctx.translate(0, s * (18+q*22));
+          shard(-s*14, 0, 0, 67*k, 3, lilac);
+          shard(-s*14, 0, 0, 45*k, 1.4, pearl);
+          star(-s*40, 0, 17, gold);
+          ctx.restore();
+        }
+      } else if (e.brFx === "break") {
+        for (let i = 0; i < 12; ++i) {
+          const a = i * tau/12, d = e.radius + (20+16*sin(i*4.4))*q;
+          shard(cos(a)*d, sin(a)*d + p*p*24, a + 0.9 + p*2.2, 10*k, 3.6*k, i%3 ? lilac : gold);
+        }
+      } else if (e.brFx === "board") {
+        for (let i = 0; i < 2; i++) {
+          const r = e.fighter.r + 7 + 37*q;
+          ctx.save();
+          ctx.translate(0, 27 - q*(i?80:56));
+          ctx.scale(1, 0.35);
+          sweep(r, i*pi + 5*p, 4.65, 18, i ? purple : pink, pearl);
+          ctx.restore();
+        }
+        sparks(12, p, 83, -0.68);
+      } else {
+        const gain = e.brFx === "guard", r = gain ? e.fighter.r + 10 : CELL_SIZE;
+        crest(r*(gain ? 1.9-0.77*q : 0.64+q*1.04), 0.63*k, gold, purple);
+        sparks(12, p, r*1.92, 0.8);
+      }
+    }
+    function draw(e, p) {
+      if (e.brFx === "guard" && (e.fighter.hp <= 0 || e.fighter.shield <= 0)) return;
+      if (e.brFx === "board" && (e.fighter.hp <= 0 || e.fighter.brantAirborneTimer <= 0)) return;
+      ctx.save();
+      ctx.translate(e.fighter?.x ?? e.x, e.fighter?.y ?? e.y);
+      if (e.brFx === "impact") impact(e, p);
+      else if (e.brFx === "curtain") curtain(p);
+      else if (e.brFx === "thrust") thrust(e, p);
+      else if (e.brFx === "muzzle") muzzle(e, p);
+      else other(e, p);
+      ctx.restore();
+    }
+    function label(t, alpha) {
+      const meter = t.text.endsWith(" 船锚"), shield = t.text.endsWith(" 护盾");
+      const inset = ctx.measureText(t.text).width / 2 + 3;
+      const x = clamp(t.x + t.drift * (1 - alpha), inset, ARENA_SIZE - inset);
+      let y = Math.max(12, t.y - 6);
+      if (shield) y = Math.max(52, t.y - 17);
+      if (meter) y = t.brLabel === "anchor" ? Math.max(12, t.y - 77) : Math.max(32, t.y - 41);
+      ctx.save();
+      ctx.strokeStyle = "#251632";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 3;
+      ctx.strokeText(t.text, x, y);
+      ctx.fillStyle = meter ? gold : shield ? ice : t.text === "闪避" ? pearl : "#ffc6e4";
+      ctx.fillText(t.text, x, y);
+      ctx.restore();
+    }
+    return { world, states, guard, wake, shot, mote, draw, label };
+  })();
 
   function drawVerinaPlants() {
     verinaPlants.forEach((plant) => {
@@ -13520,18 +14036,7 @@
     if (fighter.abyssForm && fighter.template.id !== "02") {
       drawAbyssAura(radius, t);
     }
-    if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = "rgba(238, 143, 179, 0.72)";
-      ctx.lineWidth = 2.4;
-      ctx.shadowColor = "#d65f8e";
-      ctx.shadowBlur = 20;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius + 13 + Math.sin(t * 5.2) * 3, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
-    }
+    if (fighter.template.id === "04") brantVfx.states(fighter, radius, t);
 
     if (fighter.cantarellaDreamed) {
       ctx.save();
@@ -13590,24 +14095,13 @@
     if (fighter.template.id === "03") {
       if (fighter.charge) jianxinVfx.progress(fighter, radius);
       if (fighter.shield > 0) jianxinVfx.guard(fighter, radius, t);
+    } else if (fighter.template.id === "04") {
+      if (fighter.shield > 0) brantVfx.guard(fighter, radius, t);
     } else if (fighter.shield > 0) {
       const shieldPulse = 1 + Math.sin(t * 7) * 0.045;
-      const brantShield = fighter.template.id === "04";
-      const shieldGradient = brantShield
-        ? ctx.createLinearGradient(-radius - 12, 0, radius + 12, 0)
-        : null;
-      if (shieldGradient) {
-        shieldGradient.addColorStop(0, colorWithAlpha("#71356f", 0.92));
-        shieldGradient.addColorStop(0.52, colorWithAlpha("#b55d9b", 0.82));
-        shieldGradient.addColorStop(1, colorWithAlpha("#f0a0aa", 0.9));
-      }
-      ctx.strokeStyle = brantShield ? shieldGradient : colorWithAlpha("#b8ff9f", 0.65);
-      ctx.fillStyle = brantShield ? "rgba(115, 46, 107, 0.1)" : colorWithAlpha("#91e77a", 0.08);
+      ctx.strokeStyle = colorWithAlpha("#b8ff9f", 0.65);
+      ctx.fillStyle = colorWithAlpha("#91e77a", 0.08);
       ctx.lineWidth = 2.2;
-      if (brantShield) {
-        ctx.shadowColor = "#a95598";
-        ctx.shadowBlur = 16;
-      }
       ctx.beginPath();
       ctx.arc(0, 0, (radius + 11) * shieldPulse, 0, Math.PI * 2);
       ctx.fill();
@@ -13617,7 +14111,7 @@
         const angle = (i / 8) * Math.PI * 2 + t * 0.2;
         const x = Math.cos(angle) * (radius + 13);
         const y = Math.sin(angle) * (radius + 13);
-        ctx.fillStyle = brantShield ? (i % 2 ? "#ef9da9" : "#a65a9c") : "#b8ff9f";
+        ctx.fillStyle = "#b8ff9f";
         ctx.beginPath();
         ctx.arc(x, y, 2, 0, Math.PI * 2);
         ctx.fill();
@@ -14097,7 +14591,7 @@
   }
 
   function drawBrantWeapons(fighter, radius, t) {
-    if (fighter.brantMeleeMode) {
+    if (fighter.brantMeleeMode || fighter.thrustTime > 0) {
       const sword = weaponPortraits.get("04");
       if (!sword?.complete || !sword.naturalWidth) return;
       const height = radius * 3.45;
@@ -14106,6 +14600,7 @@
       if (fighter.thrustTime > 0) {
         const progress = 1 - fighter.thrustTime / 0.28;
         const thrustDistance = Math.sin(progress * Math.PI) * radius * 1.45;
+        ctx.rotate(-clamp(fighter.tilt, -0.13, 0.13));
         ctx.translate(
           Math.cos(fighter.thrustAngle) * thrustDistance,
           Math.sin(fighter.thrustAngle) * thrustDistance
@@ -14127,6 +14622,7 @@
     const width = radius * 2.45;
     const height = width * (gun.naturalHeight / gun.naturalWidth);
     ctx.save();
+    ctx.rotate(-clamp(fighter.tilt, -0.13, 0.13));
     ctx.translate(
       Math.cos(fighter.brantAimAngle) * radius * 0.7,
       Math.sin(fighter.brantAimAngle) * radius * 0.7
@@ -15236,6 +15732,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "brSpark" || particle.type === "brTrail") {
+        brantVfx.mote(particle);
+        return;
+      }
       if (particle.type === "jxLeaf" || particle.type === "jxPearl") {
         jianxinVfx.mote(particle);
         return;
@@ -15916,6 +16416,10 @@
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     projectiles.forEach((projectile) => {
+      if (projectile.kind === "brantShot") {
+        brantVfx.shot(projectile);
+        return;
+      }
       if (projectile.kind === "conductiveArrow") {
         voltVfx.arrow(projectile);
         return;
@@ -15968,6 +16472,10 @@
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
       // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
       if (effect.type === "windCharge") return;
+      if (effect.brFx) {
+        if (front) brantVfx.draw(effect, 1 - alpha);
+        return;
+      }
       if (effect.jxFx) {
         if (front) jianxinVfx.draw(effect, 1 - alpha);
         return;
@@ -15992,7 +16500,7 @@
         return;
       }
       const kakarotSweep = effect.type === "sweep" && effect.fighter?.template.id === "kakarot-test";
-      const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave"].includes(effect.type);
+      const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave"].includes(effect.type);
       if (isFront !== front) return;
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -16276,38 +16784,6 @@
           ctx.lineTo(effect.x + Math.cos(angle) * outer, effect.y + Math.sin(angle) * outer);
           ctx.stroke();
         }
-      } else if (effect.type === "brantAnchorImpact") {
-        const progress = 1 - alpha;
-        ctx.translate(effect.x, effect.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        const scale = 0.72 + progress * 0.45;
-        const blast = ctx.createRadialGradient(0, 0, 3, 0, 0, effect.radiusX * scale);
-        blast.addColorStop(0, colorWithAlpha("#ffe0eb", alpha * 0.78));
-        blast.addColorStop(0.35, colorWithAlpha(effect.color, alpha * 0.42));
-        blast.addColorStop(1, colorWithAlpha("#6f2448", 0));
-        ctx.save();
-        ctx.scale(1, effect.radiusY / effect.radiusX);
-        ctx.fillStyle = blast;
-        ctx.beginPath();
-        ctx.arc(0, 0, effect.radiusX * scale, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.85);
-        ctx.lineWidth = 7 * alpha;
-        ctx.beginPath();
-        ctx.arc(0, 0, effect.radiusX * (0.45 + progress * 0.65), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (effect.type === "brantAirborne") {
-        if (!effect.fighter) return;
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.8);
-        ctx.lineWidth = 3;
-        ctx.setLineDash([4, 5]);
-        ctx.lineDashOffset = -visualTime * 30;
-        ctx.beginPath();
-        ctx.arc(effect.fighter.x, effect.fighter.y, effect.fighter.r + 16 + (1 - alpha) * 45, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
       } else if (effect.type === "jellySlash") {
         const progress = 1 - alpha;
         ctx.translate(effect.x, effect.y);
@@ -16766,7 +17242,9 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.jxLabel) {
+      if (text.brLabel) {
+        brantVfx.label(text, alpha);
+      } else if (text.jxLabel) {
         const x = text.x + text.drift * (1 - alpha);
         const y = Math.max(12, text.y - (text.text.endsWith(" 护盾") ? 21 : 8));
         ctx.strokeStyle = "#092d32";
