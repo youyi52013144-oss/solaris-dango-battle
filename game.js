@@ -157,15 +157,15 @@
       attackCooldown: 1,
       attackRange: 2,
       ultimateType: "abyssBurst",
-      ultimateDamage: 400,
-      ultimateScytheHits: 3,
+      ultimateDamage: 300,
+      ultimateHitsTaken: 5,
       ultimateBlastRadius: 5,
       ability: "湮灭万律",
       abilityIcon: "☾",
-      abilityDesc: "在同一次恐怖镰刀人形态下普攻命中满 3 次，共鸣能量满且冷却就绪时立即自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 400 点特殊伤害。大招不吸血，冷却 16 秒。",
+      abilityDesc: "在同一次恐怖镰刀人形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害。大招不吸血，冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
-      abyssScytheDamage: 75,
+      abyssScytheDamage: 60,
       abyssScytheRange: 3,
       abyssScytheCooldown: 1,
       abyssScytheEnergyGain: 10,
@@ -205,6 +205,7 @@
       aeroDashCooldown: 3,
       aeroDashSpeed: 30,
       aeroDashDistance: 5,
+      aeroDashDodgeChance: 0.5,
       aeroSlashDamage: 140,
       aeroOrbitDistance: 7,
       aeroStrikeInterval: 1,
@@ -216,7 +217,7 @@
       ultimateCooldown: 33,
       ability: "飘渺无相",
       abilityIcon: "风",
-      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取；每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 40 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。距最近敌人约 7 格环绕，触边换向。",
+      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取。每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 40 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。所有突进期间获得 50% 闪避率。距最近敌人约 7 格环绕，触边换向。",
       cooldown: 33
     },
     {
@@ -853,12 +854,12 @@
       mechanics: [
         "生命 1000、移动速度 8 格/秒；普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入恐怖镰刀人形态。",
-        "恐怖镰刀人形态每秒消耗 10 点暗涌；暗涌归零时形态与下列三条效果一并移除。",
-        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 75 点伤害并恢复 10 点暗涌，冷却 1 秒。",
-        "效果2·追击：触碰地图边缘后调整一次行动方向为追击敌方单位；命中一次后恢复原来的直线移动方向，并使该效果进入 0.3 秒冷却。",
+        "两种形态下，碰到地图边缘都会持续追击距离最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。",
+        "恐怖镰刀人形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
+        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 60 点伤害并恢复 10 点暗涌，冷却 1 秒。",
         "恐怖镰刀人形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
-        "在同一次恐怖镰刀人形态下普攻命中满 3 次，共鸣能量满且冷却就绪时立即自动释放湮灭万律。退出形态时清空命中次数。",
-        "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 400 点特殊伤害。大招不吸血。",
+        "在同一次恐怖镰刀人形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
+        "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。大招不吸血。",
         "湮灭万律冷却 16 秒。"
       ]
     },
@@ -870,11 +871,12 @@
         "生命 1000、移动速度 8 格/秒。",
         "普攻为半径 2 格的圆形斩击，对范围内敌人造成 60 点普通近战伤害。每次斩击实际命中时恢复 50 风息。",
         "每 3 秒朝最近敌人以 30 格/秒突进 5 格。",
+        "风迹突进和大招突进期间，每次受到攻击都有 50% 概率闪避，近战、远程和特殊伤害均适用。",
         "风息上限 100，初始为 0。风息达到上限时锁定普攻，2 秒后解锁技能。",
         "技能默认锁定；解锁后依次释放地图左上至右下、右上至左下的全场直线斩击，两刀间隔 1 秒。",
         "每刀消耗 50 风息并造成 140 点伤害。两刀完成后恢复普攻。",
         "共鸣能量满时可开启飘渺无相，持续 15 秒，冷却 33 秒。期间锁定普攻、技能及风息获取。",
-        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 40 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹；突进途中无法被近战类普攻锁定命中。",
+        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 40 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。",
         "围绕最近敌人移动，过远时靠近，过近时远离，目标距离 7 格。触碰边界时切换顺逆时针。",
         "无相结束后恢复常规的普攻、技能和风息规则。"
       ]
@@ -1517,7 +1519,7 @@
       timeSlowTimer: 0,
       abyssForm: false,
       abyssEnergy: 0,
-      abyssScytheHits: 0,
+      abyssHitsTaken: 0,
       abyssHoming: false,
       abyssHomingCooldown: 0,
       abyssSavedVx: 0,
@@ -2954,6 +2956,12 @@
         fighter.vx = resumeX * resumeSpeed;
         fighter.vy = resumeY * resumeSpeed;
         fighter.knockback = null;
+        if (fighter.template.id === "02") {
+          const edge = BOUNDARY + fighter.r;
+          if (Math.min(fighter.x, fighter.y, ARENA_SIZE - fighter.x, ARENA_SIZE - fighter.y) <= edge + 1e-6) {
+            activateAbyssHoming(fighter);
+          }
+        }
       }
       return;
     }
@@ -2982,7 +2990,9 @@
     if (fighter.template.id === "08") steerAeroMovement(fighter, dt);
     if (fighter.template.id === "sigrika") steerSigrikaMovement(fighter, dt);
     const dashing = fighter.aeroDashTimer > 0;
-    if (!orbiting && !dashing && !fighter.sigrikaAirborne && !fighter.conductive?.chaseHeading && isPlayer && (mode === "play" || showcaseTrainingActive)) {
+    if (fighter.abyssHoming) {
+      steerAbyssHoming(fighter);
+    } else if (!orbiting && !dashing && !fighter.sigrikaAirborne && !fighter.conductive?.chaseHeading && isPlayer && (mode === "play" || showcaseTrainingActive)) {
       const inputX = (keys.ArrowRight || keys.KeyD || touchDirection.right ? 1 : 0)
         - (keys.ArrowLeft || keys.KeyA || touchDirection.left ? 1 : 0);
       const inputY = (keys.ArrowDown || keys.KeyS || touchDirection.down ? 1 : 0)
@@ -3044,7 +3054,7 @@
       wallSpark(fighter, fighter.x, maxY, 0, -1);
       hitWall = true;
     }
-    if (hitWall && fighter.template.id === "02" && fighter.abyssForm) activateAbyssHoming(fighter);
+    if (hitWall && fighter.template.id === "02") activateAbyssHoming(fighter);
     if (orbiting) {
       if (hitWall && !fighter.aeroOrbitWallContact) fighter.aeroOrbitDirection *= -1;
       fighter.aeroOrbitWallContact = hitWall;
@@ -4680,10 +4690,11 @@
         ) return;
         wave.hitIds.add(target);
         if (wave.damage > 0) {
-          applySpecialDamage(target, wave.damage, wave.owner, "弧形风波", {
+          const dealt = applySpecialDamage(target, wave.damage, wave.owner, "弧形风波", {
             color: "#d8ffca",
             noEnergy: true
           });
+          if (!dealt) return;
         }
         if (target.hp > 0) {
           startWindKnockback(target, wave.angle, wave.stun, wave.speed);
@@ -4861,8 +4872,7 @@
   function exitAbyssForm(fighter) {
     if (!fighter.abyssForm) return;
     fighter.abyssForm = false;
-    fighter.abyssScytheHits = 0;
-    fighter.abyssHoming = false;
+    fighter.abyssHitsTaken = 0;
     fighter.abyssEnergy = 0;
     fighter.abyssScytheSwing = 0;
     announce(`${fighter.template.name} · 暗涌耗尽`, "#a88cbc", 1);
@@ -4882,19 +4892,21 @@
     }
   }
 
-  // 效果2：触碰地图边缘后调整一次行动方向为追击敌方单位；命中一次后恢复原方向并进入冷却。
   function activateAbyssHoming(fighter) {
-    if (!fighter.abyssForm) return;
-    if (fighter.abyssHomingCooldown > 0) return;
+    if (fighter.abyssHoming || fighter.abyssHomingCooldown > 0) return;
+    fighter.abyssHoming = true;
+    fighter.abyssSavedVx = fighter.vx;
+    fighter.abyssSavedVy = fighter.vy;
+    steerAbyssHoming(fighter);
+  }
+
+  function steerAbyssHoming(fighter) {
     const target = nearestOpponent(fighter);
     if (!target) return;
-    if (!fighter.abyssHoming) {
-      fighter.abyssHoming = true;
-      fighter.abyssSavedVx = fighter.vx;
-      fighter.abyssSavedVy = fighter.vy;
-    }
-    fighter.vx = Math.cos(Math.atan2(target.y - fighter.y, target.x - fighter.x)) * getEffectiveMoveSpeed(fighter);
-    fighter.vy = Math.sin(Math.atan2(target.y - fighter.y, target.x - fighter.x)) * getEffectiveMoveSpeed(fighter);
+    const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+    const speed = getEffectiveMoveSpeed(fighter);
+    fighter.vx = Math.cos(angle) * speed;
+    fighter.vy = Math.sin(angle) * speed;
   }
 
   function healAbyssDamage(fighter, damage) {
@@ -4912,12 +4924,11 @@
       melee: conductive,
       conductiveStrike: conductive
     }) || 0;
-    if (dealt > 0 && fighter.abyssForm) {
-      fighter.abyssScytheHits = Math.min(fighter.template.ultimateScytheHits, fighter.abyssScytheHits + 1);
-      gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
+    if (dealt > 0) {
+      if (fighter.abyssForm) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
+      releaseVortexLock(opponent, true);
+      restoreAbyssTrajectory(fighter);
     }
-    releaseVortexLock(opponent, true);
-    if (dealt > 0) restoreAbyssTrajectory(fighter);
     effects.push({
       type: "abyssSlash",
       fighter,
@@ -5273,11 +5284,12 @@
         const localX = dx * cos + dy * sin;
         const localY = -dx * sin + dy * cos;
         if ((localX * localX) / (radiusX * radiusX) + (localY * localY) / (radiusY * radiusY) > 1) return;
-        hitAny = true;
-        applySpecialDamage(target, anchor.owner.template.brantAnchorDamage, anchor.owner, isBig ? "大船锚" : "火焰船锚", {
+        const dealt = applySpecialDamage(target, anchor.owner.template.brantAnchorDamage, anchor.owner, isBig ? "大船锚" : "火焰船锚", {
           color: isBig ? "#ef7da5" : "#d95d86",
           noEnergy: true
         });
+        if (!dealt) return;
+        hitAny = true;
         spawnBurst(target.x, target.y, "#df6f96", isBig ? 34 : 22, isBig ? 300 : 220);
       });
     if (!isBig && hitAny) gainBrantSpecialEnergy(anchor.owner, anchor.owner.template.brantAnchorEnergy);
@@ -5805,7 +5817,8 @@
           color: "#d6c1ff",
           ranged: true
         });
-        if (dealt > 0) applyCantarellaPoison(target, owner, 1);
+        if (!dealt) return;
+        applyCantarellaPoison(target, owner, 1);
         if (target.hp > 0 && !target.isPoisonBottle) {
           target.x = clamp(target.x + Math.cos(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
           target.y = clamp(target.y + Math.sin(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
@@ -6102,14 +6115,17 @@
         maxLife: 0.95,
         color: "#ffe89a"
       });
+      let hitAny = false;
       targets.forEach((target) => {
-        applySpecialDamage(target, owner.template.jinhsiSkillDamage, owner, "逐光落柱", {
+        const dealt = applySpecialDamage(target, owner.template.jinhsiSkillDamage, owner, "逐光落柱", {
           color: "#ffe89a"
         });
+        if (!dealt) return;
+        hitAny = true;
         if (target.hp > 0) target.stunned = Math.max(target.stunned || 0, owner.template.jinhsiSkillStun);
         spawnBurst(target.x, target.y, "#fff3b0", 20, 230);
       });
-      if (targets.length) {
+      if (hitAny) {
         owner.jinhsiRangeBonus += 1;
         jinhsiMatchRangeBonuses.set(owner.side, owner.jinhsiRangeBonus);
         announce(`${owner.template.name} · 大招范围提升`, "#fff0a2", 1.1);
@@ -7050,8 +7066,8 @@
         && target.hp > 0
         && Math.hypot(target.x - kick.x, target.y - kick.y) <= kick.radius)
       .forEach((target) => {
-        applySpecialDamage(target, kick.damage, owner, kick.enhanced ? "日灵强踢" : "裂地裂踢", { color: "#ffc069" });
-        if (target.hp > 0) target.stunned = Math.max(target.stunned, kick.stun);
+        const dealt = applySpecialDamage(target, kick.damage, owner, kick.enhanced ? "日灵强踢" : "裂地裂踢", { color: "#ffc069" });
+        if (dealt > 0 && target.hp > 0) target.stunned = Math.max(target.stunned, kick.stun);
       });
     effects.push({
       type: "sigrikaKick",
@@ -7118,10 +7134,11 @@
         const lateral = -dx * sin + dy * cos;
         if (forward < -target.r * 0.25 || forward > length + target.r * 0.6) return;
         if (Math.abs(lateral) > halfWidth + target.r * 0.65) return;
-        applyDamage(target, config.attackDamage, fighter, "日轮拳", {
+        const dealt = applyDamage(target, config.attackDamage, fighter, "日轮拳", {
           color: "#ffcf7a",
           melee: true
         });
+        if (!dealt) return;
         hits.push(target);
         effects.push({
           type: "sigrikaPunchHit",
@@ -7529,9 +7546,10 @@
     const dealt = applyDamage(opponent, damage, fighter, "前刺", {
       color: fighter.template.color
     }) || 0;
-    releaseVortexLock(opponent, true);
-    if (dealt > 0 && state === "playing") {
-      if (fighter.template.id === "01") gainWandererSpecialEnergy(fighter, opponent);
+    if (dealt > 0) {
+      restoreAbyssTrajectory(fighter);
+      releaseVortexLock(opponent, true);
+      if (fighter.template.id === "01" && state === "playing") gainWandererSpecialEnergy(fighter, opponent);
     }
     spawnBurst(
       fighter.x + Math.cos(angle) * fighter.r * 1.4,
@@ -7873,7 +7891,7 @@
   }
 
   function canAbyssUseUltimate(fighter) {
-    return fighter.abyssForm && fighter.abyssScytheHits >= fighter.template.ultimateScytheHits
+    return fighter.abyssForm && fighter.abyssHitsTaken >= fighter.template.ultimateHitsTaken
       && fighter.energy >= 100 && fighter.abilityCooldown <= 0 && fighter.hp > 0
       && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0;
   }
@@ -7969,11 +7987,11 @@
       getDamageableUnits()
         .filter((target) => target.side !== fighter.side && target.hp > 0 && Math.hypot(target.x - blastX, target.y - blastY) <= blastRadius)
         .forEach((target) => {
-          applySpecialDamage(target, fighter.template.ultimateDamage, fighter, "湮灭万律", {
+          const dealt = applySpecialDamage(target, fighter.template.ultimateDamage, fighter, "湮灭万律", {
             color: "#c878ff", noLifesteal: true, ignoreVulnerability: true
           });
+          if (dealt > 0) restoreAbyssTrajectory(fighter);
         });
-      restoreAbyssTrajectory(fighter);
       effects.push({ type: "abyssBurst", x: blastX, y: blastY, radius: blastRadius, life: 0.8, maxLife: 0.8, color: "#b65dff" });
       spawnBurst(blastX, blastY, "#c97aff", 60, 420);
       screenShake = 13;
@@ -8103,14 +8121,12 @@
       target.flash = Math.max(target.flash, 0.42);
       return 0;
     }
-    // 气动大招突进期间无法被近战类普攻索敌/命中。
     if (
       target.template.id === "08"
-      && target.aeroUltimateTimer > 0
       && target.aeroDashTimer > 0
-      && meleeDamage
+      && random(0, 1) < target.template.aeroDashDodgeChance
     ) {
-      spawnDamageText(target.x, target.y - target.r, "穿影", "#a8ffdc", true);
+      spawnDamageText(target.x, target.y - target.r, "闪避", "#a8ffdc", true);
       effects.push({
         type: "ring",
         x: target.x,
@@ -8192,10 +8208,6 @@
     if (!options.noLifesteal && source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
       healAbyssDamage(source, rawHpDamage);
     }
-    // 普通形态受击额外获得 20 点暗涌；镰刀形态下不再从受击获取。
-    if (target.template.id === "02" && !target.abyssForm) {
-      gainAbyssEnergy(target, target.template.abyssHitEnergyGain);
-    }
     if (source?.template.id === "04" && options.brantAttack) {
       gainBrantSpecialEnergy(source, source.template.brantHitEnergy);
     }
@@ -8255,6 +8267,14 @@
         }
       } else {
         finishRound(target.side === 0 ? 1 : 0, "KO");
+      }
+    }
+    if (target.template.id === "02" && target.hp > 0 && totalEffectiveDamage > 0) {
+      if (target.abyssForm) {
+        target.abyssHitsTaken = Math.min(target.template.ultimateHitsTaken, target.abyssHitsTaken + 1);
+        tryAbyssUltimate(target);
+      } else {
+        gainAbyssEnergy(target, target.template.abyssHitEnergyGain);
       }
     }
     return totalEffectiveDamage;
@@ -9112,7 +9132,7 @@
       } else if (player.overclock > 0) {
         dom.battleStatus.textContent = `共鸣解放 ${player.overclock.toFixed(1)}s`;
       } else if (player.abyssForm) {
-        dom.battleStatus.textContent = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 命中 ${player.abyssScytheHits}/${player.template.ultimateScytheHits}`;
+        dom.battleStatus.textContent = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
       } else if (player.template.id === "06" && player.hp < 160) {
         dom.battleStatus.textContent = "生命低于 160 · 生命庭院锁定";
       } else if (player.template.id === "06" && hasVerinaVine(player)) {
@@ -14881,7 +14901,7 @@
       if (player.template.id === "02") {
         positionShowcaseTrainingTarget(3.8);
         if (!player.abyssForm) enterAbyssForm(player);
-        player.abyssScytheHits = player.template.ultimateScytheHits;
+        player.abyssHitsTaken = player.template.ultimateHitsTaken;
       }
       if (player.template.id === "03") {
         player.hp = Math.max(player.hp, 600);
