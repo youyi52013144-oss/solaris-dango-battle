@@ -3274,6 +3274,7 @@
         type: "ring",
         x: fighter.x,
         y: fighter.y,
+        ankoFx: "awaken",
         radius: 12,
         growth: 520,
         life: 0.7,
@@ -7254,7 +7255,7 @@
       damage: 30,
       color: "#ff8a53"
     });
-    effects.push({ type: "ring", x: origin.x, y: origin.y, radius: 5, growth: 180, life: 0.3, maxLife: 0.3, color: "#ffb36b", width: 3 });
+    effects.push({ type: "ring", ankoFx: "muzzle", x: origin.x, y: origin.y, radius: 5, growth: 180, life: 0.3, maxLife: 0.3, color: "#ffb36b", width: 3 });
     addLog("白咩发射火球，蓄势待爆。", "normal");
     playSound("fire");
   }
@@ -9335,6 +9336,7 @@
     drawVerinaPlants();
     drawWindFields();
     drawCraters();
+    blackSlams.forEach(ankoVfx.warning);
     drawTimeVortices();
     drawPickups();
     drawSigrikaGround();
@@ -11111,6 +11113,501 @@
     });
   }
 
+  // 安可专属绘制。只读取战斗已有的事件、时钟和半径，不使用对局随机数。
+  const ankoVfx = (() => {
+    const turn = Math.PI * 2, half = Math.PI;
+    const cream = "#fff3c4", gold = "#ffbe57", pink = "#ff7691";
+    const coal = "#281627";
+    const unit = v => clamp(v, 0, 1);
+    const ease = v => 1 - (1 - unit(v)) ** 3;
+    const count = (normal, light) => LOW_POWER_DEVICE ? light : normal;
+
+    function fill(color) {
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function line(color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function circle(r, color, width, a = 0, b = turn) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a, b);
+      line(color, width);
+    }
+
+    function glow(x, y, size, color, strength) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, size);
+      g.addColorStop(0, colorWithAlpha(color, strength));
+      g.addColorStop(0.43, colorWithAlpha(color, strength * 0.54));
+      g.addColorStop(1, colorWithAlpha(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - size, y - size, size * 2, size * 2);
+    }
+
+    // 四角星的弧形切边与羊咩玩偶上的十字缝线呼应。
+    function star(x, y, r, color, a = 0) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.quadraticCurveTo(r * 0.09, -r * 0.14, r * 0.77, 0);
+      ctx.quadraticCurveTo(r * 0.09, r * 0.14, 0, r);
+      ctx.quadraticCurveTo(-r * 0.09, r * 0.14, -r * 0.77, 0);
+      ctx.quadraticCurveTo(-r * 0.09, -r * 0.14, 0, -r);
+      fill(color);
+      ctx.restore();
+    }
+
+    // 一束带弯钩的火舌，根部沿局部坐标正 X 方向伸出。
+    function lick(x, y, a, length, w, bend, outer, inner) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.65, 0);
+      ctx.bezierCurveTo(0, -w * 1.6, length * 0.48, -w * 0.4, length, bend);
+      ctx.quadraticCurveTo(length * 0.57, bend * 0.26, length * 0.29, w * 0.4);
+      ctx.quadraticCurveTo(length * 0.38, w * 0.74, length * 0.57, w * 0.81);
+      ctx.quadraticCurveTo(length * 0.12, w * 1.24, -w * 0.65, 0);
+      fill(outer);
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.54, 0);
+      ctx.quadraticCurveTo(length * 0.17, -w * 0.7, length * 0.69, bend * 0.57);
+      ctx.quadraticCurveTo(length * 0.24, 0, length * 0.14, w * 0.45);
+      ctx.quadraticCurveTo(0, w * 0.55, -w * 0.54, 0);
+      fill(inner);
+      ctx.restore();
+    }
+
+    // 羊毛旋纹。用于白咩的爆烟、缝线纹章和觉醒时的卷角。
+    function curl(x, y, a, r, dark, rim) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(r, r);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-1.14, 0.73);
+      ctx.bezierCurveTo(-1.01, -1.31, 1.02, -1.33, 0.92, -0.02);
+      ctx.bezierCurveTo(0.83, 0.93, -0.47, 0.68, -0.26, -0.04);
+      ctx.quadraticCurveTo(-0.13, -0.43, 0.28, -0.16);
+      line(rim, 0.59);
+      line(dark, 0.38);
+      ctx.restore();
+    }
+
+    function sheep(unitData, height) {
+      const t = visualTime + unitData.phase;
+      const p = unit(1 - unitData.fireClock / 0.54);
+      const r = height * 0.41;
+      glow(0, 0, r * (1.42 + p * 0.55), "#ff9044", 0.19 + p * 0.4);
+      ctx.save();
+      ctx.rotate(-0.28 + Math.sin(t * 2.2) * 0.13);
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.4, r * 1.07, r * 0.33, 0, 0.12, Math.PI * 1.51);
+      line("rgba(255,190,117,0.65)", 1.45);
+      for (let i = 0; i < 3; i++) {
+        const a = t * 2.1 + i * turn / 3;
+        star(Math.cos(a) * r * 1.02, r * (0.38 + Math.sin(a) * 0.33), 3.5 + p * 3, cream, a * 0.4);
+      }
+      ctx.restore();
+      if (p <= 0) return;
+      // 只看白咩自己的发射计时，蓄火不指定目标。
+      ctx.save();
+      ctx.globalAlpha *= unit(p * 5);
+      const d = r * (1.47 - p * 0.59);
+      for (let i = 0; i < 5; i++) {
+        const a = i * turn / 5 + p * 1.9;
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        lick(x, y, a + 0.9, 12 + p * 6, 4, 5, "#ff644c", cream);
+        star(x, y, 3.5, cream);
+      }
+      ctx.restore();
+    }
+
+    function shot(ball) {
+      const t = visualTime;
+      const len = Math.min(54, Math.max(0, 12 - ball.life) * Math.hypot(ball.vx, ball.vy));
+      const r = ball.r;
+      ctx.save();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.shadowBlur = 0;
+      ctx.translate(ball.x, ball.y);
+      ctx.rotate(Math.atan2(ball.vy, ball.vx));
+      glow(0, 0, r * 3.2, "#ff6129", 0.53);
+      // 丝带只沿真实飞行方向回拖，弹心始终保持在原碰撞坐标。
+      if (len > 1) {
+        for (let i = -1; i <= 1; i++) {
+          const a = Math.sin(t * 17 + i * 2.5);
+          lick(-3, i * 5.6, half - i * 0.125, len * (i ? 0.67 + a * 0.11 : 1),
+            i ? 4.6 : 9.6, a * 5, i ? "#ef4261" : "#ff691f", i ? "#ffac4f" : "#ffe88b");
+        }
+        for (let i = 0; i < count(8, 4); i++) {
+          const u = (t * 2.9 + i * 0.38197) % 1;
+          star(-len * u, (i % 2 ? 1 : -1) * (6 + 7 * u + Math.cos(i * 5) * 4),
+            3.9 * (1 - u), i % 3 ? cream : pink, u * 2);
+        }
+      }
+      const g = ctx.createRadialGradient(2, -2, 0, 0, 0, r * 1.14);
+      g.addColorStop(0, "#fffef0");
+      g.addColorStop(0.47, "#ffeb8c");
+      g.addColorStop(0.79, "#ff941b");
+      g.addColorStop(1, "#ed4251");
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 1.14, 0, turn);
+      fill(g);
+      line("#ffc65e", 1.1);
+      for (let i = 0; i < 3; i++) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 1.07, r * 0.48, i * half / 3 + t * 4.2, 0, turn);
+        line(i ? "#fff4c4" : "#ffb339", 1.13);
+      }
+      star(4, -4, 6.4, "#ffffff", 0.24);
+      ctx.restore();
+    }
+
+    function muzzle(e, p) {
+      ctx.translate(e.x, e.y);
+      const r = 8 + ease(p) * 26;
+      glow(0, 0, r, gold, 0.45);
+      for (let i = 0; i < 5; i++) {
+        const a = i * turn / 5 + p * 0.45;
+        circle(r, cream, (1 - p) * 2.4 + 0.3, a, a + 0.68);
+        star(r * Math.cos(a), r * Math.sin(a), 6 * (1 - p), i % 2 ? pink : gold, a);
+      }
+    }
+
+    // 爆炎区内的羊咩缝线纹章。底纹和真实边界分开绘制。
+    function emblem(r) {
+      ctx.save();
+      ctx.scale(r, r);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+        curl(0.73, -0.38, 0.37, 0.36, "#8f3940", "#ffbc73");
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.moveTo(-0.73, -0.1);
+      ctx.bezierCurveTo(-0.88, -0.45, -0.56, -0.73, -0.36, -0.65);
+      ctx.bezierCurveTo(-0.25, -0.96, 0.25, -0.96, 0.36, -0.65);
+      ctx.bezierCurveTo(0.66, -0.77, 0.9, -0.33, 0.73, -0.1);
+      ctx.bezierCurveTo(0.93, 0.95, -0.93, 0.95, -0.73, -0.1);
+      fill("#792b38");
+      line("#ffbf78", 0.065);
+      ctx.beginPath();
+      ctx.arc(-0.29, -0.02, 0.102, 0, turn);
+      line("#ffca8c", 0.065);
+      ctx.beginPath();
+      ctx.moveTo(0.18, -0.13); ctx.lineTo(0.39, 0.09);
+      ctx.moveTo(0.39, -0.13); ctx.lineTo(0.18, 0.09);
+      ctx.moveTo(-0.13, 0.24); ctx.quadraticCurveTo(0, 0.41, 0.13, 0.24);
+      line("#ffca8c", 0.062);
+      ctx.restore();
+    }
+
+    function crater(c) {
+      const r = c.size / 2, t = visualTime;
+      const age = c.maxLife - c.life;
+      const pulse = age < 0.49 ? 0 : unit(c.tickClock / 0.5) ** 4;
+      const alpha = unit(c.life / 0.42);
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "rgba(255,110,52,0.22)");
+      g.addColorStop(0.58, "rgba(174,42,37,0.20)");
+      g.addColorStop(0.89, "rgba(109,30,39,0.40)");
+      g.addColorStop(1, "rgba(255,101,34,0.39)");
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, turn);
+      fill(g);
+      circle(r, "#ff9250", 1.45 + pulse * 0.9);
+      ctx.save();
+      ctx.setLineDash([4.5, 4.4]);
+      ctx.lineDashOffset = -age * 6;
+      circle(r - 5, "rgba(255,210,149,0.74)", 1.25);
+      ctx.restore();
+      ctx.save();
+      ctx.globalAlpha *= (0.44 + 0.25 * pulse) * ease(age / 0.6);
+      emblem(r * 0.24);
+      ctx.restore();
+      if (pulse > 0.02) {
+        ctx.save();
+        ctx.globalAlpha *= pulse * 0.23;
+        circle(r * (0.54 + (1 - pulse) * 0.41), gold, 2.5);
+        ctx.restore();
+      }
+      const n = count(18, 10);
+      for (let i = 0; i < n; i++) {
+        const a = c.phase + i * turn / n;
+        const u = (t * 0.88 + i * 0.618) % 1;
+        const d = r * (0.44 + (i * 0.723 % 1) * 0.44);
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        const flicker = Math.sin(t * 7.4 + i * 4.2);
+        if (i % 2 === 0) {
+          glow(x, y, 13, "#ff661c", 0.26);
+          lick(x, y, -1.53 + flicker * 0.17, 10 + flicker * 3 + pulse * 4, 4, flicker * 5, "#f3562f", "#ffd46f");
+        }
+        star(x + flicker * 4, y - 7 - u * 19, 2.9 * (1 - u), cream, a);
+      }
+      ctx.restore();
+    }
+
+    function explosion(e, p) {
+      const r = e.radius, k = ease(p * 1.65), d = r * (0.09 + 0.87 * k);
+      ctx.translate(e.x, e.y);
+      ctx.lineCap = "round";
+      glow(0, 0, r * (0.54 + k * 0.57), "#ff7024", 0.84 * (1 - p));
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      circle(d, "#ff922f", 1 + (1 - p) * 6.8);
+      circle(d * 0.93, "#ffe397", 1 + (1 - p) * 2);
+      ctx.restore();
+      const n = count(13, 9);
+      for (let i = 0; i < n; i++) {
+        const a = i * turn / n + e.phase + p * 0.16;
+        const rad = d * (0.74 + 0.12 * Math.sin(i * 3.72));
+        const x = Math.cos(a) * rad, y = Math.sin(a) * rad - 14 * p;
+        const size = r * (0.074 + (i % 3) * 0.019) * (0.64 + 0.5 * k);
+        lick(x, y, a + 0.16, size * (2.38 - 0.66 * p), size * 0.92, size, "#f23f3b", "#ffcf4d");
+        if (i % 2 === 0) curl(x, y, a + 1.3, size * 0.83, "#ff8c38", "#ffe098");
+        const s = d * (0.96 + 0.085 * Math.cos(2.6 * i));
+        star(Math.cos(a + 0.15) * s, Math.sin(a + 0.15) * s - 17 * p, size * 0.58, cream, a + p);
+      }
+      ctx.globalCompositeOperation = "lighter";
+      glow(0, 0, r * 0.47, "#ffcd68", unit(1 - p * 2.2));
+      star(0, 0, r * 0.36 * unit(1 - p * 2.6), "#fff4c2", -0.18);
+    }
+
+    function horned(r, t) {
+      ctx.save();
+      glow(0, -4, r * 1.72, "#ff4a6d", 0.42);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const wave = Math.sin(t * 6 + side);
+        lick(r * 0.81, -r * 0.12, -1.02, r * (1.16 + wave * 0.13), 7.5, 5, "#bc284a", "#ffae87");
+        lick(r * 0.77, r * 0.4, -0.65, r * 0.76, 5, -2.3, coal, pink);
+        star(r * 1.19, -r * (0.8 + wave * 0.09), 3.2 + wave, cream, 0.41);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function awaken(e, p) {
+      ctx.translate(e.x, e.y);
+      const k = ease(p * 1.72), r = 22 + k * 78;
+      glow(0, 0, r * 1.22, "#ff4283", 0.66);
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+        ctx.save();
+        ctx.rotate(-0.58 + p * 0.17);
+        const band = ctx.createLinearGradient(-r, 0, r, 0);
+        band.addColorStop(0, "rgba(255,64,114,0)");
+        band.addColorStop(0.44, "#ff5a84");
+        band.addColorStop(0.79, "#ffc3a1");
+        band.addColorStop(1, "rgba(255,47,100,0)");
+        ctx.beginPath();
+        ctx.moveTo(-r, 5);
+        ctx.quadraticCurveTo(r * 0.45, 44, r * 1.37, -11);
+        ctx.quadraticCurveTo(r * 0.43, 66, -r, 5);
+        fill(band);
+        ctx.beginPath();
+        ctx.moveTo(-r * 0.68, 16);
+        ctx.quadraticCurveTo(r * 0.55, 49, r * 1.13, 6);
+        line(band, 1.8);
+        ctx.restore();
+        // 两只卷角从头顶向外舒展，亮边与原有羊角立绘衔接。
+        const x = 17 + k * 34, y = -14 - k * 22 - p * 11;
+        ctx.shadowColor = "#fa3265";
+        ctx.shadowBlur = LOW_POWER_DEVICE ? 4 : 13;
+        curl(x, y, -0.22 + p * 0.65, 5 + k * 20, coal, "#ff94af");
+        ctx.shadowBlur = 0;
+        star(x + 13, y - 17, 9 + k * 3, cream, 0.34);
+        for (let i = 0; i < count(7, 4); i++) {
+          const a = -1.42 + i * 0.46;
+          const d = (0.63 + (i * 0.57 % 1) * 0.59) * r;
+          star(Math.cos(a) * d, Math.sin(a) * d - p * 23, 4 + i % 3 * 2, i % 2 ? "#ff8ab8" : cream, a + p);
+        }
+        ctx.restore();
+      }
+    }
+
+    function warning(slam) {
+      const f = slam.attacker, r = f.template.hornedHitRange * CELL_SIZE;
+      const p = unit(1 - slam.timer / slam.maxTimer);
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "rgba(62,7,30,0.02)");
+      g.addColorStop(0.71, "rgba(160,18,48,0.10)");
+      g.addColorStop(1, colorWithAlpha("#ff3d37", 0.21 + p * 0.25));
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, turn);
+      fill(g);
+      circle(r, "#471225", 4.7);
+      circle(r, "#ff7959", 2.1);
+      circle(r - 5, "#ffefbd", 2.65, -half / 2, -half / 2 + p * turn);
+      ctx.save();
+      ctx.setLineDash([3, 5]);
+      circle(r - 10, "rgba(255,181,152,0.66)", 1);
+      ctx.restore();
+      for (let i = 0; i < 8; i++) {
+        ctx.rotate(turn / 8);
+        const d = r - 8 - (1 - p) * 11;
+        ctx.beginPath();
+        ctx.moveTo(d, -5);
+        ctx.lineTo(d - 8, 0);
+        ctx.lineTo(d, 5);
+        ctx.lineTo(d - 2, 0);
+        fill("#ffcf91");
+      }
+      ctx.restore();
+    }
+
+    function sheepHeight(y) {
+      return Math.min(CELL_SIZE * 4.8, Math.max(CELL_SIZE * 2.45, y - 14));
+    }
+
+    function drop(slam, img) {
+      const f = slam.attacker, p = unit(1 - slam.timer / slam.maxTimer);
+      const r = f.template.hornedHitRange * CELL_SIZE;
+      // 与旧版一致的 0.3 秒下落曲线。贴近上边缘时缩短图像的起始高度。
+      const h = sheepHeight(f.y);
+      const room = Math.max(0, f.y - h - f.r * 0.3 - 4);
+      const y = -f.r * 0.3 - h / 2 - Math.min(150, room) * (1 - p) ** 1.8;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.save();
+      ctx.translate(0, y);
+      const d = h * 0.49;
+      glow(0, 0, h * 0.71, "#e22149", 0.5 + p * 0.24);
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(s, 1);
+        for (let i = 0; i < count(4, 2); i++) {
+          const x = h * (0.16 + i * 0.077);
+          const len = h * (0.44 + p * 0.21 + 0.14 * Math.sin(i * 5 + p * 8));
+          lick(x, h * (0.19 - i * 0.08), -1.43, len, h * 0.068, 12, i % 2 ? "#ff4150" : coal, "#ff8858");
+        }
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.rotate(-0.19);
+      ctx.scale(1, 0.31);
+      for (let i = 0; i < 3; i++) {
+        const a = i * turn / 3 + p * 3;
+        circle(d, "#b82048", 7, a, a + 1.66);
+        circle(d, "#ffb289", 2.6, a, a + 1.54);
+      }
+      ctx.restore();
+      if (img?.complete && img.naturalWidth > 0) {
+        const w = h * img.naturalWidth / img.naturalHeight;
+        ctx.shadowBlur = LOW_POWER_DEVICE ? 5 : 15;
+        ctx.shadowColor = "#ff6b5b";
+        ctx.drawImage(img, -w / 2, -h / 2, w, h);
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+      // 计时文字避开黑咩本体，贴墙时留在可见画面里。
+      const tx = clamp(f.x, BOUNDARY + 42, ARENA_SIZE - BOUNDARY - 42) - f.x;
+      const ty = f.y + r + 19 < ARENA_SIZE - BOUNDARY
+        ? r + 11 : Math.min(r * 0.62, ARENA_SIZE - f.y - 9);
+      ctx.font = "800 9px 'Trebuchet MS', sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      const caption = `黑咩落点 ${slam.timer.toFixed(2)}s`;
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#361524";
+      ctx.lineWidth = 3;
+      ctx.strokeText(caption, tx, ty);
+      ctx.fillStyle = "#ffebbb";
+      ctx.fillText(caption, tx, ty);
+      ctx.restore();
+    }
+
+    function slam(e, p) {
+      const r = e.radius, k = ease(p * 1.78);
+      const d = r * (0.12 + 0.88 * k);
+      ctx.translate(e.x, e.y);
+      ctx.lineJoin = "bevel";
+      glow(0, 0, r * 1.17, "#f92736", 0.6 * (1 - p));
+      circle(d, "#4a112b", 12 * (1 - p) + 1.5);
+      circle(d, "#ff3d37", 6 * (1 - p) + 1);
+      circle(d - 2, "#ffcc90", 1.8);
+      const n = count(15, 10);
+      // 前半段向两侧冲出的焰浪先于碎片消散。
+      if (p < 0.54) {
+        ctx.save();
+        ctx.globalAlpha *= 1 - p / 0.54;
+        for (const side of [-1, 1]) {
+          ctx.save();
+          ctx.scale(side, 1);
+          for (let j = 0; j < 3; j++) {
+            const x = 13 + d * (0.32 + 0.18 * j);
+            const len = r * (0.49 - j * 0.081) * (0.7 + 0.3 * k);
+            const a = -1.16 + j * 0.27;
+            lick(x, 8 - j * 5, a, len, r * 0.095, 14, "#ff3c46", "#ffb55a");
+            lick(x, 7 - j * 5, a, len * 0.82, r * 0.065, 13, coal, "#b61a37");
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      for (let i = 0; i < n; i++) {
+        const a = e.phase + i * turn / n + Math.sin(i * 2) * 0.08;
+        const length = d * (0.65 + 0.27 * (Math.sin(i * 4.7) + 1) / 2);
+        ctx.save();
+        ctx.rotate(a);
+        // 黑色切面下的发光裂纹在落地帧展开，边缘由同一冲击波控制。
+        ctx.beginPath();
+        ctx.moveTo(9, 0); ctx.lineTo(length * 0.43, -4);
+        ctx.lineTo(length * 0.39, 2); ctx.lineTo(length * 0.72, -7);
+        ctx.lineTo(length * 0.68, -2); ctx.lineTo(length, 0);
+        line(coal, 6 * (1 - p) + 1);
+        line("#ff5961", 2 * (1 - p) + 0.65);
+        const w = (0.05 + (i % 3) * 0.017) * r;
+        const l = (0.26 + (i * 0.618 % 1) * 0.32) * r;
+        lick(d * 0.68, 0, -0.27, l * (1 - p * 0.55), w, -w * 2.42, "#ff4055", "#ffb967");
+        lick(d * 0.65, 0, -0.28, l * (0.93 - p * 0.55), w * 0.78, -w * 2.25, "#221020", "#98203e");
+        ctx.restore();
+        const x = Math.cos(a) * d * 0.98;
+        const y = Math.sin(a) * d * 0.95 - Math.sin(p * half) * (14 + i % 5 * 6);
+        star(x, y, 6 + i % 4, coal, a + p * 3);
+        star(x - 1.4, y - 1.5, 3 + i % 3, "#ff9e69", a + p * 3);
+      }
+      // 压扁的落地残像只依附于冲击波，不再跟随已经移动的安可。
+      const img = summonPortraits.get("black-sheep");
+      const after = unit(1 - p / 0.23);
+      if (after > 0 && img?.complete && img.naturalWidth) {
+        const height = sheepHeight(e.y);
+        const squash = Math.sin((1 - after) * half * 0.86);
+        const w = height * (img.naturalWidth / img.naturalHeight) * (1 + 0.2 * squash);
+        const h = height * (1 - 0.46 * squash);
+        ctx.save();
+        ctx.globalAlpha *= after;
+        ctx.drawImage(img, -w / 2, -h - 8 + 18 * squash, w, h);
+        ctx.restore();
+      }
+      const light = unit(1 - p * 2.6);
+      ctx.globalCompositeOperation = "lighter";
+      glow(0, 0, r * 0.55, "#ffac5c", light);
+      ctx.scale(1, 0.32);
+      star(0, 0, r * 1.05 * light, cream, half / 2);
+    }
+
+    return { sheep, shot, muzzle, crater, explosion, horned, awaken, warning, drop, slam };
+  })();
+
   function drawSummons() {
     const portrait = summonPortraits.get("white-sheep");
     if (!portrait?.complete) return;
@@ -11121,6 +11618,7 @@
       ctx.save();
       ctx.translate(unit.x, unit.y + Math.sin(visualTime * 2.4 + unit.phase) * 3);
       ctx.rotate(Math.sin(visualTime * 1.7 + unit.phase) * 0.055);
+      ankoVfx.sheep(unit, height);
       ctx.shadowColor = "#ffd6a3";
       ctx.shadowBlur = 9;
       ctx.drawImage(portrait, -width / 2, -height / 2, width, height);
@@ -11135,98 +11633,11 @@
 
   function drawPendingBlackSlams() {
     const portrait = summonPortraits.get("black-sheep");
-    blackSlams.forEach((slam) => {
-      const progress = 1 - Math.max(0, slam.timer) / slam.maxTimer;
-      const attacker = slam.attacker;
-      const range = attacker.template.hornedHitRange * CELL_SIZE;
-      ctx.save();
-      const warning = ctx.createRadialGradient(attacker.x, attacker.y, 4, attacker.x, attacker.y, range);
-      warning.addColorStop(0, `rgba(215, 222, 234, ${0.08 + progress * 0.1})`);
-      warning.addColorStop(0.82, `rgba(161, 173, 196, ${0.05 + progress * 0.07})`);
-      warning.addColorStop(1, "rgba(116, 128, 153, 0.015)");
-      ctx.fillStyle = warning;
-      ctx.beginPath();
-      ctx.arc(attacker.x, attacker.y, range, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = colorWithAlpha("#eef2f8", 0.58 + Math.sin(visualTime * 28) * 0.16);
-      ctx.lineWidth = 2.5;
-      ctx.setLineDash([7, 5]);
-      ctx.lineDashOffset = -visualTime * 22;
-      ctx.beginPath();
-      ctx.arc(attacker.x, attacker.y, range, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(238, 242, 248, 0.34)";
-      ctx.lineWidth = 1;
-      for (let i = 0; i < 12; i += 1) {
-        const angle = i / 12 * Math.PI * 2;
-        ctx.beginPath();
-        ctx.moveTo(attacker.x + Math.cos(angle) * (range - 8), attacker.y + Math.sin(angle) * (range - 8));
-        ctx.lineTo(attacker.x + Math.cos(angle) * (range + 5), attacker.y + Math.sin(angle) * (range + 5));
-        ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(238, 242, 248, 0.78)";
-      ctx.font = "800 8px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`黑咩落点 ${slam.timer.toFixed(2)}s`, attacker.x, attacker.y - range - 10);
-      if (portrait?.complete && portrait.naturalWidth > 0) {
-        const height = CELL_SIZE * 4.8;
-        const width = height * (portrait.naturalWidth / portrait.naturalHeight);
-        const targetY = attacker.y - attacker.r * 0.3;
-        const drawY = targetY - height - 150 * Math.pow(1 - progress, 1.8);
-        ctx.globalAlpha = 0.72 + progress * 0.28;
-        ctx.shadowColor = "#d5dbe4";
-        ctx.shadowBlur = 22;
-        ctx.drawImage(portrait, attacker.x - width / 2, drawY, width, height);
-      }
-      ctx.restore();
-    });
+    blackSlams.forEach(slam => ankoVfx.drop(slam, portrait));
   }
 
   function drawCraters() {
-    craters.forEach((crater) => {
-      const pulse = 1 + Math.sin(visualTime * 9 + crater.phase) * 0.08;
-      const fade = Math.min(1, crater.life);
-      const radius = crater.size / 2;
-      ctx.save();
-      ctx.translate(crater.x, crater.y);
-      ctx.globalAlpha = fade;
-      const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, radius * 1.18 * pulse);
-      glow.addColorStop(0, "rgba(255,154,80,0.55)");
-      glow.addColorStop(0.48, "rgba(197,65,31,0.34)");
-      glow.addColorStop(1, "rgba(70,18,10,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius * 1.18, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(106,42,24,0.27)";
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,159,92,0.42)";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([3, 5]);
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      for (let i = 0; i < 9; i += 1) {
-        const angle = crater.phase + i * 1.7;
-        const spread = radius * (0.18 + ((i * 37) % 55) / 100);
-        ctx.fillStyle = i % 2 ? "#ffbd67" : "#ff6d3e";
-        ctx.beginPath();
-        ctx.arc(
-          Math.cos(angle) * spread,
-          Math.sin(angle) * spread - 2,
-          1.5 + Math.sin(visualTime * 12 + i) * 0.5,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      }
-      ctx.restore();
-    });
+    craters.forEach(ankoVfx.crater);
   }
 
   function drawWindFields() {
@@ -12469,6 +12880,9 @@
       kakarotVfx.mantle(fighter, radius, t);
     }
     if (timeStopOwner === fighter && spectroVfx.stopped()) spectroVfx.caster(fighter, radius);
+    if (fighter.template.id === "anko-test" && fighter.horned) {
+      ankoVfx.horned(radius, t);
+    }
     const directionAngle = Math.atan2(fighter.vy, fighter.vx);
     ctx.save();
     ctx.rotate(directionAngle);
@@ -13751,8 +14165,12 @@
         ctx.restore();
         return;
       }
-      ctx.shadowColor = projectile.kind === "fireball" ? "#ff6b3d" : projectile.color;
-      ctx.shadowBlur = projectile.kind === "fireball" ? 28 : 16;
+      if (projectile.kind === "fireball") {
+        ankoVfx.shot(projectile);
+        return;
+      }
+      ctx.shadowColor = projectile.color;
+      ctx.shadowBlur = 16;
       const gradient = ctx.createRadialGradient(
         projectile.x - projectile.r * 0.3,
         projectile.y - projectile.r * 0.3,
@@ -13762,11 +14180,11 @@
         projectile.r * 1.3
       );
       gradient.addColorStop(0, "#fff7c9");
-      gradient.addColorStop(projectile.kind === "fireball" ? 0.35 : 0.55, projectile.color);
-      gradient.addColorStop(1, projectile.kind === "fireball" ? "rgba(255,65,28,0.2)" : "rgba(255,255,255,0)");
+      gradient.addColorStop(0.55, projectile.color);
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.arc(projectile.x, projectile.y, projectile.r * (projectile.kind === "fireball" ? 1.35 : 1), 0, Math.PI * 2);
+      ctx.arc(projectile.x, projectile.y, projectile.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = "rgba(255,255,255,0.72)";
       ctx.beginPath();
@@ -13780,12 +14198,16 @@
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
       const kakarotSweep = effect.type === "sweep" && effect.fighter?.template.id === "kakarot-test";
-      const isFront = Boolean(effect.spectroFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
+      const isFront = Boolean(effect.spectroFx) || Boolean(effect.ankoFx) || kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
       if (isFront !== front) return;
       ctx.save();
       ctx.globalAlpha = alpha;
       if (effect.spectroFx) {
         spectroVfx.draw(effect, 1 - alpha);
+      } else if (effect.ankoFx === "awaken") {
+        ankoVfx.awaken(effect, 1 - alpha);
+      } else if (effect.ankoFx === "muzzle") {
+        ankoVfx.muzzle(effect, 1 - alpha);
       } else if (effect.kakarotFx) {
         kakarotVfx.ring(effect, 1 - alpha);
       } else if (effect.type === "cantarellaFullBlast") {
@@ -13828,77 +14250,7 @@
           ctx.stroke();
         }
       } else if (effect.type === "blackFlameShockwave") {
-        const progress = 1 - alpha;
-        const expansion = 1 - Math.pow(1 - progress, 2.4);
-        const waveRadius = effect.radius * (0.08 + expansion * 0.92);
-        ctx.translate(effect.x, effect.y);
-
-        ctx.globalCompositeOperation = "source-over";
-        const smoke = ctx.createRadialGradient(0, 0, 4, 0, 0, waveRadius);
-        smoke.addColorStop(0, "rgba(78, 26, 22, 0.18)");
-        smoke.addColorStop(0.58, "rgba(84, 31, 25, 0.11)");
-        smoke.addColorStop(1, "rgba(68, 25, 21, 0)");
-        ctx.fillStyle = smoke;
-        ctx.beginPath();
-        ctx.arc(0, 0, waveRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.globalCompositeOperation = "source-over";
-        ctx.shadowColor = "#c9231f";
-        ctx.shadowBlur = 12;
-        ctx.lineCap = "round";
-        for (let layer = 0; layer < 3; layer += 1) {
-          ctx.beginPath();
-          for (let segment = 0; segment <= 56; segment += 1) {
-            const angle = (segment / 56) * Math.PI * 2;
-            const turbulence = 1 + Math.sin(angle * 7 + effect.phase + layer) * (0.035 - layer * 0.007);
-            const radius = waveRadius * (1 - layer * 0.045) * turbulence;
-            const x = Math.cos(angle) * radius;
-            const y = Math.sin(angle) * radius;
-            if (segment === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = layer === 0
-            ? "rgba(203, 28, 24, 0.76)"
-            : layer === 1
-              ? "rgba(245, 52, 32, 0.62)"
-              : "rgba(255, 111, 55, 0.5)";
-          ctx.lineWidth = (layer === 0 ? 11 : layer === 1 ? 5.5 : 2) * alpha + 0.8;
-          ctx.stroke();
-        }
-
-        for (let flameIndex = 0; flameIndex < 14; flameIndex += 1) {
-          const angle = effect.phase + flameIndex * 2.399 + progress * 0.2;
-          const baseRadius = waveRadius * (0.88 + (flameIndex % 3) * 0.025);
-          const tipRadius = waveRadius * (1.04 + (flameIndex % 2) * 0.035);
-          const halfWidth = 2.2 + (flameIndex % 3) * 0.9;
-          const bend = Math.sin(effect.phase + flameIndex * 1.7) * 0.08;
-          ctx.save();
-          ctx.rotate(angle);
-          ctx.beginPath();
-          ctx.moveTo(baseRadius, -halfWidth);
-          ctx.quadraticCurveTo(tipRadius * 0.97, -halfWidth * 0.35 + bend * 10, tipRadius, 0);
-          ctx.quadraticCurveTo(tipRadius * 0.96, halfWidth * 0.55, baseRadius, halfWidth);
-          ctx.closePath();
-          const flame = ctx.createLinearGradient(baseRadius, 0, tipRadius, 0);
-          flame.addColorStop(0, "rgba(174, 24, 23, 0.78)");
-          flame.addColorStop(0.62, "rgba(235, 42, 27, 0.68)");
-          flame.addColorStop(1, "rgba(255, 105, 45, 0.58)");
-          ctx.fillStyle = flame;
-          ctx.fill();
-          ctx.restore();
-        }
-
-        ctx.shadowBlur = 0;
-        ctx.globalCompositeOperation = "lighter";
-        const impact = ctx.createRadialGradient(0, 0, 1, 0, 0, effect.radius * 0.24);
-        impact.addColorStop(0, `rgba(255, 236, 169, ${Math.pow(alpha, 1.8) * 0.8})`);
-        impact.addColorStop(0.34, `rgba(255, 94, 45, ${alpha * 0.5})`);
-        impact.addColorStop(1, "rgba(126, 22, 17, 0)");
-        ctx.fillStyle = impact;
-        ctx.beginPath();
-        ctx.arc(0, 0, effect.radius * 0.24, 0, Math.PI * 2);
-        ctx.fill();
+        ankoVfx.slam(effect, 1 - alpha);
       } else if (effect.type === "deathSentenceLightning") {
         kakarotVfx.death(effect, 1 - alpha);
       } else if (effect.type === "lightning") {
@@ -13917,142 +14269,7 @@
         ctx.lineWidth = 1.4;
         ctx.stroke();
       } else if (effect.type === "ankoFireExplosion") {
-        const progress = 1 - alpha;
-        const flameFade = Math.pow(alpha, 0.6);
-        const coreRadius = effect.radius * (0.15 + progress * 0.035);
-
-        // Asymmetric smoke puffs soften the silhouette without covering nearby fighters.
-        ctx.globalCompositeOperation = "source-over";
-        for (let smokeIndex = 0; smokeIndex < 7; smokeIndex += 1) {
-          const angle = effect.phase + smokeIndex * 2.399 + progress * 0.04;
-          const distance = effect.radius * (0.68 + (smokeIndex % 3) * 0.045);
-          const puffRadius = effect.radius * (0.2 + (smokeIndex % 2) * 0.04);
-          const puffX = Math.cos(angle) * distance;
-          const puffY = Math.sin(angle) * distance;
-          const puff = ctx.createRadialGradient(puffX, puffY, 1, puffX, puffY, puffRadius);
-          puff.addColorStop(0, "rgba(91, 75, 66, 0.035)");
-          puff.addColorStop(0.58, "rgba(76, 65, 60, 0.06)");
-          puff.addColorStop(1, "rgba(58, 54, 55, 0)");
-          ctx.fillStyle = puff;
-          ctx.beginPath();
-          ctx.arc(puffX, puffY, puffRadius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.globalCompositeOperation = "lighter";
-        const glow = ctx.createRadialGradient(
-          effect.x,
-          effect.y,
-          effect.radius * 0.12,
-          effect.x,
-          effect.y,
-          effect.radius * (0.95 + progress * 0.04)
-        );
-        glow.addColorStop(0, "rgba(255, 174, 70, 0)");
-        glow.addColorStop(0.22, `rgba(255, 198, 91, ${0.22 * flameFade})`);
-        glow.addColorStop(0.5, `rgba(255, 97, 35, ${0.24 * flameFade})`);
-        glow.addColorStop(0.82, `rgba(154, 48, 25, ${0.08 * flameFade})`);
-        glow.addColorStop(1, "rgba(85, 30, 20, 0)");
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.95 + progress * 0.04), 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.save();
-        ctx.translate(effect.x, effect.y);
-        ctx.shadowColor = "#ff6934";
-        ctx.shadowBlur = 7;
-        const ringSegments = 72;
-        ctx.beginPath();
-        for (let segment = 0; segment <= ringSegments; segment += 1) {
-          const angle = (segment / ringSegments) * Math.PI * 2;
-          const turbulence =
-            1
-            + Math.sin(angle * 5 + effect.phase) * 0.055
-            + Math.sin(angle * 9 - effect.phase * 1.7) * 0.028
-            + Math.sin(angle * 15 + progress * 2.4) * 0.016;
-          const radius = effect.radius * (0.91 + progress * 0.045) * turbulence;
-          const x = Math.cos(angle) * radius;
-          const y = Math.sin(angle) * radius;
-          if (segment === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        for (let segment = ringSegments; segment >= 0; segment -= 1) {
-          const angle = (segment / ringSegments) * Math.PI * 2;
-          const innerTurbulence =
-            1
-            + Math.sin(angle * 7 - effect.phase) * 0.045
-            + Math.sin(angle * 12 + effect.phase * 1.2) * 0.022;
-          const radius = effect.radius * 0.24 * innerTurbulence;
-          ctx.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
-        }
-        ctx.closePath();
-        const fireRing = ctx.createRadialGradient(0, 0, effect.radius * 0.12, 0, 0, effect.radius * 0.98);
-        fireRing.addColorStop(0, `rgba(255, 230, 146, ${0.3 * flameFade})`);
-        fireRing.addColorStop(0.28, `rgba(255, 153, 55, ${0.38 * flameFade})`);
-        fireRing.addColorStop(0.64, `rgba(230, 69, 27, ${0.3 * flameFade})`);
-        fireRing.addColorStop(0.88, `rgba(126, 39, 24, ${0.1 * flameFade})`);
-        fireRing.addColorStop(1, "rgba(77, 25, 18, 0)");
-        ctx.fillStyle = fireRing;
-        ctx.fill();
-
-        for (let wispIndex = 0; wispIndex < 9; wispIndex += 1) {
-          const start = effect.phase + wispIndex * 2.17 + progress * 0.15;
-          const radius = effect.radius * (0.34 + (wispIndex % 4) * 0.145);
-          const sweep = 0.24 + (wispIndex % 3) * 0.11;
-          ctx.strokeStyle = wispIndex % 2
-            ? `rgba(255, 177, 69, ${0.2 * flameFade})`
-            : `rgba(255, 94, 35, ${0.18 * flameFade})`;
-          ctx.lineWidth = 1.5 + (wispIndex % 3) * 0.55;
-          ctx.beginPath();
-          ctx.arc(0, 0, radius, start, start + sweep);
-          ctx.stroke();
-        }
-
-        // A few restrained outer licks break up the circle without forming a starburst.
-        for (let lickIndex = 0; lickIndex < 9; lickIndex += 1) {
-          const angle = effect.phase + lickIndex * 2.399;
-          const baseRadius = effect.radius * (0.84 + (lickIndex % 2) * 0.025);
-          const tipRadius = baseRadius + effect.radius * (0.07 + progress * 0.04);
-          const bend = Math.sin(effect.phase + lickIndex * 1.8) * 0.13;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(angle) * baseRadius, Math.sin(angle) * baseRadius);
-          ctx.quadraticCurveTo(
-            Math.cos(angle + bend) * (baseRadius + effect.radius * 0.04),
-            Math.sin(angle + bend) * (baseRadius + effect.radius * 0.04),
-            Math.cos(angle + bend * 0.55) * tipRadius,
-            Math.sin(angle + bend * 0.55) * tipRadius
-          );
-          ctx.strokeStyle = `rgba(255, 146, 61, ${0.28 * flameFade})`;
-          ctx.lineWidth = Math.max(1.2, effect.radius * 0.018);
-          ctx.stroke();
-        }
-
-        const core = ctx.createRadialGradient(0, 0, 1, 0, 0, coreRadius);
-        core.addColorStop(0, `rgba(255, 251, 224, ${alpha * 0.72})`);
-        core.addColorStop(0.38, `rgba(255, 205, 91, ${alpha * 0.48})`);
-        core.addColorStop(1, "rgba(255, 78, 28, 0)");
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(0, 0, coreRadius, 0, Math.PI * 2);
-        ctx.fill();
-
-        for (let emberIndex = 0; emberIndex < 8; emberIndex += 1) {
-          const angle = effect.phase + emberIndex * 2.41;
-          const travel = effect.radius * (0.36 + progress * (0.5 + (emberIndex % 3) * 0.045));
-          ctx.fillStyle = `rgba(255, 179, 78, ${alpha * 0.46})`;
-          ctx.beginPath();
-          ctx.arc(Math.cos(angle) * travel, Math.sin(angle) * travel, 1.2 + (emberIndex % 2) * 0.55, 0, Math.PI * 2);
-          ctx.fill();
-        }
-
-        ctx.globalCompositeOperation = "source-over";
-        ctx.strokeStyle = `rgba(255, 155, 70, ${alpha * 0.14})`;
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, effect.radius * (0.97 + progress * 0.03), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
+        ankoVfx.explosion(effect, 1 - alpha);
       } else if (effect.type === "fire") {
         ctx.globalCompositeOperation = "lighter";
         const gradient = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, effect.radius);
