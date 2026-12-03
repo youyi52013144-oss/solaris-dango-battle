@@ -375,7 +375,7 @@
       jellyAttackCooldown: 2,
       jellyHealOnDeath: 10,
       bottleCooldown: 10,
-      bottleHp: 150,
+      bottleHp: 30,
       bottleStoreInterval: 2,
       bottleCapacity: 5,
       bottleBlastRange: 4,
@@ -939,7 +939,7 @@
         "敌人或可索敌召唤物进入半径 4 格后，坎特蕾拉沿攻击方向丢出雨伞。",
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
-        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每个瓶子有 150 点生命，固定在原地，可被敌人索敌攻击，持续到被打破。",
+        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每瓶有 30 点生命，固定在原地，可被敌人索敌攻击。瓶身会挡住地面上的团子、水母和白咩，破碎后即可通行。",
         "每个瓶子独立蓄养水母，每 2 秒存入 1 只，上限 5 只。瓶子破碎时释放其中全部水母，对半径 4 格内的敌人造成 60 点爆炸伤害并施加 5 层中毒。",
         "水母生命 30、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
@@ -2681,6 +2681,7 @@
     updateVerinaPlants(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
+    resolveCantarellaBottleCollisions();
     updateCombat(dt);
     if (voicePauseActive) {
       updateHud();
@@ -2756,6 +2757,7 @@
     updateVerinaPlants(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
+    resolveCantarellaBottleCollisions();
     updateMultiCombat(dt);
     if (voicePauseActive) {
       updateHud();
@@ -5357,9 +5359,78 @@
       shield: 0, flash: 0, age: 0, stored: 0, broken: false
     };
     cantarellaBottles.push(bottle);
+    resolveCantarellaBottleCollisions();
     playAttackVoice(owner, "cantarellaSummon");
     spawnBurst(bottle.x, bottle.y, "#d49bfa", 8, 80);
     return bottle;
+  }
+
+  function resolveCantarellaBottleCollisions() {
+    if (!cantarellaBottles.length || timeStopOwner) return;
+    const bottles = cantarellaBottles.filter((bottle) => bottle.hp > 0 && !bottle.broken);
+    if (!bottles.length) return;
+    for (const fighter of getActiveFighters()) {
+      if (fighter.hp <= 0 || fighter.trainingDummy || (fighter.brantBigAnchorLock && !isCantarellaFeared(fighter))
+        || fighter.jinhsiAirborne || fighter.sigrikaAirborne || fighter.aeroAirTimer > 0
+        || fighter.aeroDashTimer > 0 || isConductiveTraveling(fighter)) continue;
+      separateFromPoisonBottles(fighter, bottles);
+    }
+    for (const jelly of cantarellaJellies) {
+      if (jelly.hp > 0) separateFromPoisonBottles(jelly, bottles);
+    }
+    for (const summon of summonUnits) {
+      if (summon.owner.hp > 0) separateFromPoisonBottles(summon, bottles);
+    }
+  }
+
+  function separateFromPoisonBottles(unit, bottles) {
+    if (unit.vortexLockTimer > 0 || unit.heartBarrierLock) return;
+    const radius = heartBarrierUnitRadius(unit);
+    const hit = bottles.find((bottle) => distance(unit, bottle) < radius + bottle.r);
+    if (!hit) return;
+    const bounds = timeStopTeleportBounds(radius);
+    const dx = unit.x - hit.x;
+    const dy = unit.y - hit.y;
+    // A bottle appears at its owner's feet. If the centers coincide, exit along the current heading.
+    const heading = dx || dy ? Math.atan2(dy, dx) : Math.atan2(unit.vy, unit.vx);
+    const gap = radius + hit.r + 0.01;
+    let x = hit.x + Math.cos(heading) * gap;
+    let y = hit.y + Math.sin(heading) * gap;
+    function isClear(px, py) {
+      return px >= bounds.minX && px <= bounds.maxX && py >= bounds.minY && py <= bounds.maxY
+        && bottles.every((bottle) => Math.hypot(px - bottle.x, py - bottle.y) >= radius + bottle.r);
+    }
+    if (!isClear(x, y)) {
+      // At a wall or between bottles the radial exit can be blocked. Use the nearest clear rim.
+      let best = Infinity;
+      for (const bottle of bottles) {
+        const rim = radius + bottle.r + 0.01;
+        if (distance(unit, bottle) - rim >= best) continue;
+        for (let step = 0; step < 32; step++) {
+          const angle = step * Math.PI / 16;
+          const px = bottle.x + rim * Math.cos(angle);
+          const py = bottle.y + rim * Math.sin(angle);
+          const travel = Math.hypot(px - unit.x, py - unit.y);
+          if (travel < best && isClear(px, py)) {
+            best = travel;
+            x = px;
+            y = py;
+          }
+        }
+      }
+      if (best === Infinity) return;
+    }
+    const displacement = Math.hypot(x - unit.x, y - unit.y);
+    const nx = (x - unit.x) / displacement;
+    const ny = (y - unit.y) / displacement;
+    unit.x = x;
+    unit.y = y;
+    const motion = unit.knockback || unit;
+    const inward = motion.vx * nx + motion.vy * ny;
+    if (inward < 0) {
+      motion.vx -= 2 * inward * nx;
+      motion.vy -= 2 * inward * ny;
+    }
   }
 
   function breakCantarellaBottle(bottle) {
