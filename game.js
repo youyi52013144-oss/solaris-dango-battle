@@ -10,6 +10,7 @@
   const DEFAULT_ROUND_SECONDS = 300;
   const WINNING_SCORE = 2;
   const PARALYSIS_DURATION = 10;
+  const CANTARELLA_POISON_DECAY_INTERVAL = 4;
   // 同一目标脱离时间乱流后的免疫时长。
   const VORTEX_IMMUNITY_SECONDS = 14;
   const DAMAGE_CATEGORIES = Object.freeze({
@@ -367,7 +368,7 @@
       umbrellaSpeed: 2,
       umbrellaDistance: 15,
       umbrellaAttackRadius: 2,
-      jellyHp: 30,
+      jellyHp: 25,
       jellySpeed: 5,
       jellyRadius: 11,
       jellyAttackDamage: 20,
@@ -375,7 +376,7 @@
       jellyAttackCooldown: 2,
       jellyHealOnDeath: 10,
       bottleCooldown: 10,
-      bottleHp: 30,
+      bottleHp: 50,
       bottleStoreInterval: 2,
       bottleCapacity: 5,
       bottleBlastRange: 4,
@@ -383,7 +384,7 @@
       bottlePoisonStacks: 5,
       jellyDeathsToUnlock: 5,
       mirageJellyCount: 3,
-      poisonThreshold: 10,
+      poisonThreshold: 15,
       fearDuration: 4,
       ultimateType: "cantarellaMirage",
       ultimateDuration: 8,
@@ -939,11 +940,12 @@
         "敌人或可索敌召唤物进入半径 4 格后，坎特蕾拉沿攻击方向丢出雨伞。",
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
-        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每瓶有 30 点生命，固定在原地，可被敌人索敌攻击。瓶身会挡住地面上的团子、水母和白咩，破碎后即可通行。",
+        "开战时在脚下放置第一个空毒药瓶，此后技能冷却 10 秒。每瓶有 50 点生命，固定在原地，可被敌人索敌攻击。瓶身会挡住地面上的团子、水母和白咩，破碎后即可通行。",
         "每个瓶子独立蓄养水母，每 2 秒存入 1 只，上限 5 只。瓶子破碎时释放其中全部水母，对半径 4 格内的敌人造成 60 点爆炸伤害并施加 5 层中毒。",
-        "水母生命 30、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
+        "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
-        "坎特蕾拉的雨伞每段命中、水母普攻每次命中，各施加 1 层中毒。层数保留至触发恐惧。累积至 10 层时清空层数，目标在接下来 4 秒内无法攻击，并强制远离施毒的坎特蕾拉，结束后恢复行动。",
+        "雨伞每段命中、水母普攻每次命中，各施加 1 层中毒。从目标首次中毒起，每 4 秒自然减少 1 层，追加层数不刷新计时。",
+        "中毒累积至 15 层时清空层数，目标陷入 4 秒恐惧，期间周围浮现紫色泡泡，无法攻击并强制远离坎特蕾拉。",
         "每只水母死亡时为坎特蕾拉恢复 10 点生命，并累计蜃境解锁进度。",
         "累计死亡 5 只己方水母后解锁蜃境迷梦。共鸣能量满时可以释放，开启时立即在身边召唤 3 只水母。",
         "蜃境持续 8 秒，使场上所有单位与期间后续召唤的水母移速降至 20%，敌方单位获得迷梦。",
@@ -3074,6 +3076,7 @@
   }
 
   function updateStatuses(fighter, dt) {
+    updateCantarellaPoisonDecay(fighter, dt);
     const canAttack = !isCantarellaFeared(fighter);
     fighter.freeze = Math.max(0, fighter.freeze - dt);
     fighter.stunned = Math.max(0, fighter.stunned - dt);
@@ -5525,9 +5528,11 @@
 
   function applyCantarellaPoison(target, owner, stacks) {
     if (target.hp <= 0 || target.side === owner.side || state !== "playing") return;
+    if (!target.cantarellaPoisonStacks) target.cantarellaPoisonDecayIn = CANTARELLA_POISON_DECAY_INTERVAL;
     target.cantarellaPoisonStacks = (target.cantarellaPoisonStacks || 0) + stacks;
     if (target.cantarellaPoisonStacks < owner.template.poisonThreshold) return;
     target.cantarellaPoisonStacks = 0;
+    target.cantarellaPoisonDecayIn = 0;
     const previous = target.cantarellaFear;
     target.cantarellaFear = {
       owner, remaining: owner.template.fearDuration,
@@ -5536,6 +5541,15 @@
     };
     spawnDamageText(target.x, target.y - target.r, "恐惧", "#ebafff", true);
     spawnBurst(target.x, target.y, "#ce8dff", 16, 150);
+  }
+
+  function updateCantarellaPoisonDecay(unit, dt) {
+    if (!unit.cantarellaPoisonStacks) return;
+    unit.cantarellaPoisonDecayIn -= dt;
+    while (unit.cantarellaPoisonDecayIn <= 1e-9 && unit.cantarellaPoisonStacks > 0) {
+      unit.cantarellaPoisonStacks -= 1;
+      unit.cantarellaPoisonDecayIn += CANTARELLA_POISON_DECAY_INTERVAL;
+    }
   }
 
   function updateCantarellaFear(unit, dt, speed = 0) {
@@ -5614,6 +5628,7 @@
       bottle.age += dt;
       bottle.stored = Math.min(config.bottleCapacity, Math.floor((bottle.age + 1e-9) / config.bottleStoreInterval));
       bottle.flash = Math.max(0, bottle.flash - dt * 5);
+      updateCantarellaPoisonDecay(bottle, dt);
       updateCantarellaFear(bottle, dt);
     }
     const owners = getActiveFighters().filter((fighter) => fighter.template.id === "05" && fighter.hp > 0);
@@ -5629,6 +5644,7 @@
         continue;
       }
       if (unit.vortexLockTimer > 0) continue;
+      updateCantarellaPoisonDecay(unit, dt);
       unit.flash = Math.max(0, unit.flash - dt * 5);
       unit.stunned = Math.max(0, unit.stunned - dt);
       unit.freeze = Math.max(0, unit.freeze - dt);
@@ -11796,7 +11812,7 @@
     ctx.lineWidth = 1;
     ctx.shadowColor = "#a253f2";
     ctx.shadowBlur = 5;
-    const bubbles = stacks > 0 ? 2 + Math.ceil(stacks / 2) : 0;
+    const bubbles = fear ? 6 : 0;
     for (let i = 0; i < bubbles; i += 1) {
       const rise = (t * 0.65 + i / bubbles) % 1;
       const side = i % 2 === 0 ? -1 : 1;
