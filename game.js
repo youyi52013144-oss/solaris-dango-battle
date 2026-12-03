@@ -3235,7 +3235,7 @@
       if (fighter.hp <= 0) return;
       fighter.overclock = fighter.template.ultimateDuration;
       fighter.flash = 1;
-      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 760, life: 0.7, maxLife: 0.7, color: "#6df0e8", width: 10 });
+      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 760, life: 0.7, maxLife: 0.7, color: "#6df0e8", width: 10, kakarotFx: "awaken" });
       spawnBurst(fighter.x, fighter.y, "#9ffff3", 40, 310);
       announce(`${fighter.template.name} · 低血共鸣解放`, "#93fff4", 1.35);
       addLog(`${fighter.template.name} 生命低于 600，自动开启共鸣解放。`, "ability");
@@ -7707,19 +7707,26 @@
     const range = rangeCells * CELL_SIZE;
     const damage = overclocked ? fighter.template.overclockDamage : empowered ? 80 : fighter.template.attackDamage;
     const isAero = fighter.template.id === "08";
-    if (fighter.template.id === "kakarot-test" || isAero) {
+    const isKakarot = fighter.template.id === "kakarot-test";
+    if (isKakarot || isAero) {
       fighter.weaponSwingMax = overclocked ? 0.46 : 0.42;
       fighter.weaponSwing = fighter.weaponSwingMax;
     }
-    effects.push({
+    const duration = isKakarot ? fighter.weaponSwingMax : (empowered ? 0.62 : 0.42);
+    const sweep = {
       type: "sweep",
       fighter,
       range,
-      life: empowered ? 0.62 : 0.42,
-      maxLife: empowered ? 0.62 : 0.42,
+      life: duration,
+      maxLife: duration,
       color: fighter.template.color,
       empowered: empowered || overclocked
-    });
+    };
+    if (isKakarot) {
+      if (fighter.kakarotSweep) fighter.kakarotSweep.life = 0;
+      fighter.kakarotSweep = sweep;
+    }
+    effects.push(sweep);
     const strikeDamage = overclocked || empowered ? applySpecialDamage : applyDamage;
     const targets = isAero
       ? getDamageableUnits().filter((target) => target.side !== fighter.side && target.hp > 0 && distance(fighter, target) <= range)
@@ -7733,7 +7740,7 @@
       }) || 0;
       spawnBurst(target.x, target.y, fighter.template.color, empowered ? 30 : 16, empowered ? 280 : 180);
     }
-    if (fighter.template.id === "kakarot-test" && totalDamage > 0 && state === "playing") {
+    if (isKakarot && totalDamage > 0 && state === "playing") {
       gainKakarotSpecialEnergy(fighter, opponent);
     }
     if (isAero && totalDamage > 0) addAeroWind(fighter, fighter.template.aeroWindOnHit);
@@ -7782,8 +7789,8 @@
     const distanceToTarget = fighter.r + opponent.r + 14;
     fighter.x = clamp(opponent.x + Math.cos(angle) * distanceToTarget, BOUNDARY + fighter.r, ARENA_SIZE - BOUNDARY - fighter.r);
     fighter.y = clamp(opponent.y + Math.sin(angle) * distanceToTarget, BOUNDARY + fighter.r, ARENA_SIZE - BOUNDARY - fighter.r);
-    effects.push({ type: "ring", x: oldX, y: oldY, radius: 8, growth: 420, life: 0.45, maxLife: 0.45, color: "#75f2ed", width: 6 });
-    effects.push({ type: "ring", x: opponent.x, y: opponent.y, radius: 8, growth: 650, life: 0.56, maxLife: 0.56, color: "#c692ff", width: 9 });
+    effects.push({ type: "ring", x: oldX, y: oldY, radius: 8, growth: 420, life: 0.45, maxLife: 0.45, color: "#75f2ed", width: 6, kakarotFx: "depart", toX: fighter.x, toY: fighter.y });
+    effects.push({ type: "ring", x: opponent.x, y: opponent.y, radius: 8, growth: 650, life: 0.56, maxLife: 0.56, color: "#c692ff", width: 9, kakarotFx: "impact" });
     const lightningPoints = [];
     const lightningStartX = opponent.x + random(-7, 7);
     const lightningStartY = BOUNDARY - 3;
@@ -8788,6 +8795,7 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
+      if (voicePauseActive && effect.fighter?.kakarotSweep === effect) continue;
       effect.life -= dt;
       if (effect.type === "ring") effect.radius += effect.growth * dt;
       if (effect.type === "fire") effect.radius += 36 * dt;
@@ -10297,6 +10305,7 @@
         && fighter.overclock > 0
         && fighter.trail.length > 1
       ) {
+        kakarotVfx.trail(fighter);
         const trailPoints = [...fighter.trail, { x: fighter.x, y: fighter.y, life: 1, maxLife: 1 }];
         ctx.save();
         ctx.globalCompositeOperation = "lighter";
@@ -12030,6 +12039,9 @@
     ctx.fill();
     ctx.restore();
 
+    if (fighter.template.id === "kakarot-test" && fighter.overclock > 0) {
+      kakarotVfx.mantle(fighter, radius, t);
+    }
     const directionAngle = Math.atan2(fighter.vy, fighter.vx);
     ctx.save();
     ctx.rotate(directionAngle);
@@ -12140,7 +12152,9 @@
       drawConductiveWeapon(fighter, radius, t);
     }
 
-    if (fighter.overclock > 0) {
+    if (fighter.template.id === "kakarot-test") {
+      kakarotVfx.charge(fighter, radius);
+    } else if (fighter.overclock > 0) {
       drawElectricAura(radius, t, "#bba4ff", 1);
       ctx.strokeStyle = colorWithAlpha("#e7ddff", 0.72);
       ctx.lineWidth = 2;
@@ -12352,29 +12366,372 @@
     ctx.restore();
   }
 
+  // 卡卡罗的绘制层。只读现有特效、角色和轨迹，纹理不消耗对局随机数。
+  const kakarotVfx = (() => {
+    const turn = Math.PI * 2;
+    const white = "#fffaff";
+    const violet = "#ad70ff";
+    const ink = "#1d113d";
+    const unit = n => clamp(n, 0, 1);
+    const ease = p => 1 - (1 - unit(p)) ** 3;
+    const angle = p => -1.18 + turn * (1 - (1 - unit(p)) ** 1.65);
+
+    function stroke(color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+
+    function glow(x, y, r, color, power) {
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, colorWithAlpha(color, power));
+      g.addColorStop(0.42, colorWithAlpha(color, power * 0.45));
+      g.addColorStop(1, colorWithAlpha(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+
+    // 两端收尖的碎光与速度线。
+    function shard(x, y, a, length, halfWidth, color) {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(x - dx * length * 0.24, y - dy * length * 0.24);
+      ctx.lineTo(x - dy * halfWidth, y + dx * halfWidth);
+      ctx.lineTo(x + dx * length, y + dy * length);
+      ctx.lineTo(x + dy * halfWidth, y - dx * halfWidth);
+      ctx.closePath();
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function flare(x, y, size, a) {
+      glow(x, y, size * 1.35, "#aa61ff", 0.76);
+      for (let i = 0; i < 4; i++) {
+        shard(x, y, a + i * Math.PI / 2, size * (i % 2 ? 0.49 : 1.4), size * 0.085, white);
+      }
+    }
+
+    // 固定端点，不规则中段。分枝的相位只取自画面时钟。
+    function arc(x, y, ex, ey, jitter, seed, width) {
+      const dx = ex - x, dy = ey - y;
+      const scale = jitter / Math.max(1, Math.hypot(dx, dy));
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      for (let i = 1; i < 8; i++) {
+        const u = i / 8 + Math.sin(i * 3.7 + seed) * 0.042;
+        const offset = (Math.sin(seed * 2.2 + i * 4.4) + Math.cos(seed + i * 2.4) * 0.55) * scale;
+        ctx.lineTo(x + dx * u - dy * offset, y + dy * u + dx * offset);
+      }
+      ctx.lineTo(ex, ey);
+      stroke("rgba(130,54,255,0.65)", width * 3.6);
+      stroke("#e6cfff", width);
+    }
+
+    // 外缘贴合横扫半径，内缘渐收。
+    function ribbon(r, head, length, width, paint) {
+      const steps = LOW_POWER_DEVICE ? 16 : 30;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, head - length, head);
+      for (let i = 0; i <= steps; i++) {
+        const u = i / steps, a = head - length * u;
+        const inner = r - width * Math.sin(Math.PI * u) * (1.38 - u);
+        ctx.lineTo(inner * Math.cos(a), inner * Math.sin(a));
+      }
+      ctx.closePath();
+      ctx.fillStyle = paint;
+      ctx.fill();
+    }
+
+    function sweep(e, p) {
+      const r = e.range, charged = e.empowered;
+      const a = angle(p);
+      const span = Math.min(4.7, a - angle(0) + 0.82);
+      const w = Math.min(r * 0.21, charged ? 23 : 14);
+      const fade = unit((1 - p) * 2.5);
+      ctx.translate(e.fighter.x, e.fighter.y);
+      ctx.rotate(clamp(e.fighter.tilt, -0.13, 0.13));
+      ctx.globalAlpha = fade;
+      ctx.lineJoin = "bevel";
+      const g = ctx.createRadialGradient(0, 0, r - 1.5 * w, 0, 0, r);
+      g.addColorStop(0, "rgba(42,26,96,0)");
+      g.addColorStop(0.48, charged ? "#1d0b3c" : "#56519c");
+      g.addColorStop(0.79, charged ? "#8634eb" : "#a5abff");
+      g.addColorStop(1, charged ? "#f2dfff" : "#edffff");
+      ribbon(r, a, span, w * 1.35, g);
+      ribbon(r - w * 0.28, a - 0.16, span * 0.7, w * 0.41, charged ? ink : "#353563");
+      ctx.globalCompositeOperation = "lighter";
+      ctx.shadowColor = charged ? "#9c43ff" : "#8f9fff";
+      ctx.shadowBlur = LOW_POWER_DEVICE ? 4 : 10;
+      ribbon(r, a, span * 0.93, w * 0.19, white);
+      ctx.shadowBlur = 0;
+      ribbon(r - w * 0.86, a - 0.32, span * 0.54, 1.65, charged ? "#dd9bff" : "#c4edff");
+      ribbon(r - 2, a - span + 0.2, 1.22, 1.6, charged ? violet : "#aecbff");
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      flare(x, y, charged ? 12 : 8, a + 1.2);
+      if (charged) {
+        // 电弧沿同一刀锋游走，不追加另一圈攻击。
+        for (let i = 0; i < (LOW_POWER_DEVICE ? 3 : 6); i++) {
+          const b = a - span * (i + 0.1) / 6, end = b - 0.41;
+          arc(Math.cos(b) * (r - 2), Math.sin(b) * (r - 2),
+            Math.cos(end) * (r - w * 0.7), Math.sin(end) * (r - w * 0.7), 4, i + p * 11, 1.3);
+        }
+      }
+      for (let i = 0; i < (LOW_POWER_DEVICE ? 6 : 14); i++) {
+        const b = a - span * ((i * 0.618 + p * 0.31) % 1);
+        const d = r - w * (0.35 + (i * 0.72 % 1) * 1.4);
+        shard(Math.cos(b) * d, Math.sin(b) * d, b - 1.45, 3 + i % 5 * 2, 0.75, i % 3 ? "#ccacff" : white);
+      }
+    }
+
+    function mantle(f, r, t) {
+      ctx.save();
+      const beat = 0.5 + Math.sin(t * 8) * 0.5;
+      ctx.globalAlpha *= unit(f.overclock * 5);
+      glow(0, 0, r * 2.25, "#8f3aff", 0.66);
+      ctx.lineJoin = "bevel";
+      // 肩后两束暗紫电芒，给中间的团子立绘留白。
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.scale(side, 1);
+        const reach = r * (1.6 + 0.16 * Math.sin(t * 9 + side));
+        const top = -r * (1.28 + 0.18 * Math.cos(t * 7 + side));
+        ctx.beginPath();
+        ctx.moveTo(r * 0.45, r * 0.7);
+        ctx.lineTo(r * 1.45, r * 0.21);
+        ctx.lineTo(r * 1.2, -r * 0.1);
+        ctx.lineTo(reach + 5, -r * 0.58);
+        ctx.lineTo(r * 1.14, -r * 0.47);
+        ctx.lineTo(reach, top);
+        ctx.lineTo(r * 0.77, -r * 0.64);
+        ctx.lineTo(r * 0.92, top * 0.89);
+        ctx.lineTo(0, -r * 0.6);
+        ctx.fillStyle = "rgba(24,10,52,0.9)";
+        ctx.fill();
+        stroke("#9d5aff", 1.4);
+        arc(r * 0.57, r * 0.79, reach, top, 4.5, side + t * 5, 1.25);
+        shard(reach - 6, top + 7, -0.94, 18 + beat * 9, 1.55, "#d4b8ff");
+        if (!LOW_POWER_DEVICE) {
+          for (let i = 0; i < 4; i++) {
+            const u = (t * 1.4 + i * 0.28 + side * 0.13 + 1) % 1;
+            shard(r * (1 + 0.56 * u) + i * 2, r * (0.6 - u * 2.25), -1.17, 4 + i, 0.9, violet);
+          }
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function charge(f, r) {
+      if (!(f.deathSentenceClock > 0 || f.voiceDeathSentencePending)) return;
+      // 在自身蓄电，直到游戏实际选择目标。暂停时也跟随原倒计时。
+      const p = unit(1 - f.deathSentenceClock / f.template.deathSentenceDelay);
+      ctx.save();
+      ctx.lineJoin = "bevel";
+      const d = r + 7 + (1 - p) * 14;
+      for (let i = 0; i < 3; i++) {
+        const a = -Math.PI / 2 + (i / 3 + p * p) * turn;
+        const x = Math.cos(a) * d, y = Math.sin(a) * d;
+        ctx.beginPath();
+        ctx.arc(0, 0, d, a - 0.22 - p * 1.37, a - 0.09);
+        stroke(ink, 3.6);
+        stroke("#e5c3ff", 1.45);
+        shard(x, y, a, 8 + p * 3, 4, ink);
+        shard(x, y, a, 6 + p * 3, 2.1, white);
+        if (p > 0.65) arc(x, y, Math.cos(a - 0.75) * d, Math.sin(a - 0.75) * d, 2.8, i + p * 9, 0.95);
+      }
+      ctx.restore();
+    }
+
+    function trail(f) {
+      if (LOW_POWER_DEVICE) return;
+      const img = fighterPortraits.get(f.template.id);
+      if (!img?.naturalWidth) return;
+      ctx.save();
+      let last = f, count = 0;
+      for (let i = f.trail.length - 1; i >= 0 && count < 3; i--) {
+        const v = f.trail[i], dist = Math.hypot(v.x - last.x, v.y - last.y);
+        if (dist > CELL_SIZE * 5) break;
+        if (dist < f.r * 1.08) continue;
+        ctx.save();
+        ctx.translate(v.x, v.y);
+        ctx.globalAlpha = 0.28 * v.life / v.maxLife;
+        drawFighterPortrait(img, f.r * (0.96 - 0.06 * count), false, "#562c97");
+
+        ctx.fillStyle = "#6327a5";
+        ctx.beginPath();
+        ctx.arc(0, 0, f.r * (0.96 - 0.06 * count), 0, turn);
+        ctx.fill();
+        ctx.restore();
+        last = v;
+        count++;
+      }
+      ctx.restore();
+    }
+
+    function awaken(p) {
+      const burst = ease(p * 1.45);
+      const r = 26 + 124 * burst;
+      glow(0, 0, r * 1.1, "#7230f7", 0.61 * (1 - p));
+      ctx.save();
+      ctx.scale(1, 0.6);
+      for (let i = 0; i < 3; i++) {
+        const a = turn * i / 3 + p * 1.9;
+        ribbon(r, a, 1.92, 10 * (1 - p), "#56229c");
+        ribbon(r, a, 1.74, 3 * (1 - p), "#efdaff");
+      }
+      ctx.restore();
+      const n = LOW_POWER_DEVICE ? 6 : 10;
+      for (let i = 0; i < n; i++) {
+        const a = turn * i / n + 0.22 * Math.sin(4 * i);
+        const dx = Math.cos(a), dy = Math.sin(a);
+        const len = (0.62 + 0.32 * Math.cos(i * 7)) * r;
+        const x = dx * len, y = dy * len;
+        shard(x * 0.42, y * 0.42, a, len * 0.8, 7 * (1 - p), ink);
+        shard(x * 0.42, y * 0.42, a, len * 0.93, 2 * (1 - p), "#e6caff");
+        if (i % 2 === 0) arc(x * p, y * p, x, y, 8, i + p * 4, 1.5);
+      }
+      for (const side of [-1, 1]) {
+        const x = side * (19 + burst * 26);
+        const y = -50 - burst * (side > 0 ? 80 : 52);
+        arc(side * 13, -8, x, y, 9, p * 6 + side, 2);
+        shard(x, y + 22, -1.35, 59, 2.4, violet);
+        flare(x, y, 9 * (1 - p), 0);
+      }
+    }
+
+    function depart(e, p) {
+      const dx = e.toX - e.x, dy = e.toY - e.y;
+      const d = Math.hypot(dx, dy);
+      ctx.rotate(Math.atan2(dy, dx));
+      ctx.globalAlpha *= 1 - p;
+      if (d > 12) {
+        const start = d * p * p;
+        const g = ctx.createLinearGradient(start, 0, d, 0);
+        g.addColorStop(0, "rgba(91,28,183,0)");
+        g.addColorStop(0.64, "#7d3ef5");
+        g.addColorStop(1, "#e8ddff");
+        shard(start + (d - start) * 0.2, 0, 0, (d - start) * 0.8, 11 * (1 - p), g);
+        for (const s of [-1, 1]) {
+          shard(start, 12 * s, -s * 0.04, d - start, 1.3, g);
+        }
+        arc(start, 0, d, 0, 8 * (1 - p), p * 4, 1.5);
+      }
+      flare(0, 0, 21 * (1 - p), 0.12);
+    }
+
+    function impact(p) {
+      const k = ease(p * 1.65);
+      const r = 19 + k * 90;
+      ctx.save();
+      ctx.scale(1, 0.42);
+      for (let i = 0; i < 2; i++) {
+        ribbon(r, p + i * Math.PI, 2.9, 13 * (1 - p), "#7731dd");
+        ribbon(r, p + i * Math.PI, 2.88, 4.5 * (1 - p), "#f9eaff");
+      }
+      ctx.restore();
+      // 落雷后的扇形裂纹，随原命中特效一起消退。
+      for (let i = 0; i < (LOW_POWER_DEVICE ? 6 : 11); i++) {
+        const a = i * 2.4 + 0.29;
+        const dx = Math.cos(a), dy = Math.sin(a) * 0.74;
+        const d = (0.68 + Math.sin(i * 47) * 0.34) * r;
+        const x = dx * d, y = dy * d;
+        if (i % 2 === 0) arc(dx * 14, dy * 14, x, y, 4, i, 1.3);
+        const h = 22 * Math.sin(p * Math.PI) * (1 + i % 3);
+        shard(x, y - h, a + p * 3.8, 5 + i % 4 * 2, 2.8, ink);
+        shard(x, y - h - 1, a + p * 3.8, 5 + i % 4 * 2, 0.85, "#ddaaff");
+      }
+    }
+
+    function ring(e, p) {
+      ctx.translate(e.x, e.y);
+      ctx.lineJoin = "bevel";
+      if (e.kakarotFx === "awaken") awaken(p);
+      else if (e.kakarotFx === "depart") depart(e, p);
+      else impact(p);
+    }
+
+    function death(e, p) {
+      const s = 1 - p;
+      const h = e.y - e.points[0].y;
+      ctx.translate(e.x, e.y);
+      ctx.lineJoin = "bevel";
+      // 复用游戏已有的落雷点列，第一帧即贯通命中位置。
+      const beam = ctx.createLinearGradient(0, -h, 0, 0);
+      beam.addColorStop(0, "rgba(120,42,255,0)");
+      beam.addColorStop(0.65, "rgba(136,55,255,0.38)");
+      beam.addColorStop(1, "#e4adff");
+      ctx.beginPath();
+      ctx.moveTo(-34 * s, -h);
+      ctx.lineTo(34 * s, -h);
+      ctx.lineTo(9 * s, 0);
+      ctx.lineTo(-9 * s, 0);
+      ctx.fillStyle = beam;
+      ctx.fill();
+      const trace = (points, width) => {
+        ctx.beginPath();
+        points.forEach((v, i) => {
+          if (!i) ctx.moveTo(v.x - e.x, v.y - e.y);
+          else ctx.lineTo(v.x - e.x, v.y - e.y);
+        });
+        stroke("#57219a", width * 3.5);
+        stroke("#b465ff", width * 2.1);
+        stroke(white, width);
+      };
+      e.branches.forEach(points => trace(points, 1.35 * s + 0.15));
+      ctx.shadowBlur = LOW_POWER_DEVICE ? 6 : 14;
+      ctx.shadowColor = "#ad44ff";
+      trace(e.points, 1.4 + 4 * s);
+      ctx.shadowBlur = 0;
+      for (const side of [-1, 1]) {
+        const a = -Math.PI / 2 + side * (0.52 + p * 0.14);
+        const len = Math.min(h + 30, 105 + p * 37);
+        shard(0, 0, a, len, 12 * s, ink);
+        shard(0, 0, a, len * 1.06, 6.4 * s, "#9f43fc");
+        shard(0, 0, a, len, 2.5 * s, white);
+        if (!LOW_POWER_DEVICE) {
+          const y = Math.min(h, 154);
+          arc(0, 0, 33 * side, -y, 10, side + p * 4, 1.45);
+          shard(16 * side, -y * 0.46, -1.57, y * 0.68, 1.6 * s, "#f8cdff");
+        }
+      }
+      ctx.globalCompositeOperation = "lighter";
+      glow(0, -8, 64, "#ad58ff", 0.88 * s);
+      flare(0, -4, 37 * s, -0.08);
+    }
+
+    return { angle, sweep, mantle, charge, trail, ring, death };
+  })();
+
   function drawKakarotWeapon(fighter, radius, t) {
     const weapon = weaponPortraits.get(fighter.template.id);
     if (!weapon?.complete || !weapon.naturalWidth) return;
-    const height = radius * 3.1;
+    const swing = fighter.kakarotSweep;
+    const swinging = swing?.life > 0 && effects.includes(swing);
+    const height = swinging ? Math.min(radius * 3.1, swing.range - radius * 0.64) : radius * 3.1;
     const width = height * (weapon.naturalWidth / weapon.naturalHeight);
     const restAngle = 0.42 + Math.sin(t * 1.8) * 0.025 + (fighter.overclock > 0 ? -0.16 : 0);
     const drawWeapon = (angle, alpha) => {
       ctx.save();
-      ctx.translate(radius * 0.88, -radius * 0.08);
-      ctx.rotate(angle);
+      if (swinging) {
+        ctx.rotate(angle);
+        ctx.translate(0, -(radius * 0.64 + height * 0.42));
+      } else {
+        ctx.translate(radius * 0.88, -radius * 0.08);
+        ctx.rotate(angle);
+      }
       ctx.globalAlpha = alpha;
-      ctx.shadowColor = fighter.overclock > 0 ? "#79fff3" : "#6bdbe1";
+      ctx.shadowColor = fighter.overclock > 0 ? "#b871ff" : "#a9dfff";
       ctx.shadowBlur = fighter.overclock > 0 ? 22 : 12;
       ctx.drawImage(weapon, -width / 2, -height * 0.58, width, height);
       ctx.restore();
     };
-    if (fighter.weaponSwing > 0) {
-      const progress = 1 - fighter.weaponSwing / fighter.weaponSwingMax;
-      for (let trail = 3; trail >= 1; trail -= 1) {
-        const trailProgress = Math.max(0, progress - trail * 0.1);
-        drawWeapon(-2.2 + trailProgress * Math.PI * 1.75, 0.1 + (3 - trail) * 0.08);
+    if (swinging) {
+      const progress = clamp(1 - swing.life / swing.maxLife, 0, 1);
+      for (let trail = LOW_POWER_DEVICE ? 1 : 3; trail >= 1; trail -= 1) {
+        const trailProgress = Math.max(0, progress - trail * 0.052);
+        drawWeapon(kakarotVfx.angle(trailProgress) + Math.PI / 2, 0.07 + (3 - trail) * 0.06);
       }
-      drawWeapon(-2.2 + progress * Math.PI * 1.75, 1);
+      drawWeapon(kakarotVfx.angle(progress) + Math.PI / 2, 1);
     } else {
       drawWeapon(restAngle, 1);
     }
@@ -12990,11 +13347,14 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
-      const isFront = ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
+      const kakarotSweep = effect.type === "sweep" && effect.fighter?.template.id === "kakarot-test";
+      const isFront = kakarotSweep || Boolean(effect.kakarotFx) || ["impact", "lightning", "deathSentenceLightning", "shield", "brantAnchorImpact", "jellySlash", "dreamBreak", "ankoFireExplosion", "blackFlameShockwave", "conductiveBolt"].includes(effect.type);
       if (isFront !== front) return;
       ctx.save();
       ctx.globalAlpha = alpha;
-      if (effect.type === "ring") {
+      if (effect.kakarotFx) {
+        kakarotVfx.ring(effect, 1 - alpha);
+      } else if (effect.type === "ring") {
         ctx.globalCompositeOperation = "lighter";
         ctx.strokeStyle = effect.color;
         ctx.lineWidth = Math.max(0.5, effect.width * alpha);
@@ -13093,62 +13453,7 @@
         ctx.arc(0, 0, effect.radius * 0.24, 0, Math.PI * 2);
         ctx.fill();
       } else if (effect.type === "deathSentenceLightning") {
-        const progress = 1 - alpha;
-        const reveal = clamp(0.48 + progress * 3.4, 0, 1);
-        const visibleCount = Math.max(2, Math.ceil(effect.points.length * reveal));
-        const visiblePoints = effect.points.slice(0, visibleCount);
-        const visibleEndY = visiblePoints[visiblePoints.length - 1]?.y ?? effect.points[0].y;
-
-        ctx.globalCompositeOperation = "source-over";
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 30;
-
-        effect.branches.forEach((branch) => {
-          if (branch[0].y > visibleEndY) return;
-          ctx.beginPath();
-          branch.forEach((point, index) => {
-            if (index === 0) ctx.moveTo(point.x, point.y);
-            else ctx.lineTo(point.x, point.y);
-          });
-          ctx.strokeStyle = colorWithAlpha("#8f42ff", 0.72);
-          ctx.lineWidth = 4;
-          ctx.stroke();
-          ctx.strokeStyle = colorWithAlpha("#dfb8ff", 0.58);
-          ctx.lineWidth = 1.35;
-          ctx.stroke();
-        });
-
-        ctx.beginPath();
-        visiblePoints.forEach((point, index) => {
-          if (index === 0) ctx.moveTo(point.x, point.y);
-          else ctx.lineTo(point.x, point.y);
-        });
-        ctx.strokeStyle = colorWithAlpha("#9c4dff", 0.86);
-        ctx.lineWidth = 10;
-        ctx.stroke();
-        ctx.strokeStyle = colorWithAlpha("#d6aeff", 0.9);
-        ctx.lineWidth = 3.4;
-        ctx.stroke();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = "rgba(255, 247, 255, 0.88)";
-        ctx.lineWidth = 1.15;
-        ctx.stroke();
-
-        if (reveal > 0.82) {
-          ctx.globalCompositeOperation = "lighter";
-          ctx.shadowBlur = 18;
-          const impactRadius = 34;
-          const impact = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, impactRadius);
-          impact.addColorStop(0, `rgba(255, 246, 255, ${alpha * 0.72})`);
-          impact.addColorStop(0.24, `rgba(191, 119, 255, ${alpha * 0.5})`);
-          impact.addColorStop(1, "rgba(105, 44, 178, 0)");
-          ctx.fillStyle = impact;
-          ctx.beginPath();
-          ctx.arc(effect.x, effect.y, impactRadius, 0, Math.PI * 2);
-          ctx.fill();
-        }
+        kakarotVfx.death(effect, 1 - alpha);
       } else if (effect.type === "lightning") {
         ctx.globalCompositeOperation = "lighter";
         ctx.shadowColor = effect.color;
@@ -14076,6 +14381,8 @@
           );
           ctx.stroke();
         }
+      } else if (kakarotSweep) {
+        kakarotVfx.sweep(effect, 1 - alpha);
       } else if (effect.type === "sweep") {
         if (!effect.fighter) return;
         const progress = 1 - alpha;
