@@ -9189,7 +9189,7 @@
     const effect = { x: fighter.x, y: fighter.y, angle: 0, tier: fighter.aemeath.tier,
       ...options, type: "aemeath", fighter, kind, life: duration, maxLife: duration };
     effects.push(effect);
-    if (kind === "slash" || kind === "thrust") fighter.aemeath.weaponFx = effect;
+    if (kind !== "hit" && kind !== "attune") fighter.aemeath.weaponFx = effect;
   }
 
   function updateAemeathEffect(effect, dt) {
@@ -9206,6 +9206,26 @@
       if (effect.kind === "rebirth" && model.form === "mech") age = Math.max(5, age);
     }
     return Math.max(0, effect.maxLife - age);
+  }
+
+  function drawAemeathMech(fighter, mechImage, idleTime) {
+    const pilot = fighter.aemeath;
+    const cast = state === "playing" ? pilot.cast : null;
+    const weaponFx = pilot.weaponFx;
+    // Keep the recovery pose after combat resolves. A busy arena can evict decorative effects mid-cast.
+    const effect = weaponFx?.life > 0 && !weaponFx.cast?.cancelled && effects.includes(weaponFx) ? weaponFx : null;
+    const kind = cast?.type || effect?.kind || (pilot.brake > 0 ? "brake" : "idle");
+    const pose = cast || effect;
+    let t = cast?.age ?? (effect ? effect.maxLife - effect.life : idleTime);
+    if (kind === "rebirth") t = Math.max(fighter.template.aemeath.reviveDelay, t);
+    if (kind === "brake" && pilot.brake > 0) t = fighter.template.aemeath.brakeDuration - pilot.brake;
+    const vx = fighter.vx || pilot.hold?.vx || Math.cos(pilot.resumeAngle);
+    window.AemeathVFX.glintActor(ctx, { mech: mechImage }, {
+      kind, t, bodyScale: fighter.r / 54, unit: CELL_SIZE,
+      angle: pose?.angle ?? 0, facing: vx < 0 ? -1 : 1,
+      originX: pose ? pose.x - fighter.x : 0,
+      originY: pose ? pose.y - fighter.y : 0
+    });
   }
 
   function drawAemeathEffect(effect, background) {
@@ -9225,12 +9245,11 @@
     } else {
       fx.draw(ctx, aemeathArt, { kind, x, y, t, angle: effect.angle, tier: effect.tier, ports: effect.ports,
         unit: CELL_SIZE, layer: background ? "back" : "front" });
-      if (!background && fighter.hp > 0 && fighter.aemeath.weaponFx === effect) {
+      if (!background && kind === "thrust" && fighter.hp > 0 && fighter.aemeath.weaponFx === effect) {
         const sword = weaponPortraits.get("aemeath");
         if (sword?.naturalWidth) {
           // The thrust marks its original hit line while the held blade travels with the pilot.
-          const weaponOrigin = kind === "thrust" ? fighter : effect;
-          ctx.translate(weaponOrigin.x, weaponOrigin.y);
+          ctx.translate(fighter.x, fighter.y);
           ctx.rotate(effect.angle);
           ctx.scale(CELL_SIZE / 64, CELL_SIZE / 64);
           fx.weapon(ctx, { sword }, kind, t);
@@ -16459,9 +16478,13 @@
     const mechImage = fighter.aemeath?.form === "mech" && fighterPortraits.get("aemeath:alt");
     if (mechImage?.naturalWidth && window.AemeathVFX) {
       ctx.save();
-      const scale = radius / 54;
-      ctx.scale(scale, scale);
-      window.AemeathVFX.mech(ctx, { mech: mechImage }, t, fighter.aemeath.cast?.type === "wings" ? 1 : 0.35);
+      if (fighter.hp > 0) {
+        ctx.rotate(-clamp(fighter.tilt, -0.13, 0.13));
+        drawAemeathMech(fighter, mechImage, t);
+      } else {
+        ctx.scale(radius / 54, radius / 54);
+        window.AemeathVFX.mech(ctx, { mech: mechImage }, t, 0);
+      }
       ctx.restore();
     } else if (portrait?.complete && portrait.naturalWidth > 0) {
       drawFighterPortrait(
@@ -16471,7 +16494,7 @@
         fighter.template.id === "02" && fighter.abyssForm ? "#24152e" : "#d8e4f0"
       );
     }
-    if (fighter.aemeath && window.AemeathVFX) {
+    if (fighter.aemeath?.form === "human" && window.AemeathVFX) {
       const weapon = weaponPortraits.get("aemeath");
       const swing = fighter.aemeath.weaponFx;
       if (weapon?.naturalWidth && !(swing?.life > 0 && !swing.cast?.cancelled && effects.includes(swing))) {
@@ -21076,7 +21099,7 @@
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;
-    script.src = "assets/aemeath/fx.js";
+    script.src = "assets/aemeath/fx.js?v=a89115d4537a";
     script.onload = () => { if (manualPaused) draw(); };
     script.onerror = () => { script.remove(); aemeathVisualScript = null; };
     document.head.append(script);

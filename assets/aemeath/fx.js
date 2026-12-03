@@ -55,6 +55,171 @@ function mech(c,A,t,open=0,tilt=0){
  }
  c.drawImage(A.mech,-71,-72,142,142);star(c,0,-4,4.5+1.8*sin(t*6),snow,1,.1,1.32);c.restore()
 }
+// 机兵专属「星翎」 • local (0,0) = suspension point. The crystal wings move independently.
+function glintLance(c,t=0,spread=.2,glow=1){
+ const p=sat(spread),blink=.5+.5*cos(t*6.283),outer='#151932',steel='#3d497b',ice='#e1edff',opal='#9ceeff',warm='#ffc594';
+ c.save();c.lineCap='round';c.lineJoin='round';
+ function plate(v,color,edge=outer,w=1.6){relief(c,v,color,edge,w)}
+ function sides(draw){for(const s of [-1,1]){c.save();c.scale(1,s);draw(s);c.restore()}}
+ function flare(x,y,size,a=1){
+  gl(c,x,y,size*1.95,cyan,.62*a);star(c,x,y,size*1.05,mint,.9*a,.05,1.25);
+  star(c,x,y,size*.77,'#ffffff',a,.05,1.26)
+ }
+ // Long facets stay narrow even as the detached vanes spread.
+ gl(c,156,0,110,cyan,glow*(.36+.17*p),.23);
+ gl(c,-92,0,60,'#9688ff',glow*.44,.29);
+ plate([-95,0,-67,-4.1,-27,-3.3,-15,-4,32,-4,65,-6.3,101,0,70,6,31,4,-19,4,-64,4.1],grad(c,0,-5,0,5,['#aac7e2',snow,'#a0afd7','#414871']));
+ poly(c,[-60,-2,-21,-1.2,14,-2,33,0,-29,1.1,-50,0],snow);
+ poly(c,[-23,0,-17,-3.3,17,-3.3,25,0,10,3.4,-15,3.4],steel);
+ line(c,[-17,-1,15,-1,20,0],ice,1.1);
+ for(const i of [-1,1]){at(c,i*19,0);c.scale(i,1);
+  plate([-3,-4,1,-5.3,6,-3.6,3,0,6,3.7,1,5.3,-3,4,0,0],grad(c,0,-5,0,5,[gold,'#c38060',gold]),outer,1);c.restore()}
+ // Rear crystal, with a smaller inverted crest.
+ plate([-140,0,-84,-6.8,-63,-4,-51,0,-68,5,-88,6.4],grad(c,-136,0,-67,0,[snow,opal,'#877dea']),'#33447b',1.3);
+ poly(c,[-138,0,-88,6.3,-68,3.8,-85,.6],'#858fe0');
+ poly(c,[-140,0,-88,-4.1,-72,-.4,-92,1.4],snow);
+ line(c,[-137,0,-86,.8,-79,0],mint,1.5);
+ sides(s=>{
+  plate([-46,.7,-58,5,-69,5,-79,11,-73,4,-89,7,-77,0,-60,-1],steel,outer,1.25);
+  poly(c,[-48,.5,-63,3.1,-72,2.9,-85,6.1,-74,.2,-66,1],ice);
+  poly(c,[-70,4,-80,10.1,-74,2,-62,.9],s<0?opal:pink);
+  plate([-55,5,-66,9,-70,14,-74,9,-82,8,-72,6,-65,3],s<0?ice:'#f6e8ff',outer,1.1);
+  line(c,[-53,1,-62,2,-74,6.5],warm,1.3)
+ });
+ gem(c,-70,0,10,6,outer);gem(c,-70,0,7.4,4.5,amber);gem(c,-70,0,6,3.8,steel);
+ flare(-70,0,4.8+.8*blink);
+ // Split white outer feathers, blue and rose backs. A strip of sky separates each pair.
+ sides(s=>{
+  const cool=s<0,S=cool?opal:'#ffb7d7',M=cool?'#6999e9':'#b478b4';
+  at(c,92,0,-.035+p*.155+sin(t*4+s)*.012);
+  plate([-63,11,-25,12,3,8,39,11,17,18,-9,20,-33,17],grad(c,0,9,0,21,[steel,M,'#d1b4fa']),outer,1.45);
+  poly(c,[-60,11,-15,14,24,11,-7,17,-28,16],S);
+  poly(c,[-55,11,-26,12,10,11,-12,14],snow);
+  plate([-28,11,-12,8,20,8,53,11,25,17,4,24,-24,29,-6,21,3,17,-15,18],grad(c,0,9,0,29,[steel,'#7290cb',ice]),outer,1.4);
+  poly(c,[-22,27,0,19,35,14,12,20,-3,24],snow);
+  poly(c,[-12,24,18,18,36,13,9,15],S);
+  poly(c,[-9,13,7,10,38,11,5,16],outer);
+  line(c,[-11,15,4,13,18,12],warm,1);
+  poly(c,[-23,29,-7,24,15,21,-4,25],S);
+  c.restore()
+ });
+ // The long, luminous central edge.
+ plate([53,0,76,-7,103,-8.6,133,-10.1,178,-7.4,214,-4,244,0,200,5.5,142,10.6,111,9.7,81,6.9],grad(c,80,0,241,0,['#285283','#3f88d8','#77faff','#ffffff']),'#233567',1.85);
+ poly(c,[110,0,146,9.1,201,4.7,244,0,188,1.2,155,.9],'#4077d2');
+ poly(c,[116,-2,147,-8,203,-4.6,244,0,167,-2.3],snow);
+ poly(c,[105,-1,148,-5,218,-2.1,244,0,161,4.2],mint);
+ poly(c,[109,-.5,143,-3,203,-.7,244,0,157,1.5],snow);
+ line(c,[145,8.8,213,3.4,244,0],ice,1.05);
+ sides(s=>{
+  let S=s<0?opal:'#ffcce8';
+  plate([20,2,35,3,52,1,65,3,80,0,102,4,117,2,161,4,184,7,149,10,132,14,102,13,85,9,68,10,47,8],grad(c,0,0,0,12,[iron,'#545793',outer]),outer,1.4);
+  poly(c,[21,2,46,2,63,4,75,3,62,7,47,7],ice);
+  poly(c,[36,4,54,4,63,5,53,7],S);
+  poly(c,[68,6,84,3,112,6,97,10,84,7,72,9],slvr);
+  poly(c,[93,7,106,8,137,6,151,7,120,12,105,12],steel);
+  poly(c,[101,9,121,7,144,5,174,6.8,144,8.6,129,12,111,13,126,9.5],ice);
+  poly(c,[111,13,146,7.4,165,6.8,130,12],S);
+  line(c,[74,6,91,6.5,108,4,133,5.3],warm,1.55);
+  poly(c,[99,8,113,8,126,6,116,9],S);
+  line(c,[143,10,177,7.3,194,5.8],S,1.35)
+ });
+ plate([43,0,62,-3.4,89,-4.8,112,-2,149,0,105,2.8,85,5,66,4],outer,outer,1);
+ poly(c,[49,0,68,-1.9,98,-1,150,0,85,1.8],mint);
+ poly(c,[98,-2,124,-1,157,0,133,.9,96,1.2],snow);
+ // Forehead star repeated at the main junction.
+ plate([56,0,78,-6,84,-14,91,-6,117,0,92,5,84,14,77,6],grad(c,0,-14,0,14,['#fff2ae','#e1905c','#fff5ba']),outer,1.6);
+ poly(c,[66,0,79,-4,84,-11,89,-4,106,0,89,4,84,10,79,4],outer);
+ gem(c,84,0,14,7.4,'#0277a5');gem(c,84,0,10,6,cyan);
+ flare(84,0,8.1+blink*.9);
+ if(glow>0){
+  gl(c,175,0,78,cyan,.26*glow,.135);
+  let u=(t*.78+.32)%1;if(u<0)u++;
+  flare(117+115*u,-4*(1-u),(3+6*p)*sin(PI*u),glow);
+  star(c,151,5,3+blink*2,snow,.92*glow,.14,1.65);
+  star(c,-88,-4,2+1.6*blink,snow,.87*glow,.16,1.54);
+  gl(c,241,0,14,mint,.46*glow);star(c,243,0,1.6+p*4.4,snow,glow,.13,1.43)
+ }
+ c.restore()
+}
+function heldLance(c,t,x,y,a,k,p=0,opacity=1){
+ if(opacity<=0||k<=0)return;at(c,x,y,a,k,opacity);glintLance(c,t,p);c.restore()
+}
+function glintIdle(c,art,t,open=.52,tilt=0,form=1,facing=1){
+ mech(c,art,t,open,tilt);
+ const f=sat(form);
+ c.save();
+ c.scale(facing,1);
+ heldLance(c,t,35,55+2.3*sin(PI*t),-.51+.035*cos(PI*t)+.12*tilt,.665*(.33+.67*f),.14+.09*sin(t*PI),f);
+ c.restore();
+}
+
+// The hand tracks the moving mech. The tip tracks the arc at the original attack position.
+function sweepLance(c,t,angle,facing,tipRadius,originX,originY){
+ const progress=smooth((t-.045)/.39),strike=sin(PI*progress);
+ const wind=smooth((t+.26)/.305),recoil=smooth((t-.435)/.195),back=smooth((t-.63)/.27);
+ const homeX=35*facing,homeY=55+2.3*sin(PI*t);
+ const tilt=-.51+.035*cos(PI*t)+.12*.21*sin(8*t);
+ const homeAngle=facing<0?PI-tilt:tilt;
+ if(t<.63){
+  const tipAngle=angle-PI/2+PI*progress,handAngle=tipAngle-.15*strike;
+  const reach=48+5*strike,side=54-7*strike;
+  const forward=110*smooth((progress-.55)/.45);
+  const handX=reach*cos(handAngle)-side*sin(handAngle)+forward*cos(angle);
+  const handY=reach*sin(handAngle)+side*cos(handAngle)+forward*sin(angle);
+  const dx=originX+tipRadius*cos(tipAngle)-handX;
+  const dy=originY+tipRadius*sin(tipAngle)-handY;
+  const delta=Math.atan2(dy,dx)-homeAngle;
+  const rotation=homeAngle+wind*Math.atan2(sin(delta),cos(delta))+.15*recoil;
+  const length=.665+wind*(Math.hypot(dx,dy)/244-.665);
+  heldLance(c,t,homeX+(handX-homeX)*wind,homeY+(handY-homeY)*wind,rotation,
+    length*(1-.75*recoil),.17+.25*wind+.58*strike,1-recoil);
+ }
+ if(back>0){
+  heldLance(c,t,homeX+facing*22*(1-back),homeY,homeAngle+facing*.26*(1-back),.665*(.25+.75*back),.15,back);
+ }
+}
+
+function glintActor(c,art,{kind='idle',t=0,angle=0,bodyScale=1,unit=64,facing=1,originX=0,originY=0}={}){
+ c.save();
+ c.scale(bodyScale,bodyScale);
+ c.lineCap='round';
+ c.lineJoin='round';
+ switch(kind){
+ case 'rebirth': {
+  const age=Math.max(0,t-5),scale=.69+ease(age/.26)*.31;
+  c.scale(scale,scale);
+  glintIdle(c,art,t,ease(age/.27),0,smooth((age-.12)/.34),facing);
+  break;
+ }
+ case 'brake': {
+  const hit=sat(t/.3);
+  c.scale(1-(1-hit)*.15,1+(1-hit)*.07);
+  c.save();
+  c.rotate(angle);
+  heldLance(c,t,-43,42-5*hit,-2.32-.28*hit,.54+.06*hit,.17);
+  c.restore();
+  mech(c,art,t,.13+.55*smooth((t-2)/.42),-.14*(1-hit));
+  break;
+ }
+ case 'slash': {
+  const strike=sin(PI*smooth((t-.045)/.39));
+  if(art.mech)mech(c,art,t,.66+.34*strike,.21*sin(8*t));
+  sweepLance(c,t,angle,facing,316*unit/(64*bodyScale),originX/bodyScale,originY/bodyScale);
+  break;
+ }
+ case 'wings': {
+  const fade=1-smooth((t-3)/.38);
+  glintIdle(c,art,t,smooth(t/.65)*fade,0,1-smooth((t+.08)/.3)+smooth((t-3)/.34),facing);
+  break;
+ }
+ case 'finish':
+  finish(c,art,t,1);
+  break;
+ default:
+  glintIdle(c,art,t,.52,0,1,facing);
+ }
+ c.restore();
+}
 function halo(c,t,r,col,a){
  at(c,0,0,t*.37,1,a);
  ring(c,r,col,1,.38);for(let i=0;i<8;i++){
@@ -107,7 +272,7 @@ function rebirth(c,A,t,L){
  const after=t-5,phase=sat(t/5),end=1-smooth(after/.86),u=smooth(t/.36);
  if(L===1){
   if(t<0)face(c,A);else if(t<5){at(c,0,0,0,1-.22*u,.91);face(c,A,true);c.restore()}
-  else {at(c,0,0,0,.69+ease(after/.26)*.31);mech(c,A,t,ease(after/.27));c.restore()}
+  else glintActor(c,A,{kind:'rebirth',t})
   return
  }
  if(t<0||t>6.25)return;
@@ -166,7 +331,7 @@ function rebirth(c,A,t,L){
 }
 function brake(c,A,t,L){
  const post=t-2,hit=sat(t/.3),a=(1-smooth(post/.36));
- if(L===1){at(c,0,0,0,1);c.scale(1-(1-hit)*.15*(t>=0),1+(1-hit)*.07*(t>=0));mech(c,A,t,t<0?.9:.13+.55*smooth(post/.42),t<0?.12:-.14*(1-hit));c.restore();return}
+ if(L===1){glintActor(c,A,{kind:'brake',t});return}
  if(t<0||t>2.38)return;
  if(L===0){
   at(c,48,0);gl(c,0,0,114,amber,a*.66,.35,PI/2);line(c,[0,-122,0,122],gold,2,.75*a);
@@ -186,7 +351,7 @@ function band(c,r,a,b,w,col,alpha,twist=0){
 }
 function slash(c,A,t,L){
  let u=smooth((t-.045)/.39),ang=-PI/2+u*PI,tail=-PI/2+PI*smooth((t-.295)/.42),f=1-smooth((t-.37)/.39);
- if(L===1){if(t>-.03&&t<.75)blade(c,A.sword,29*cos(ang),29*sin(ang),ang,134+77*sin(u*PI),f);if(A.mech)mech(c,A,t,.66+.34*sin(PI*u),.21*sin(t*8));return}
+ if(L===1){glintActor(c,A,{kind:'slash',t});return}
  if(t<0||t>.97)return;
  if(L===0){
   const g=c.createRadialGradient(0,0,0,0,0,320);g.addColorStop(0,blue+'00');g.addColorStop(.65,blue+'18');g.addColorStop(1,mint+'55');
@@ -197,7 +362,7 @@ function slash(c,A,t,L){
   band(c,318,tail,ang,83,blue,.78*f,-58);band(c,319,tail,ang,32,cyan,.95*f,-7);band(c,316,tail+.02,ang,13,snow,.97*f,-3);
   band(c,268,tail,ang,14,pink,.92*f,-68);band(c,283,tail,ang,3,gold,f,-65);
   for(let j=0;j<10;j++){const r=181+hash(j+6)*134;band(c,r,tail+(ang-tail)*hash(j)*.46,ang,1+hash(j+16)*4,j%2?mint:pink,f*.77,-45)}
-  at(c,0,0,ang);gl(c,220,0,164,cyan,.75*f,.29);poly(c,[34,0,206,-14,320,0,220,12],mint,f);poly(c,[77,0,244,-6,319,0,189,5],snow,f);star(c,308,0,32*f,snow,1,0,1.51);c.restore();c.restore()
+  at(c,0,0,ang);gl(c,220,0,145,cyan,.55*f,.29);star(c,316,0,21*f,snow,.82,0,1.51);c.restore();c.restore()
  }else{for(let j=0;j<44;j++){const q=hash(j)*PI-PI/2,z=sat((t-.1-hash(j)*.31)/.54);if(z<=0||z>=1)continue;
   const r=225+hash(j+2)*87+37*ease(z);at(c,r*cos(q),r*sin(q),q+PI/2,1,1-z);if(j%5)gem(c,0,0,3+hash(j+12)*16,1.65,palette[j%6]);else star(c,0,0,8,snow,.83,.2,1.6);c.restore()
  }}
@@ -233,7 +398,7 @@ function beam(c,dt,len,n){
 function wings(c,A,t,L,n,o){
  const slots=o.ports,delay=o.firstShot??2,done=delay+1;
  const fade=1-smooth((t-done)/.38);
- if(L===1){mech(c,A,t,smooth(t/.65)*fade);return}
+ if(L===1){glintActor(c,A,{kind:'wings',t});return}
  if(t<0||t>done+.55)return;
  if(L===0){
   const k=ease(t/.54)*fade;
@@ -1056,5 +1221,5 @@ function weapon(c,A,kind,t){
  if(kind==='thrust')thrust(c,A,t,1);
  if(kind==='slash')slash(c,A,t,1)
 }
-root.AemeathVFX={draw,hit,weapon,blade,mech};
+root.AemeathVFX={draw,hit,weapon,blade,mech,glintActor};
 })(typeof window==='undefined'?globalThis:window);
