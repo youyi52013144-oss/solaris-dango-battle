@@ -1303,6 +1303,7 @@
   let vortexSequence = 0;
   let windFields = [];
   let windWaves = [];
+  const windPushVisuals = new Map();
   let windSequence = 0;
   let verinaPlants = [];
   let verinaPlantSequence = 0;
@@ -2416,6 +2417,7 @@
     vortexSequence = 0;
     windFields = [];
     windWaves = [];
+    windPushVisuals.clear();
     windSequence = 0;
     verinaPlants = [];
     verinaPlantSequence = 0;
@@ -4378,11 +4380,12 @@
       type: "shield",
       fighter,
       life: 0.65,
+      ...(fighter.template.id === "03" ? { jxFx: "gather" } : {}),
       maxLife: 0.65,
       color
     });
-    spawnDamageText(fighter.x, fighter.y - fighter.r, `${Math.round(amount)} 护盾`, color, true);
-    spawnBurst(fighter.x, fighter.y, fighter.template.id === "04" ? "#9f508d" : color, 22, 190);
+    spawnDamageText(fighter.x, fighter.y - fighter.r, `${Math.round(amount)} 护盾`, color, true, fighter.template.id === "03");
+    spawnBurst(fighter.x, fighter.y, fighter.template.id === "04" ? "#9f508d" : color, 22, 190, fighter.template.id === "03" ? "jxPearl" : undefined);
     if (fighter.template.id === "04") spawnBurst(fighter.x, fighter.y, "#e58d9d", 12, 125);
   }
 
@@ -4429,6 +4432,7 @@
       sparkClock: 0
     });
     effects.push({
+      jxFx: "open",
       type: "ring",
       x: owner.x,
       y: owner.y,
@@ -4465,7 +4469,8 @@
           life: 0.35,
           maxLife: 0.35,
           size: random(1.2, 2.8),
-          color: "#b9f3a4"
+          color: "#b9f3a4",
+          type: "jxLeaf"
         });
       }
 
@@ -4503,6 +4508,7 @@
       playAttackVoice(field.owner, "jianxinWindBurst");
       effects.push({
         type: "windBurst",
+        jxFx: "burst",
         x: field.x,
         y: field.y,
         radius: field.radius,
@@ -4510,7 +4516,7 @@
         maxLife: 0.7,
         color: "#b9f3a4"
       });
-      spawnBurst(field.x, field.y, "#d8ffca", 44, 340);
+      spawnBurst(field.x, field.y, "#d8ffca", 44, 340, "jxLeaf");
       screenShake = Math.max(screenShake, 8);
       announce(`${field.owner.template.name} · 风场爆裂`, "#d8ffca", 1);
       addLog(`${field.owner.template.name} 的风场爆炸，造成 ${field.owner.template.windFieldDamage} 点范围伤害。`, "ability");
@@ -4539,11 +4545,12 @@
       fighter.hp = Math.max(1, fighter.hp - fighter.template.ultimateShieldCost);
       fighter.shield += fighter.template.ultimateShieldGain;
       fighter.maxShield = Math.max(fighter.maxShield, fighter.shield);
-      spawnDamageText(fighter.x, fighter.y - fighter.r, `−${fighter.template.ultimateShieldCost} 生命`, "#ff9b9b");
+      spawnDamageText(fighter.x, fighter.y - fighter.r, `${fighter.template.ultimateShieldCost} 生命`, "#ff9b9b", false, true);
       effects.push({
         type: "shield",
         fighter,
         life: 0.7,
+        jxFx: "gather",
         maxLife: 0.7,
         color: "#d8ffca"
       });
@@ -4588,13 +4595,14 @@
     effects.push({
       type: "shieldBreak",
       x: fighter.x,
+      jxFx: "convert",
       y: fighter.y,
       radius: fighter.r + 18,
       life: 0.65,
       maxLife: 0.65,
       color: "#b9f3a4"
     });
-    spawnBurst(fighter.x, fighter.y, "#d8ffca", 52, 360);
+    spawnBurst(fighter.x, fighter.y, "#d8ffca", 52, 360, "jxLeaf");
     const target = nearestOpponent(fighter);
     const angle = target
       ? Math.atan2(target.y - fighter.y, target.x - fighter.x)
@@ -4616,6 +4624,7 @@
       stun: fighter.template.windWaveStun
     });
     effects.push({
+      jxFx: "release", jxAngle: angle,
       type: "ring",
       x: fighter.x,
       y: fighter.y,
@@ -4712,6 +4721,7 @@
         }
         if (target.hp > 0) {
           startWindKnockback(target, wave.angle, wave.stun, wave.speed);
+          jianxinVfx.contact(wave, target);
           announce(`${target.template.name} 被风波击退并眩晕`, "#d8ffca", 0.9);
           addLog(`${target.template.name} 被涤罪心渊击退至墙边，眩晕 1 秒。`, "ability");
         }
@@ -8170,7 +8180,8 @@
           target.y,
           target.template.id === "04" ? "#9f508d" : "#b9f3a4",
           target.shield === 0 ? 22 : 9,
-          target.shield === 0 ? 230 : 130
+          target.shield === 0 ? 230 : 130,
+          target.template.id === "03" ? "jxPearl" : undefined
         );
         if (target.template.id === "04") {
           spawnBurst(target.x, target.y, "#e58d9d", target.shield === 0 ? 14 : 6, 115);
@@ -8180,6 +8191,7 @@
         effects.push({
           type: "shieldBreak",
           x: target.x,
+          ...(target.template.id === "03" ? { jxFx: "shatter" } : {}),
           y: target.y,
           radius: target.r + 12,
           life: 0.55,
@@ -8217,7 +8229,7 @@
       spawnEnergyGain(source, recovery);
     }
     if (finalAmount > 0 && !options.noText) {
-      spawnDamageText(target.x, target.y - target.r, Math.round(finalAmount), options.color || source?.template.color || "#ffffff");
+      spawnDamageText(target.x, target.y - target.r, Math.round(finalAmount), options.color || source?.template.color || "#ffffff", false, source?.template.id === "03");
     }
     if (absorbed > 0 && !options.noText) {
       floatingTexts.push({
@@ -9281,17 +9293,18 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" ? { type: style } : {}),
+        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" ? { type: style } : {}),
         color
       });
     }
   }
 
-  function spawnDamageText(x, y, value, color, positive = false) {
+  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false) {
     floatingTexts.push({
       x,
       y,
       text: `${positive ? "" : "−"}${value}`,
+      ...(jxLabel ? { jxLabel } : {}),
       color,
       life: 0.82,
       maxLife: 0.82,
@@ -9376,6 +9389,7 @@
     drawConductiveHooks();
     drawProjectiles();
     drawCantarellaUmbrellas();
+    drawWindWaves();
     drawEffects(true);
     getActiveFighters().forEach((fighter, index) => {
       if (!fighter.jinhsiAirborne && (fighter.hp > 0 || (voicePauseActive && voiceFocusFighter === fighter))) {
@@ -9386,7 +9400,7 @@
     drawWandererKnives();
     drawPendingBlackSlams();
     drawParticles();
-    drawWindWaves();
+    jianxinVfx.follow();
     drawEffects(false);
     drawSigrikaImpact();
     drawFloatingTexts();
@@ -11651,73 +11665,555 @@
     craters.forEach(ankoVfx.crater);
   }
 
-  function drawWindFields() {
-    windFields.forEach((field) => {
-      const pulse = 1 + Math.sin(visualTime * 3.4 + field.phase) * 0.035;
-      const fade = clamp(field.life / 0.7, 0, 1);
-      ctx.save();
-      ctx.translate(field.x, field.y);
-      ctx.globalAlpha = fade;
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(0, 0, 3, 0, 0, field.radius * 1.08);
-      glow.addColorStop(0, "rgba(217,255,204,0.09)");
-      glow.addColorStop(0.62, "rgba(155,220,130,0.08)");
-      glow.addColorStop(0.94, "rgba(155,220,130,0.18)");
-      glow.addColorStop(1, "rgba(155,220,130,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, field.radius * 1.08, 0, Math.PI * 2);
+  // 03 · 鉴心。绘制只读现有风场、护盾、蓄力与风波，笔触不消耗战斗随机数。
+  const jianxinVfx = (() => {
+    const pi = Math.PI, tau = pi * 2;
+    const ink = "#081921", deep = "#0c3e45", teal = "#289e96", jade = "#84f0d0";
+    const pearl = "#eefffa", mist = "#bdffec", gold = "#f1d99a";
+    const unit = v => clamp(v, 0, 1);
+    const out = v => 1 - (1 - unit(v)) ** 3;
+    const detail = (full, low) => LOW_POWER_DEVICE ? low : full;
+    const tint = colorWithAlpha;
+
+    function fill(color) {
+      ctx.fillStyle = color;
       ctx.fill();
-      ctx.strokeStyle = "rgba(190,245,168,0.45)";
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([9, 8]);
-      ctx.lineDashOffset = -visualTime * 22;
-      ctx.beginPath();
-      ctx.arc(0, 0, field.radius * pulse, 0, Math.PI * 2);
+    }
+
+    function stroke(color, width) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
       ctx.stroke();
-      ctx.setLineDash([]);
-      for (let i = 0; i < 3; i += 1) {
-        const start = visualTime * (1.5 + i * 0.24) + i * 2.1;
-        ctx.strokeStyle = `rgba(190,245,168,${0.26 - i * 0.05})`;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, field.radius * (0.34 + i * 0.2), start, start + Math.PI * 1.35);
-        ctx.stroke();
+    }
+
+    function disc(x, y, r, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, tau);
+      fill(color);
+    }
+
+    function arc(r, a, span, color, width) {
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a, a + span);
+      stroke(color, width);
+    }
+
+    function haze(x, y, r, color, amount) {
+      if (r <= 0.1 || amount <= 0) return;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, tint(color, unit(amount)));
+      g.addColorStop(1, tint(color, 0));
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+
+    function beam(x, y, a, length, w, color) {
+      const dx = Math.cos(a), dy = Math.sin(a);
+      ctx.beginPath();
+      ctx.moveTo(x - length * dx, y - length * dy);
+      ctx.lineTo(x - w * dy, y + w * dx);
+      ctx.lineTo(x + length * dx, y + length * dy);
+      ctx.lineTo(x + w * dy, y - w * dx);
+      fill(color);
+    }
+
+    function gleam(x, y, r, a = -0.19) {
+      haze(x, y, r, jade, 0.62);
+      beam(x, y, a, r, 0.054 * r, pearl);
+      beam(x, y, a + pi / 2, r * 0.57, 0.051 * r, "#fff4cd");
+    }
+
+    // A tapered wash with separated bristles following the same circular path.
+    function brush(r, a, span, w, color) {
+      if (w <= 0 || span < 0.01) return;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, a, a + span);
+      const n = detail(24, 14);
+      for (let i = n - 1; i >= 0; i--) {
+        const q = i / n, theta = a + span * q;
+        const d = r - w * Math.sin(q * pi) * (0.38 + 1.19 * q);
+        ctx.lineTo(Math.cos(theta) * d, Math.sin(theta) * d);
       }
-      ctx.fillStyle = "rgba(218,255,206,0.62)";
-      ctx.font = "700 7px 'Trebuchet MS'";
+      fill(color);
+    }
+
+    function wash(r, a, span, w, dark) {
+      const base = dark ? ink : pearl;
+      brush(r, a, span, w, tint(base, 0.83));
+      brush(r - w * 0.14, a - 0.21, span * 1.12, w * 0.48, dark ? deep : mist);
+      brush(r + w * 0.04, a + 0.17, span * 0.94, w * 0.13, dark ? "#070f1d" : pearl);
+      brush(r - w * 0.73, a + 0.24, span * 0.86, w * 0.38, tint(base, 0.38));
+      if (LOW_POWER_DEVICE) return;
+      for (let i = 0; i < 4; i++) {
+        const d = r + w * (i * 0.061 + 0.12);
+        arc(d, a + span * (0.16 * i - 0.14), span * (0.59 - 0.085 * i), tint(base, 0.62 - i * 0.1), 0.9 - 0.12 * i);
+      }
+    }
+
+    // The two ink tails meet at the centre. Both eyes remain readable at small sizes.
+    function taiji(r, turn, opacity) {
+      ctx.save();
+      ctx.rotate(turn);
+      ctx.scale(r / 100, r / 100);
+      ctx.globalAlpha *= opacity;
+      for (let side = 0; side < 2; ++side) {
+        const dark = side === 0, color = dark ? ink : pearl;
+        const g = ctx.createLinearGradient(-91, 0, 32, -27);
+        g.addColorStop(0, tint(dark ? deep : jade, 0));
+        g.addColorStop(0.45, tint(dark ? ink : mist, 0.64));
+        g.addColorStop(1, color);
+        ctx.beginPath();
+        ctx.moveTo(-99, 21);
+        ctx.bezierCurveTo(-92, -48, -49, -88, 7, -82);
+        ctx.bezierCurveTo(62, -77, 66, -11, 18, -5);
+        ctx.bezierCurveTo(-14, 0, -33, -35, -3, -50);
+        ctx.bezierCurveTo(-32, -61, -76, -38, -99, 21);
+        fill(g);
+        ctx.beginPath();
+        ctx.moveTo(-101, 12);
+        ctx.bezierCurveTo(-80, -101, 54, -120, 51, -34);
+        ctx.bezierCurveTo(44, -106, -72, -93, -101, 12);
+        fill(color);
+        ctx.beginPath();
+        ctx.moveTo(-83, 8);
+        ctx.bezierCurveTo(-56, -52, -23, -43, -24, -42);
+        ctx.quadraticCurveTo(-59, -34, -83, 8);
+        fill(tint(color, 0.67));
+        ctx.beginPath();
+        ctx.moveTo(-87, 23);
+        ctx.bezierCurveTo(-61, -49, 0, -32, 7, -6);
+        stroke(tint(dark ? jade : pearl, 0.75), 0.73);
+        if (dark) haze(13, -35, 21, "#67fff2", 0.6);
+        disc(13, -35, 8.1, dark ? pearl : ink);
+        disc(11, -37, 3.7, dark ? "#ffffff" : deep);
+        for (let i = 0; i < detail(11, 5); i++) {
+          const a = 3.03 + i * 0.121;
+          const d = 91 + 8 * Math.sin(i * 7.81);
+          const x = d * Math.cos(a), y = d * Math.sin(a);
+          beam(x, y, a + 1.16, 2.5 + 4 * (i % 3), 0.52 + (i % 4) * 0.19, color);
+          disc(x - 3, y + 2, 0.56 + i % 3 * 0.56, color);
+        }
+        ctx.rotate(pi);
+      }
+      ctx.restore();
+    }
+
+    function leaf(x, y, a, size, dark) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(size, size);
+      ctx.beginPath();
+      ctx.moveTo(-0.66, 0.22);
+      ctx.quadraticCurveTo(-0.25, -0.28, 0.64, -0.14);
+      ctx.quadraticCurveTo(0.28, -0.12, 0.08, 0.04);
+      ctx.quadraticCurveTo(-0.16, 0.22, -0.66, 0.22);
+      fill(dark ? ink : "#a5f8d4");
+      ctx.beginPath();
+      ctx.moveTo(-0.6, 0.19);
+      ctx.quadraticCurveTo(-0.13, -0.05, 0.54, -0.14);
+      stroke(dark ? "#469792" : pearl, 0.043);
+      ctx.restore();
+    }
+
+    function pearlOrb(x, y, r, pale) {
+      ctx.save();
+      ctx.translate(x, y);
+      haze(0, 0, 2.35 * r, "#74ffe3", 0.53);
+      const g = ctx.createRadialGradient(-0.34 * r, -0.39 * r, 0, 0, 0, r);
+      g.addColorStop(0, pale ? pearl : "#86dacc");
+      g.addColorStop(0.42, pale ? "#bbffeb" : "#235d63");
+      g.addColorStop(0.81, pale ? "#71ccbb" : "#112f3c");
+      g.addColorStop(1, "#c4fff0");
+      disc(0, 0, r, g);
+      arc(r, 0, tau, mist, 1.12);
+      arc(r * 0.77, -2.83, 1.39, pearl, 1.33);
+      arc(r * 0.69, 0.31, 0.92, jade, 0.88);
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.7, r * 0.12);
+      ctx.bezierCurveTo(-r * 0.05, -r * 0.55, r * 0.18, r * 0.69, r * 0.68, -r * 0.1);
+      stroke(tint(pearl, 0.56), 0.78);
+      ctx.restore();
+    }
+
+    function field(f) {
+      const r = f.radius, age = f.maxLife - f.life;
+      const enter = out(age / 0.52), focus = 1 - unit(f.life / 0.78);
+      const a = f.phase + 0.74 * age + focus * focus * 1.37;
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      // The boundary is fixed even while ink spirals inward in the last second.
+      const g = ctx.createRadialGradient(0, 0, 0, 0, 0, r);
+      g.addColorStop(0, "rgba(134,250,217,0.2)");
+      g.addColorStop(0.38, "rgba(11,78,78,0.18)");
+      g.addColorStop(0.84, "rgba(10,54,60,0.31)");
+      g.addColorStop(1, "rgba(109,242,199,0.24)");
+      disc(0, 0, r, g);
+      arc(r, 0, tau, tint(jade, 0.83), 1.64);
+      arc(r - 4.3, 0, tau, tint(deep, 0.67), 1);
+      const remaining = unit(f.life / f.maxLife);
+      arc(r - 4.3, -pi / 2, tau * remaining, gold, 1.35);
+      const hand = -pi / 2 + tau * remaining;
+      gleam(Math.cos(hand) * (r - 4.3), Math.sin(hand) * (r - 4.3), 10, hand);
+      ctx.save();
+      ctx.globalAlpha *= enter;
+      const whorl = r * (0.76 - focus * 0.29) * (0.67 + 0.33 * enter);
+      taiji(whorl, a, 0.64 + focus * 0.29);
+      for (let side = 0; side < 2; ++side) {
+        const angle = a + side * pi + 0.46;
+        wash(r * (0.906 - 0.18 * focus), angle, 2.62, r * 0.072, side === 0);
+        brush(r * (0.957 - 0.096 * focus), angle - 0.09, 1.82, 2.8, side ? mist : jade);
+        arc(r * 0.965, angle + 0.62, 1.23, tint(pearl, 0.61), 0.82);
+      }
+      const n = detail(27, 14);
+      for (let i = 0; i < n; ++i) {
+        const q = (i * 0.618034 + age * (0.32 + 0.05 * (i % 3)) + focus * 0.18) % 1;
+        const theta = i * 2.4 + a + 1.53 * q;
+        const d = r * (0.97 - 0.84 * q) * (1 - 0.39 * focus);
+        const x = Math.cos(theta) * d, y = Math.sin(theta) * d;
+        const k = Math.sin(q * pi);
+        ctx.globalAlpha = enter * k;
+        if (i % 3 === 0) leaf(x, y, theta + 1.91 + 0.32 * Math.sin(age * 3 + i), 8 + (i % 5) * 2.5, i % 2 === 0);
+        else {
+          arc(d, theta - 0.16, 0.16, tint(mist, 0.56), 0.95);
+          disc(x, y, 1.2 + (i % 3) * 0.4, i % 4 ? pearl : gold);
+        }
+      }
+      ctx.restore();
+      // Keep the existing countdown clear of the two fighters at the centre.
+      const y = f.y + r < ARENA_SIZE - BOUNDARY + 12 ? r - 21 : -r + 21;
+      ctx.font = "700 12px 'Trebuchet MS', sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(`${field.life.toFixed(1)}s`, 0, 0);
+      ctx.lineJoin = "round";
+      const label = f.life.toFixed(1) + "s";
+      ctx.strokeStyle = "#12383a";
+      ctx.lineWidth = 3.2;
+      ctx.strokeText(label, 0, y);
+      ctx.fillStyle = focus > 0 ? "#fff0ac" : pearl;
+      ctx.fillText(label, 0, y);
       ctx.restore();
-    });
+    }
+
+    function open(e, p) {
+      const r = e.radius;
+      ctx.translate(e.x, e.y);
+      for (let i = 0; i < 2; i++) {
+        wash(r, 2.74 * p + i * pi, 2.73, 3 + r * 0.072, i === 0);
+        brush(r * 0.88, 3.78 * p + i * pi, 2.42, 1.8, gold);
+      }
+    }
+
+    function burst(e, p) {
+      ctx.translate(e.x, e.y);
+      const q = out(p * 1.73), r = e.radius, d = r * (0.14 + 0.86 * q);
+      haze(0, 0, r, "#70e3ba", 0.34 * (1 - p));
+      arc(r, 0, tau, tint(mist, 0.58), 1.6);
+      taiji(r * (0.39 + 0.59 * q), 1.52 * q, 0.63 * (1 - p));
+      for (let i = 0; i < 2; i++) {
+        wash(d, i * pi + q * 1.84, 2.88, d * (0.21 - 0.14 * p), !i);
+        brush(d * 0.94, i * pi + 0.61 + q * 1.86, 2.82, 2.9, gold);
+      }
+      for (let i = 0; i < detail(30, 16); ++i) {
+        const a = i * 2.4 + p * 0.31, length = d * (0.57 + (i % 6) * 0.08);
+        const x = length * Math.cos(a), y = length * Math.sin(a);
+        beam(x, y, a - 0.32, (1 - p) * r * (0.08 + (i % 4) * 0.043), i % 4 ? 1.13 : 2.18, i % 2 ? ink : pearl);
+        if (i % 3 === 0) leaf(x, y, a - p * 3, 13.5, i % 2);
+      }
+      ctx.scale(1, 0.29);
+      haze(0, 0, d + 35, "#c3fff3", 0.65 * (1 - p));
+      arc(d * 0.97, 0, tau, pearl, 4 * (1 - p) + 0.3);
+    }
+
+    // Charge visuals use the real timer, including pauses and interruptions.
+    function charge(f, r) {
+      const c = f.charge, offensive = c.shieldPath;
+      const p = unit(1 - c.timer / c.maxTimer), close = out((p - 0.73) / 0.27);
+      const spin = p * tau * 1.22 + p * p * 1.74;
+      const elapsed = c.maxTimer - c.timer;
+      const d = r * (3.02 + 0.13 * Math.sin(elapsed * 4) - 1.39 * close);
+      ctx.save();
+      ctx.globalAlpha *= out(p * 7.4);
+      haze(0, 0, d * 1.65, offensive ? "#179c9d" : "#7fefba", 0.35);
+      if (offensive) {
+        taiji(d * 1.4, spin - 0.35, 0.74);
+        wash(d * 1.24, spin, 2.86, 13, true);
+        wash(d * 1.24, spin + pi, 2.86, 13, false);
+        arc(d * 1.29, spin, tau, tint(gold, 0.47), 0.91);
+      } else {
+        // Thin, gathering currents leave the full shield silhouette for actual shield gain.
+        for (let i = 0; i < 3; i++) {
+          const a = i * tau / 3 + spin * 0.74;
+          brush(d * 0.97, a, 1.92, 5, jade);
+          brush(d * 1.04, a - 0.23, 1.73, 1.69, pearl);
+          arc(d * 1.13, a, 1.47, tint(gold, 0.69), 1);
+        }
+      }
+      ctx.save();
+      ctx.translate(0, r * 1.05);
+      ctx.scale(1, 0.23);
+      const ground = r * (1.9 + p * 0.62);
+      arc(ground, 0, tau, tint(mist, 0.72), 1.96);
+      for (const s of [0, pi]) brush(ground * 0.9, spin + s, 2.78, 8, mist);
+      ctx.restore();
+      for (let i = 0; i < detail(20, 11); ++i) {
+        const u = (p * 1.8 + i * 0.618) % 1;
+        const a = i * 2.41 + spin * 0.47 + 0.8 * u;
+        const h = (1 - u) * (d * 1.43 - r) + r;
+        const x = h * Math.cos(a), y = h * Math.sin(a);
+        ctx.save();
+        ctx.globalAlpha *= Math.sin(u * pi);
+        if (i % 4 === 0) leaf(x, y, a + 2.78, 10, offensive && i % 8 === 0);
+        else beam(x, y, a + 2.19, 5.7 + (i % 3), 0.96, i % 3 ? pearl : gold);
+        ctx.restore();
+      }
+      const n = offensive ? 2 : 3;
+      for (let i = 0; i < n; ++i) {
+        const a = i * tau / n + spin - 0.27;
+        const h = d * (offensive ? 1.06 : 0.97);
+        const x = h * Math.cos(a), y = h * Math.sin(a);
+        brush(h, a - 1.1, 1.11, 2.84, pearl);
+        pearlOrb(x, y, r * (0.31 + p * 0.12), offensive && i === 1);
+      }
+      ctx.restore();
+    }
+
+    function progress(f, r) {
+      const q = unit(1 - f.charge.timer / f.charge.maxTimer);
+      const d = r + (f.shield > 0 ? 21 : 14), a = -pi / 2;
+      ctx.save();
+      arc(d, a, tau, "rgba(7,40,45,0.44)", 3);
+      arc(d, a, tau * q, f.charge.shieldPath ? gold : mist, 2.34);
+      gleam(Math.cos(a + tau * q) * d, Math.sin(a + tau * q) * d, 7 + q * 4);
+      ctx.restore();
+    }
+
+    function guard(f, r, t) {
+      const d = r + 12 + 1.4 * Math.sin(t * 3.4);
+      const hit = unit(f.flash * 2);
+      ctx.save();
+      const glass = ctx.createRadialGradient(0, 0, r * 0.94, 0, 0, d);
+      glass.addColorStop(0, "rgba(139,255,222,0)");
+      glass.addColorStop(0.83, tint(jade, 0.17 + hit * 0.28));
+      glass.addColorStop(1, tint(mist, 0.38 + hit * 0.35));
+      disc(0, 0, d, glass);
+      arc(d, 0, tau, tint(mist, 0.48), 0.88);
+      for (let side = 0; side < 2; side++) {
+        ctx.save();
+        ctx.rotate(side * pi + 0.065 * Math.sin(t * 2.8));
+        brush(d + 2, -1.14, 2.04, 7.5 + hit * 4, "#54cdbd");
+        brush(d + 1.63, -1.05, 2, 3.22 + hit, pearl);
+        brush(d - 4.5, -0.95, 1.79, 1.44, jade);
+        arc(d + 3.9, -0.63, 0.91, gold, 0.92);
+        const a = Math.sin(t * 2.8) * 0.56;
+        gleam(d * Math.cos(a), d * Math.sin(a), 6.4 + hit * 7.5, 0.35);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    function gather(e, p) {
+      const f = e.fighter;
+      if (!f || f.hp <= 0 || f.shield <= 0) return;
+      const r = f.r * (2.72 - 1.31 * out(p * 1.38));
+      ctx.translate(f.x, f.y);
+      for (const a of [0, pi]) {
+        brush(r, a - 1.38 - 0.6 * (1 - p), 2.64, 8.9, jade);
+        brush(r + 2.6, a - 1.18 - 0.64 * (1 - p), 2.24, 2.38, pearl);
+      }
+      arc(r + p * 29, -pi * 0.5, tau, gold, 1.64);
+      ctx.save();
+      ctx.translate(0, f.r * 0.72);
+      ctx.scale(1, 0.32);
+      arc(f.r * (1.34 + 1.63 * out(p)), 0, tau, pearl, 2);
+      ctx.restore();
+      for (let i = 0; i < detail(17, 9); ++i) {
+        const a = i * 2.4 + p * 0.5;
+        const h = (f.r + 12) * (1.06 + (i % 4) * 0.33 * (1 - p));
+        disc(h * Math.cos(a), h * Math.sin(a) - p * 12, 0.97 + (i % 3) * 0.62, pearl);
+      }
+    }
+
+    function shatter(e, p) {
+      ctx.translate(e.x, e.y);
+      const k = out(p), d = e.radius;
+      for (let i = 0; i < detail(13, 8); ++i) {
+        const a = i * 2.4, r = d * (1 + k * (0.47 + 0.21 * (i % 5)));
+        const size = (7 + (i % 4) * 2.9) * (1 - p ** 2);
+        ctx.save();
+        ctx.translate(r * Math.cos(a), r * Math.sin(a) + p * p * 14);
+        ctx.rotate(a + 1.36 + p * (i % 3 - 1) * 3.1);
+        ctx.beginPath();
+        ctx.moveTo(-size, size * 0.18);
+        ctx.quadraticCurveTo(-size * 0.19, -size * 0.18, size, 0);
+        ctx.lineTo(size * 0.15, size * 0.44);
+        ctx.closePath();
+        fill(tint(jade, 0.58));
+        stroke(mist, 0.91);
+        ctx.restore();
+      }
+      arc(d * (1 + k * 0.47), 0, tau, tint(pearl, (1 - p) * 0.62), 1.32);
+    }
+
+    function mote(b) {
+      const a = Math.atan2(b.vy, b.vx);
+      if (b.type === "jxLeaf" && b.size > 3.18) {
+        ctx.save();
+        ctx.globalCompositeOperation = "source-over";
+        leaf(b.x, b.y, a + (b.maxLife - b.life) * 4, b.size * 3.38, b.size > 3.85);
+        ctx.restore();
+      } else if (b.size > 3.85) {
+        gleam(b.x, b.y, b.size * 1.97);
+      } else {
+        disc(b.x, b.y, b.size * 0.59, b.size < 2 ? gold : mist);
+      }
+    }
+
+    function release(e, p) {
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.jxAngle);
+      const k = out(p * 1.32), r = 30 + 95 * k;
+      for (let i = 0; i < 2; i++) {
+        ctx.save();
+        ctx.scale(1, i ? -1 : 1);
+        brush(r, -pi + 0.22 + p, pi * 0.86, 8 * (1 - p), i ? ink : pearl);
+        arc(r + 3, -pi + 0.67 + p, pi * 0.72, i ? jade : gold, 1.36);
+        beam(r * 0.77, r * 0.35, -0.16, r * 0.84, 1.9, mist);
+        ctx.restore();
+      }
+    }
+
+    function convert(e, p) {
+      const d = e.radius * (1 - out(p * 1.78)) + 11;
+      ctx.translate(e.x, e.y);
+      if (p < 0.58) {
+        ctx.globalAlpha *= unit(1 - p / 0.58);
+        taiji(1.27 * d, p * 4, 1);
+        arc(d, 0, tau, gold, 1.6);
+        gleam(0, 0, d * 1.96);
+      }
+    }
+
+    function wave(w) {
+      const shape = getWindWaveArcGeometry(w);
+      const r = shape.radius, a = shape.halfAngle, age = w.maxLife - w.life;
+      const power = unit(w.clearedShield / 420);
+      const width = r * (0.072 + 0.089 * power);
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.rotate(w.angle);
+      ctx.translate(shape.centerOffset, 0);
+      ctx.globalAlpha = unit(w.life / 0.55) * (0.67 + 0.33 * power);
+      // The bright leading edge follows the game's collision curve. The ink trails behind it.
+      const band = ctx.createRadialGradient(0, 0, r - 1.54 * width, 0, 0, r);
+      band.addColorStop(0, "rgba(8,43,52,0)");
+      band.addColorStop(0.47, "rgba(7,24,36,0.78)");
+      band.addColorStop(0.72, "#11565d");
+      band.addColorStop(0.93, "#67ead2");
+      band.addColorStop(1, pearl);
+      brush(r, -a, 2 * a, width * 1.32, band);
+      arc(r, -a, a * 2, tint(jade, 0.27), 12);
+      arc(r, -a, a * 2, pearl, 2.9);
+      // Faint tips extend to the lateral limits already tested by isWindWaveContact.
+      for (const s of [-1, 1]) {
+        ctx.save();
+        ctx.scale(1, s);
+        arc(r, a, pi / 2 - a, tint(jade, 0.46), 1.4);
+        brush(r - 3, -0.68, 1.68, width * 0.124, pearl);
+        const roll = 0.14 * Math.sin(age * 4 + s);
+        wash(r - width * 0.32, -0.36 + roll, 1.41, width * 0.27, s > 0);
+        brush(r - width * 0.73, -0.76 + roll, 1.38, 3.5, s > 0 ? gold : mist);
+        brush(r - width * 0.91, -0.42 - roll, 1.2, 6.4, s > 0 ? ink : jade);
+        for (let i = 0; i < detail(22, 11); ++i) {
+          const p = (age * 0.83 + i * 0.618) % 1;
+          const theta = (i * 0.382 % 1) * a + 0.13 * p;
+          const d = r - (0.31 + p * 1.42) * width;
+          const x = d * Math.cos(theta), y = d * Math.sin(theta);
+          ctx.save();
+          ctx.globalAlpha *= Math.sin(pi * p);
+          if (i % 5 === 0) leaf(x, y, theta + 1.89 + age * 1.22, 14.5, i % 2);
+          else {
+            beam(x, y, -0.14, 4.6 + (i % 6) * 4, 0.82 + i % 3 * 0.24, i % 3 ? mist : ink);
+            disc(x + 3, y - 1.6, 1.38, pearl);
+          }
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+      haze(r - 4, 0, width * 1.86, jade, 0.12 + power * 0.51);
+      gleam(r, 0, 7 + 26 * power, 0);
+      ctx.restore();
+    }
+
+    function contact(w, target) {
+      if (target.isPoisonBottle || !target.knockback) return;
+      windPushVisuals.set(target, {
+        motion: target.knockback, angle: w.angle, showImpact: w.damage > 0,
+        started: visualTime, x: target.x, y: target.y
+      });
+    }
+
+    function follow() {
+      for (const [f, hit] of windPushVisuals) {
+        const pushing = f.knockback === hit.motion;
+        const stunned = !f.knockback && hit.motion.timer <= 0 && f.stunned > 0;
+        const age = visualTime - hit.started;
+        const flash = hit.showImpact && age < 0.32;
+        if (f.hp <= 0 || !(pushing || stunned || flash)) {
+          windPushVisuals.delete(f);
+          continue;
+        }
+        const r = f.r || 18;
+        if (flash) {
+          ctx.save();
+          ctx.translate(hit.x, hit.y);
+          ctx.rotate(hit.angle);
+          ctx.globalAlpha = unit(1 - age / 0.32);
+          for (let i = 0; i < 9; i++) {
+            const a = i * 2.4, d = r * (0.52 + age * 5.25);
+            beam(d * Math.cos(a), d * Math.sin(a), a, 11.3, 1.45, i % 3 ? pearl : gold);
+          }
+          ctx.restore();
+        }
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        if (pushing) {
+          ctx.rotate(hit.angle);
+          for (const s of [-1, 1]) {
+            beam(-1.3 * r, s * r * 0.86, -s * 0.14, r, 1.41, mist);
+            beam(-1.6 * r, s * r * 1.11, -s * 0.13, r * 0.72, 0.78, gold);
+          }
+        } else if (stunned) {
+          ctx.translate(0, -r - 10);
+          ctx.globalAlpha = unit(f.stunned * 4);
+          ctx.beginPath();
+          ctx.ellipse(0, 0, r * 0.68, r * 0.17, -0.14, 0, tau);
+          stroke(tint(gold, 0.9), 1.25);
+          for (let i = 0; i < 3; ++i) {
+            const a = visualTime * 6.1 + i * tau / 3;
+            gleam(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.18, 5.5);
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    const layers = { open, burst, gather, shatter, release, convert };
+    function draw(e, p) {
+      ctx.save();
+      ctx.globalAlpha = 1 - p * p;
+      layers[e.jxFx](e, p);
+      ctx.restore();
+    }
+    return { field, wave, contact, follow, draw, charge, progress, guard, mote };
+  })();
+
+  function drawWindFields() {
+    windFields.forEach(jianxinVfx.field);
   }
 
   function drawWindWaves() {
-    windWaves.forEach((wave) => {
-      const alpha = clamp(wave.life / 0.55, 0, 1);
-      const arc = getWindWaveArcGeometry(wave);
-      ctx.save();
-      ctx.translate(wave.x, wave.y);
-      ctx.rotate(wave.angle);
-      ctx.globalCompositeOperation = "lighter";
-      ctx.globalAlpha = alpha;
-      ctx.shadowColor = "#b9f3a4";
-      ctx.shadowBlur = 34;
-      for (let layer = 0; layer < 3; layer += 1) {
-        ctx.strokeStyle = colorWithAlpha(layer === 0 ? "#efffe9" : "#9bdc82", 0.72 - layer * 0.18);
-        ctx.lineWidth = 13 - layer * 3.5;
-        ctx.beginPath();
-        ctx.arc(arc.centerOffset, 0, arc.radius - layer * 2, -arc.halfAngle, arc.halfAngle);
-        ctx.stroke();
-      }
-      ctx.strokeStyle = "rgba(239,255,233,0.86)";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(arc.centerOffset, 0, arc.radius - 6, -arc.halfAngle * 0.93, arc.halfAngle * 0.93);
-      ctx.stroke();
-      ctx.restore();
-    });
+    windWaves.forEach(jianxinVfx.wave);
   }
 
   // 漂泊者·衍射的画面层。只读取既有事件和计时，所有装饰都由几何相位驱动。
@@ -12887,6 +13383,7 @@
     ctx.fill();
     ctx.restore();
 
+    if (fighter.template.id === "03" && fighter.charge) jianxinVfx.charge(fighter, radius);
     if (fighter.conductive) voltVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "08") aeroVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "02" && fighter.abyssForm) havocVfx.mantle(fighter, radius, t);
@@ -13090,28 +13587,10 @@
       ctx.stroke();
     }
 
-    if (fighter.charge) {
-      const progress = 1 - fighter.charge.timer / Math.max(0.001, fighter.charge.maxTimer);
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = "rgba(185,243,164,0.85)";
-      ctx.lineWidth = 3;
-      ctx.shadowColor = "#9bdc82";
-      ctx.shadowBlur = 24;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius + 14, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
-      ctx.stroke();
-      for (let i = 0; i < 3; i += 1) {
-        const angle = t * 2.4 + i * Math.PI * 2 / 3;
-        ctx.globalAlpha = 0.42 + Math.sin(t * 9 + i) * 0.2;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius + 20 + i * 5, angle, angle + Math.PI * 0.62);
-        ctx.stroke();
-      }
-      ctx.restore();
-    }
-
-    if (fighter.shield > 0) {
+    if (fighter.template.id === "03") {
+      if (fighter.charge) jianxinVfx.progress(fighter, radius);
+      if (fighter.shield > 0) jianxinVfx.guard(fighter, radius, t);
+    } else if (fighter.shield > 0) {
       const shieldPulse = 1 + Math.sin(t * 7) * 0.045;
       const brantShield = fighter.template.id === "04";
       const shieldGradient = brantShield
@@ -14757,6 +15236,10 @@
     particles.forEach((particle) => {
       const alpha = clamp(particle.life / particle.maxLife, 0, 1);
       ctx.globalAlpha = alpha;
+      if (particle.type === "jxLeaf" || particle.type === "jxPearl") {
+        jianxinVfx.mote(particle);
+        return;
+      }
       if (particle.type === "volt") {
         voltVfx.mote(particle);
         return;
@@ -15483,6 +15966,12 @@
   function drawEffects(front) {
     effects.forEach((effect) => {
       const alpha = clamp(effect.life / effect.maxLife, 0, 1);
+      // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
+      if (effect.type === "windCharge") return;
+      if (effect.jxFx) {
+        if (front) jianxinVfx.draw(effect, 1 - alpha);
+        return;
+      }
       if (effect.voltFx) {
         voltVfx.draw(effect, 1 - alpha, front);
         return;
@@ -15771,22 +16260,6 @@
         ctx.beginPath();
         ctx.arc(0, 0, effect.radius * 0.95, startAngle, startAngle + sweepAngle);
         ctx.stroke();
-      } else if (effect.type === "windBurst") {
-        const progress = 1 - alpha;
-        ctx.globalCompositeOperation = "lighter";
-        const windGlow = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, effect.radius * (0.75 + progress * 0.35));
-        windGlow.addColorStop(0, colorWithAlpha("#efffe9", alpha * 0.78));
-        windGlow.addColorStop(0.42, colorWithAlpha(effect.color, alpha * 0.36));
-        windGlow.addColorStop(1, colorWithAlpha(effect.color, 0));
-        ctx.fillStyle = windGlow;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.75 + progress * 0.35), 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#d8ffca", alpha * 0.9);
-        ctx.lineWidth = 9 * alpha;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.3 + progress * 0.9), 0, Math.PI * 2);
-        ctx.stroke();
       } else if (effect.type === "shieldBreak") {
         const progress = 1 - alpha;
         ctx.globalCompositeOperation = "lighter";
@@ -15803,17 +16276,6 @@
           ctx.lineTo(effect.x + Math.cos(angle) * outer, effect.y + Math.sin(angle) * outer);
           ctx.stroke();
         }
-      } else if (effect.type === "windCharge") {
-        if (!effect.fighter) return;
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = colorWithAlpha("#d8ffca", alpha * 0.75);
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 9]);
-        ctx.lineDashOffset = -visualTime * 28;
-        ctx.beginPath();
-        ctx.arc(effect.fighter.x, effect.fighter.y, effect.fighter.r + 26, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
       } else if (effect.type === "brantAnchorImpact") {
         const progress = 1 - alpha;
         ctx.translate(effect.x, effect.y);
@@ -16304,7 +16766,15 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.color === "#bc83ff" || text.color === "#e5c0ff") {
+      if (text.jxLabel) {
+        const x = text.x + text.drift * (1 - alpha);
+        const y = Math.max(12, text.y - (text.text.endsWith(" 护盾") ? 21 : 8));
+        ctx.strokeStyle = "#092d32";
+        ctx.lineWidth = 2.6;
+        ctx.strokeText(text.text, x, y);
+        ctx.fillStyle = text.color === "#ff9b9b" ? "#ffb2a6" : "#c5ffe4";
+        ctx.fillText(text.text, x, y);
+      } else if (text.color === "#bc83ff" || text.color === "#e5c0ff") {
         const x = text.x + text.drift * (1 - alpha);
         const y = text.text === "千声回溯" ? Math.max(14, text.y - 28) : text.y;
         ctx.strokeStyle = "#271443";
