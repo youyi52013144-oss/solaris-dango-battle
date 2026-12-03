@@ -5937,6 +5937,7 @@
 
     effects.push({
       type: empowered ? "jinhsiArcSlash" : "jinhsiCircleSlash",
+      jhFx: empowered ? "blade" : "cut", jhX: fighter.x, jhY: fighter.y,
       fighter,
       angle,
       radius: empowered ? arcRadius : circleRadius,
@@ -5959,6 +5960,7 @@
             && Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle))) <= arcHalfAngle
           : targetDistance <= circleRadius + target.r * 0.2;
         if (!inArea) return;
+        const { x: hitX, y: hitY } = target;
         const hpBefore = target.hp;
         const shieldBefore = target.shield;
         const dealt = applyDamage(
@@ -5969,7 +5971,7 @@
           { color: "#ffe39a", melee: true }
         ) || 0;
         if (dealt > 0 || target.hp < hpBefore || target.shield < shieldBefore) dealtAny = true;
-        spawnBurst(target.x, target.y, "#ffe39a", empowered ? 24 : 13, empowered ? 240 : 160);
+        spawnBurst(hitX, hitY, "#ffe39a", empowered ? 24 : 13, empowered ? 240 : 160, "jhScale");
       });
 
     if (dealtAny && state === "playing") {
@@ -6029,6 +6031,7 @@
       resumeY: previousSpeed > 0 ? previousVy / previousSpeed : Math.sin(fallbackAngle)
     });
     effects.push({
+      jhFx: "guide", // 预警由实际引导和等待阶段绘制，打断时同步消失。
       type: "ring",
       x: opponent.x,
       y: opponent.y,
@@ -6112,6 +6115,7 @@
       ));
       effects.push({
         type: "jinhsiPillarImpact",
+        jhFx: "pillar",
         x: skill.x,
         y: skill.y,
         radius: skill.radius,
@@ -6121,13 +6125,14 @@
       });
       let hitAny = false;
       targets.forEach((target) => {
+        const { x: hitX, y: hitY } = target;
         const dealt = applySpecialDamage(target, owner.template.jinhsiSkillDamage, owner, "逐光落柱", {
           color: "#ffe89a"
         });
         if (!dealt) return;
         hitAny = true;
         if (target.hp > 0) target.stunned = Math.max(target.stunned || 0, owner.template.jinhsiSkillStun);
-        spawnBurst(target.x, target.y, "#fff3b0", 20, 230);
+        spawnBurst(hitX, hitY, "#fff3b0", 20, 230, "jhScale");
       });
       if (hitAny) {
         owner.jinhsiRangeBonus += 1;
@@ -6178,6 +6183,7 @@
           }
           announce(`${owner.template.name} · 腾空御龙`, "#fff2a8", 1.2);
           effects.push({
+            jhFx: "lift",
             type: "ring",
             x: owner.x,
             y: owner.y,
@@ -6188,9 +6194,10 @@
             color: "#ffe58c",
             width: 10
           });
-          spawnBurst(owner.x, owner.y, "#fff1a5", 42, 320);
+          spawnBurst(owner.x, owner.y, "#fff1a5", 42, 320, "jhScale");
           effects.push({
             type: "jinhsiDragonAscent",
+            jhFx: "ascent",
             x: owner.x,
             y: owner.y,
             radius: owner.r * 7.5,
@@ -6228,6 +6235,7 @@
       const radius = (owner.template.jinhsiUltimateRadius + owner.jinhsiRangeBonus) * CELL_SIZE;
       effects.push({
         type: "jinhsiDragonImpact",
+        jhFx: "land", jhFlight: { castX: ultimate.castX, castY: ultimate.castY, markerX: owner.x, markerY: owner.y },
         x: owner.x,
         y: owner.y,
         radius,
@@ -6242,10 +6250,11 @@
           && Math.hypot(unit.x - owner.x, unit.y - owner.y) <= radius + unit.r * 0.2
         ))
         .forEach((unit) => {
+          const { x: hitX, y: hitY } = unit;
           applySpecialDamage(unit, owner.template.jinhsiUltimateDamage, owner, "天光龙吟", {
             color: "#ffe48d"
           });
-          spawnBurst(unit.x, unit.y, "#fff4b2", 32, 300);
+          spawnBurst(hitX, hitY, "#fff4b2", 32, 300, "jhScale");
         });
       screenShake = Math.max(screenShake, 15);
       announce(`${owner.template.name} · 光龙坠落`, "#ffeaa0", 1.35);
@@ -8817,7 +8826,8 @@
     for (let i = effects.length - 1; i >= 0; i -= 1) {
       const effect = effects[i];
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
-      if (effect.brFx === "thrust" && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
+      const weaponArc = effect.brFx === "thrust" || effect.jhFx === "cut" || effect.jhFx === "blade";
+      if (weaponArc && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
       if (voicePauseActive && (
         effect.aeroFx === "sweep" || effect.havocFx === "sweep"
         || effect.voltFx === "scythe" || effect.fighter?.kakarotSweep === effect
@@ -9311,7 +9321,7 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" || style === "vnPetal" ? { type: style } : {}),
+        ...(style === "jhScale" || style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" || style === "vnPetal" ? { type: style } : {}),
         color
       });
     }
@@ -9390,7 +9400,7 @@
     ctx.drawImage(arenaLayer, 0, 0, ARENA_SIZE, ARENA_SIZE);
     spectroVfx.world();
     drawHeartSystem();
-    drawJinhsiSystem();
+    jinhsiVfx.world();
     drawCantarellaMirage();
     brantVfx.world();
     verinaVfx.world();
@@ -9424,6 +9434,7 @@
     jianxinVfx.follow();
     drawEffects(false);
     drawSigrikaImpact();
+    jinhsiVfx.countdowns();
     drawFloatingTexts();
     drawVoicePauseEffect();
     ctx.restore();
@@ -11620,109 +11631,649 @@
     });
   }
 
-  function drawJinhsiSystem() {
-    jinhsiSkills.forEach((skill) => {
-      const owner = skill.owner;
-      if (!owner) return;
-      const remaining = skill.phase === "channel"
-        ? owner.template.jinhsiSkillImpactDelay - (owner.template.jinhsiSkillStopTime - skill.timer)
-        : skill.timer;
-      const pulse = 1 + Math.sin(visualTime * 8) * 0.025;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.strokeStyle = "rgba(255, 235, 148, 0.88)";
-      ctx.lineWidth = 3;
-      ctx.shadowColor = "#ffd45f";
-      ctx.shadowBlur = 18;
-      ctx.setLineDash([10, 8]);
-      ctx.lineDashOffset = -visualTime * 28;
+  // 07 · 今汐。盘龙、逐光和落点只读取当前对局及原有特效的时间，不另设战斗计时。
+  const jinhsiVfx = (() => {
+    const pi = Math.PI, tau = 2*pi, sin = Math.sin, cos = Math.cos;
+    const tint = colorWithAlpha, unit = x => clamp(x,0,1);
+    const out = x => 1-(1-unit(x))**3;
+    const smooth = x => { const q = unit(x); return q*q*(3-2*q); };
+    const ink = "#07192c", tide = "#104666", sea = "#147b93", cyan = "#65e1ea";
+    const mist = "#c0fbff", pearl = "#fffcea", gold = "#ffda7c", brass = "#ae6c31";
+    const sides = [-1,1];
+    function ramp(x,y,u,v,...colors) {
+      const g = ctx.createLinearGradient(x,y,u,v);
+      colors.forEach((c,i)=>g.addColorStop(i/(colors.length-1),c));
+      return g;
+    }
+    function line(c,w) { ctx.strokeStyle=c; ctx.lineWidth=w; ctx.stroke(); }
+    function fill(c) { ctx.fillStyle=c; ctx.fill(); }
+    function trace(...z) {
       ctx.beginPath();
-      ctx.arc(skill.x, skill.y, skill.radius * pulse, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = "rgba(255, 249, 213, 0.48)";
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-      const pillarAlpha = 0.1 + Math.max(0, 1 - remaining / 1.5) * 0.16;
-      const pillar = ctx.createLinearGradient(skill.x, skill.y - ARENA_SIZE, skill.x, skill.y);
-      pillar.addColorStop(0, "rgba(255, 241, 172, 0)");
-      pillar.addColorStop(0.7, `rgba(255, 221, 104, ${pillarAlpha * 0.65})`);
-      pillar.addColorStop(1, `rgba(255, 248, 202, ${pillarAlpha})`);
-      ctx.fillStyle = pillar;
-      ctx.fillRect(skill.x - skill.radius * 0.16, skill.y - ARENA_SIZE, skill.radius * 0.32, ARENA_SIZE);
-      ctx.fillStyle = "rgba(255, 245, 192, 0.9)";
-      ctx.font = "800 9px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(`${Math.max(0, remaining).toFixed(1)}s`, skill.x, skill.y);
+      ctx.moveTo(z[0],z[1]);
+      for(let i=2;i<z.length;i+=2) ctx.lineTo(z[i],z[i+1]);
+    }
+    function oval(x,y,r,b=r,a=0,start=0,end=tau) {
+      ctx.beginPath(); ctx.ellipse(x,y,r,b,a,start,end);
+    }
+    function glow(x,y,r,c,intensity) {
+      const g = ctx.createRadialGradient(x,y,0,x,y,r);
+      g.addColorStop(0,tint(c,intensity));
+      g.addColorStop(0.32,tint(c,intensity*0.52));
+      g.addColorStop(1,tint(c,0));
+      ctx.fillStyle=g; ctx.fillRect(x-r,y-r,r*2,r*2);
+    }
+    function diamond(x,y,a,l,w,c) {
+      const u=cos(a),v=sin(a);
+      trace(x+l*u,y+l*v,x-v*w,y+u*w,x-l*u,y-l*v,x+v*w,y-u*w);
+      fill(c);
+    }
+    const flare = new Path2D("M0 -1 Q.023 -.04 .72 0 Q.023 .04 0 1 Q-.023 .04 -.72 0 Q-.023 -.04 0 -1Z");
+    function star(x,y,r,c=pearl,a=0) {
+      ctx.save();
+      ctx.translate(x,y); ctx.rotate(a); ctx.scale(r,r);
+      ctx.fillStyle=c; ctx.fill(flare);
       ctx.restore();
-    });
+    }
+    function arcBand(r,start,span,w,wash,edge) {
+      if (span<=0.001 || r<=0) return;
+      ctx.save();
+      ctx.rotate(start);
+      ctx.beginPath(); ctx.arc(0,0,r,0,span);
+      const n = LOW_POWER_DEVICE ? 14 : 26;
+      for (let i=n;i>=0;--i) {
+        const q=i/n, a=span*q, d=r-w*sin(q*pi)*(0.45+q*0.7);
+        ctx.lineTo(d*cos(a),d*sin(a));
+      }
+      fill(wash);
+      oval(0,0,r,r,0,span*0.043,span*0.99); line(edge,1.42);
+      ctx.restore();
+    }
+    function dust(n,p,r,seed) {
+      const count=LOW_POWER_DEVICE ? Math.ceil(n*0.56) : n;
+      for(let j=0;j<count;++j) {
+        const a=j*2.4 + seed, v=0.56+0.44*sin(8.26*j+seed);
+        const d=r*(0.16+(0.49+v*0.37)*out(p));
+        const x=d*cos(a), y=d*sin(a)-15*p;
+        if(j%5===0) star(x,y,(7+v*10)*(1-p),j%2?gold:mist,a);
+        else diamond(x,y,a, (6+12*v)*(1-p),0.55+1.25*v,j%3?gold:pearl);
+      }
+    }
 
-    jinhsiUltimates.forEach((ultimate) => {
-      const owner = ultimate.owner;
-      if (!owner || ultimate.phase !== "airborne") {
-        if (owner?.jinhsiUltimatePhase === "charge") {
+    // 角的侧影。眼、须和下颚独立于鳞片与鬃毛运动。
+    const profiles = {
+      mane: "M19 -9 C-13 -32 -40 -1 -83 -20 Q-62 -4 -41 -4 L-63 4 Q-34 1 -21 6 Q-32 12 -60 13 Q-33 31 -8 17 L-19 31 Q-1 23 12 8Z",
+      crest: "M-6 -7 C-23 -19 -34 -7 -65 -12 Q-49 -2 -28 -2 L-45 4 Q-18 1 -6 7Z",
+      horn: "M3 -10 C-20 -35 -39 -28 -55 -26 Q-60 -34 -58 -45 Q-66 -38 -60 -26 C-71 -24 -77 -37 -91 -31 Q-82 -31 -73 -26 Q-61 -15 -47 -19 Q-50 -12 -63 -8 Q-48 -6 -40 -21 C-24 -23 -17 -12 -10 -5Z",
+      ridge: "M-5 -12 C-35 -40 -54 -9 -79 -29 C-59 -15 -36 -36 -5 -12Z",
+      tine: "M-32 -24 Q-47 -34 -39 -46 Q-51 -36 -41 -24Z",
+      face: "M-27 2 L-33 -10 L-13 -5 L-21 -16 L-6 -11 L-7 -20 L7 -13 L15 -16 L19 -11 L33 -7 L47 -12 L42 -5 L42 1 L34 4 L23 2 Q11 1 8 8 L-7 16 L-18 21 L-12 12 L-38 12Z",
+      brow: "M-19 -13 Q-8 -8 12 -9 L25 -7 L11 -5 L7 -1 L-6 -4 L-14 -1 L-8 -6Z",
+      snout: "M17 -10 L35 -7 L46 -11 L41 -6 L32 -4 L28 -6 L23 -5Z",
+      cheek: "M16 -2 L9 4 L-1 4 L-21 13 L-14 5 L-33 1 L-16 1 L-24 -5 L-4 0Z",
+      eye: "M3 -5 L16 -5 L12 -2 L8 -2Z",
+      mouth: "M5 3 Q21 -1 41 2 L37 7 L14 12 L4 11Z",
+      jaw: "M5 5 L17 9 L34 8 L43 5 L39 12 L25 15 L9 14 L-4 20 L0 10Z",
+      beard: "M11 12 Q5 29 -19 34 Q-9 31 -9 23 L-32 27 Q-6 17 3 9Z",
+      teeth: "M39 2 L37 9 L34 3 L32 6 L30 2 L26 6 L24 2 L20 5 L19 2Z",
+      fin: "M0 0 Q-5 -12 -28 -17 L-19 -8 L-36 -11 Q-27 -2 -13 1Z"
+    };
+    for (const key in profiles) profiles[key]=new Path2D(profiles[key]);
+    function shape(name,c,edge,width=0.83) {
+      ctx.fillStyle=c; ctx.fill(profiles[name]);
+      if (edge) { ctx.strokeStyle=edge; ctx.lineWidth=width; ctx.stroke(profiles[name]); }
+    }
+    function head(x,y,a,size,flip,open,t) {
+      ctx.save();
+      ctx.translate(x,y); ctx.rotate(a); ctx.scale(size,size*flip);
+      ctx.lineJoin="round";
+      const metal=ramp(-11,-17,-73,-29,pearl,gold,"#b77e3f","#fff2b2",gold);
+      const hair=ramp(1,0,-71,-5,pearl,mist,"#42c8e6",tide,tint(sea,0.12));
+      glow(0,0,66,cyan,0.31);
+      ctx.save();
+      ctx.translate(15,-4); ctx.rotate(0.26); ctx.scale(0.74,0.92);
+      shape("horn",metal,ink,1.4); shape("ridge",pearl);
+      ctx.restore();
+      shape("mane",ramp(-3,-22,-16,27,cyan,sea,ink,tide,"#3fbbcf"),tint(mist,0.68));
+      for (let i=0;i<4;++i) {
+        const z=i-1.5, y0=10*z;
+        trace(-5,y0);
+        ctx.bezierCurveTo(-43,y0-12,-61,y0+sin(6*t+i)*14,-97+7*i,y0-6+sin(t*4+i)*17);
+        ctx.quadraticCurveTo(-43,y0,-18,y0-7);
+        fill(hair);
+      }
+      shape("horn",metal,"#fff5ce",1.17);
+      shape("ridge",pearl); shape("tine",gold,pearl);
+      shape("crest",hair);
+      shape("face",ramp(8,-17,10,14,"#3789a3",ink,"#0c3453",cyan),mist,0.88);
+      shape("cheek",hair); shape("snout",mist);
+      shape("brow",ramp(-9,-11,8,0,gold,ink,"#3e6381"),gold,0.83);
+      shape("mouth",ink);
+      ctx.save();
+      ctx.translate(7,4); ctx.rotate(0.52*open); ctx.translate(-7,-4);
+      shape("beard",ramp(2,13,-14,34,mist,sea,tint(tide,0.16)));
+      shape("jaw",ramp(14,9,17,16,mist,tide,ink),gold,0.92);
+      trace(25,9,27,6,29,9,35,5,35,9); fill(pearl);
+      ctx.restore();
+      shape("teeth",pearl);
+      shape("eye",gold,pearl,0.6);
+      diamond(10,-3.4,0,14,0.74,pearl);
+      diamond(39,-6,-0.4,3,1,ink);
+      diamond(-5,4,-0.19,5.4,2.2,gold);
+      glow(11,-4,9,gold,0.44);
+      for (let i=0;i<2;++i) {
+        const z=sin(t*5+i*2.3)*9;
+        trace(35,-2+i*3);
+        ctx.bezierCurveTo(16,6+17*i,-12,34+z,-38,27+7*i);
+        ctx.bezierCurveTo(-62,20+z,-85,25+i*14,-106-i*11,43+z-i*20);
+        line(ramp(34,-2,-105,30,pearl,i?gold:cyan,tint(mist,0)),i?1.56:1.02);
+      }
+      if (open>0.18) {
+        const p=unit(open);
+        glow(34,9,21,mist,p*0.76);
+        star(39,9,10*p,pearl);
+      }
+      ctx.restore();
+    }
+
+    // The body is a tapered strip around a moving centreline; each plate uses the local tangent.
+    function dragon(sample,size,flip,open,t,small=false) {
+      const n=small ? 15 : LOW_POWER_DEVICE ? 32 : 53;
+      const nodes=[];
+      for (let i=0;i<=n;i++) {
+        const u=i/n, p=sample(u);
+        nodes.push({x:p[0],y:p[1],r:size*(1-u**1.6)*(12.6+3.8*sin(pi*u))});
+      }
+      for(let i=0;i<=n;i++) {
+        const v=nodes[i], a=nodes[Math.max(0,i-1)], b=nodes[Math.min(n,i+1)];
+        const angle=Math.atan2(a.y-b.y,a.x-b.x);
+        v.angle=angle; v.nx=-sin(angle)*flip; v.ny=cos(angle)*flip;
+      }
+      const tip=nodes[0];
+      function edge(from,to,side) {
+        const step=from<to ? 1 : -1;
+        for(let i=from; ; i+=step) {
+          const v=nodes[i];
+          ctx.lineTo(v.x+side*v.r*v.nx,v.y+side*v.r*v.ny);
+          if(i===to) break;
+        }
+      }
+      function strip(a,b,c) { ctx.beginPath(); edge(0,n,a); edge(n,0,b); fill(c); }
+      ctx.save();
+      ctx.lineJoin="round"; ctx.lineCap="round";
+      strip(-1.28,1.28,tint(cyan,0.17));
+      strip(-1.01,1.01,ink);
+      strip(-0.96,0.86,tide);
+      strip(-0.97,-0.55,sea);
+      strip(-1.01,-0.93,mist);
+      strip(0.45,0.9,"#bd823f");
+      strip(0.48,0.7,gold);
+      strip(0.86,1.01,pearl);
+      if(!small) {
+        for (let i=n-1;i>=1;i--) {
+          const v=nodes[i], w=v.r/14;
           ctx.save();
-          ctx.globalCompositeOperation = "lighter";
-          const charge = ctx.createRadialGradient(owner.x, owner.y, 2, owner.x, owner.y, owner.r * 2.4);
-          charge.addColorStop(0, "rgba(255, 248, 205, 0.8)");
-          charge.addColorStop(0.4, "rgba(255, 214, 92, 0.32)");
-          charge.addColorStop(1, "rgba(255, 190, 54, 0)");
-          ctx.fillStyle = charge;
-          ctx.beginPath();
-          ctx.arc(owner.x, owner.y, owner.r * 2.4, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255, 231, 142, 0.82)";
-          ctx.lineWidth = 2.4;
-          ctx.setLineDash([6, 7]);
-          ctx.lineDashOffset = -visualTime * 26;
-          ctx.beginPath();
-          ctx.arc(owner.x, owner.y, owner.r + 23 + Math.sin(visualTime * 5) * 4, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
+          ctx.translate(v.x,v.y); ctx.rotate(v.angle); ctx.scale(w,w*flip);
+          if (i%2===0) {
+            ctx.save(); ctx.translate(0,-9); ctx.rotate(0.08*sin(i+t*5));
+            shape("fin",i%4 ? sea : "#1b6e85",i%4 ? cyan : gold,1.04);
+            ctx.restore();
+          }
+          trace(1,-12,-5,-5,0,1,-4,6,2,12);
+          line(i%3 ? "#38acc0" : gold,1.04);
+          trace(-4,6,2,12); line(ink,0.8);
+          if(i%4===1) diamond(-4,-5,0,6,2.3,pearl);
           ctx.restore();
         }
-        return;
+        for (const s of sides) {
+          ctx.beginPath();
+          for (let i=1;i<=n;++i) {
+            const v=nodes[i], d=s*(v.r+size*(7+7*sin(i/n*17-t*6)));
+            ctx.lineTo(v.x+v.nx*d,v.y+v.ny*d);
+          }
+          line(tint(s>0?gold:mist,0.72),1.08*size);
+        }
+        head(tip.x,tip.y,tip.angle,size,flip,open,t);
+      } else {
+        ctx.translate(tip.x,tip.y); ctx.rotate(tip.angle);
+        trace(12,0,-7,-5,-4,-1,-10,4);
+        fill(mist); line(gold,0.83);
+        trace(-1,-2,-8,-7,-13,-6);line(gold,1.06);
+        star(6,0,4,pearl);
       }
-      const radius = (owner.template.jinhsiUltimateRadius + owner.jinhsiRangeBonus) * CELL_SIZE;
-      const pulse = 1 + Math.sin(visualTime * 5.4) * 0.025;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const targetGlow = ctx.createRadialGradient(ultimate.markerX, ultimate.markerY, 4, ultimate.markerX, ultimate.markerY, radius);
-      targetGlow.addColorStop(0, "rgba(255, 244, 176, 0.2)");
-      targetGlow.addColorStop(0.65, "rgba(255, 210, 77, 0.1)");
-      targetGlow.addColorStop(1, "rgba(255, 190, 45, 0.015)");
-      ctx.fillStyle = targetGlow;
-      ctx.beginPath();
-      ctx.arc(ultimate.markerX, ultimate.markerY, radius * pulse, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 235, 150, 0.9)";
-      ctx.lineWidth = 3;
-      ctx.shadowColor = "#ffd75f";
-      ctx.shadowBlur = 18;
-      ctx.setLineDash([12, 8]);
-      ctx.lineDashOffset = -visualTime * 32;
-      ctx.beginPath();
-      ctx.arc(ultimate.markerX, ultimate.markerY, radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      for (let i = 0; i < 12; i += 1) {
-        const angle = i / 12 * Math.PI * 2 + visualTime * 0.18;
-        ctx.strokeStyle = "rgba(255, 230, 133, 0.55)";
-        ctx.lineWidth = 1.3;
-        ctx.beginPath();
-        ctx.moveTo(ultimate.markerX + Math.cos(angle) * (radius - 9), ultimate.markerY + Math.sin(angle) * (radius - 9));
-        ctx.lineTo(ultimate.markerX + Math.cos(angle) * (radius + 8), ultimate.markerY + Math.sin(angle) * (radius + 8));
-        ctx.stroke();
-      }
-      ctx.fillStyle = "rgba(255, 246, 202, 0.88)";
-      ctx.font = "800 10px 'Trebuchet MS'";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      ctx.fillText(`天光落点 ${ultimate.timer.toFixed(1)}s`, ultimate.markerX, ultimate.markerY - radius - 8);
       ctx.restore();
-    });
-  }
+    }
+
+    // Use one continuous flight curve. The tail follows earlier points on the coil,
+    // then follows the head through the ascent, high turn and final dive.
+    function coil(x,y,s,time) {
+      const a=-time*3.63, r=119+Math.min(0,time)*10;
+      return [x+s*r*cos(a),y+0.74*r*sin(a)+10*sin(2*a)];
+    }
+    function course(cx,cy,mx,my,s) {
+      const x=clamp(mx,198,ARENA_SIZE-198), y=clamp(my-131,132,ARENA_SIZE-163);
+      const knots=[
+        [-0.34,...coil(cx,cy,s,-0.34)],
+        [0,cx+s*119,cy],
+        [0.35,cx+s*124,Math.max(52,cy-149)],
+        [0.81,x-s*86,y-45],
+        [1.1,x-s*174,y+31],
+        [1.45,x-s*112,y+106],
+        [1.84,x+s*22,y+3],
+        [2.13,x+s*117,y-64],
+        [2.42,x+s*159,y-18],
+        [2.72,mx+s*97,my-Math.min(my-37,108)],
+        [3,mx+s*29,my-32],
+        [3.33,mx-s*106,my+95],
+        [3.7,mx-s*190,my+190]
+      ];
+      return h=>{
+        if (h<=0) return coil(cx,cy,s,h);
+        let i=1;
+        while(i<knots.length-3 && h>knots[i+1][0]) i++;
+        const a=knots[i-1],b=knots[i],c=knots[i+1],d=knots[i+2];
+        const v=unit((h-b[0])/(c[0]-b[0])),w=v*v;
+        const at=j=>b[j]+0.5*v*(c[j]-a[j]+v*(2*a[j]-5*b[j]+4*c[j]-d[j])+w*(3*(b[j]-c[j])+d[j]-a[j]));
+        return [at(1),at(2)];
+      };
+    }
+    function flight(u,time,fade=1) {
+      const s=u.castX<=ARENA_SIZE/2?1:-1;
+      const sample=course(u.castX,u.castY,u.markerX,u.markerY,s);
+      const dive=smooth((time-2.35)/0.65);
+      const size=0.78+0.36*out(time/0.65)+0.13*dive;
+      ctx.save();
+      ctx.globalAlpha*=fade;
+      const [x,y]=sample(time);
+      glow(x,y,95*size,cyan,0.32);
+      if (time>2.38 && time<3.01) {
+        const dx=u.markerX-x,dy=u.markerY-y, a=Math.atan2(dy,dx);
+        const l=Math.hypot(dx,dy);
+        ctx.save();
+        ctx.translate(x,y); ctx.rotate(a);
+        const v=unit((time-2.38)*2.6);
+        const ray=ramp(27,0,l,0,pearl,gold,tint(gold,0.24));
+        ctx.globalAlpha*=v;
+        trace(28,0,l,0);
+        line(tint(gold,0.3),8); line(ray,2.1);
+        star(l,0,16*v,pearl,a);
+        ctx.restore();
+      }
+      const trail=(1.39+0.18*dive)*(0.57+0.43*fade);
+      dragon(q=>sample(time-q*trail),size,-s,dive,time+2);
+      ctx.restore();
+    }
+
+    // Raised gold rim at the exact radius. The inner line counts down independently.
+    function dial(r,p,large) {
+      ctx.save();
+      const spin=p*(large?1.41:0.81),m=large?8:4;
+      const band=ramp(-r,0,r,0,cyan,pearl,gold,pearl,cyan);
+      const glass=ctx.createRadialGradient(0,0,0,0,0,r);
+      glass.addColorStop(0,tint(gold,0.13)); glass.addColorStop(0.24,tint(sea,0.04));
+      glass.addColorStop(0.81,tint(sea,0.08)); glass.addColorStop(1,tint(gold,0.19));
+      oval(0,0,r); fill(glass); line(tint(ink,0.82),5.2); line(band,large?2.8:2.15);
+      oval(0,0,r-6); line(tint(gold,0.55),1.08);
+      oval(0,0,r-10,r-10,0,-pi/2,-pi/2+tau*(1-p)); line(large?mist:pearl,2.23);
+      const a=-pi/2+tau*(1-p);
+      star((r-10)*cos(a),(r-10)*sin(a),10,gold,0.33);
+      ctx.rotate(spin);
+      for(let j=0;j<m;j++) {
+        ctx.rotate(tau/m);
+        diamond(r,0,0,17,7,ink); diamond(r,0,0,15,5.3,gold);
+        diamond(r-1,0,0,10,2.9,tide); star(r-1,0,4,pearl);
+        for(const s of sides) {
+          ctx.save(); ctx.scale(1,s);
+          trace(r-27,0,r-12,9,r-10,22,r-14,33); line(tint(gold,0.88),1.24);
+          trace(r-39,0,r-22,9,r-20,19); line(tint(mist,0.58),0.88);
+          ctx.restore();
+        }
+      }
+      ctx.restore();
+    }
+    function core(r,p,large) {
+      ctx.save();
+      ctx.rotate(-p*pi*0.55);
+      const k=large?1:0.73;
+      ctx.scale(k,k);
+      for(let i=0;i<4;i++) {
+        ctx.rotate(pi/2);
+        trace(17,0,39,-5,54,0,39,5,17,0);
+        fill(tint(gold,0.23)); line(gold,1.23);
+        diamond(45,0,0,27,1.1,pearl);
+        oval(0,0,38,38,0,0.18,pi/2-0.18); line(mist,1);
+      }
+      star(0,0,22,pearl,0.44);
+      ctx.restore();
+      if (large) {
+        const sheen=unit((p-0.72)*3.6);
+        if(sheen>0) glow(0,0,Math.min(135,r*0.65),gold,sheen*0.46);
+      }
+    }
+    function timeLabel(x,y,txt,strong) {
+      ctx.save();
+      ctx.translate(clamp(x,53,ARENA_SIZE-53),clamp(y,21,ARENA_SIZE-21));
+      ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.font="800 12px 'Trebuchet MS',sans-serif";
+      const w=ctx.measureText(txt).width/2+10;
+      trace(-w-6,0,-w,-10,w,-10,w+6,0,w,10,-w,10,-w-6,0);
+      fill(tint(ink,0.91));line(tint(strong?gold:mist,0.8),0.92);
+      diamond(-w-3,0,0,4,2,gold); diamond(w+3,0,0,4,2,gold);
+      ctx.fillStyle=strong?gold:pearl; ctx.fillText(txt,0,0);
+      ctx.restore();
+    }
+    function remaining(skill) {
+      const t=skill.owner.template;
+      return skill.phase==="channel" ? t.jinhsiSkillImpactDelay-(t.jinhsiSkillStopTime-skill.timer) : skill.timer;
+    }
+    function countdowns() {
+      for(const skill of jinhsiSkills) {
+        const t=remaining(skill), dy=skill.radius-23;
+        if(skill.owner?.hp>0) timeLabel(skill.x,skill.y+(skill.y+dy<ARENA_SIZE-45?dy:-dy),"逐光 "+t.toFixed(1)+"s",t<=0.5);
+      }
+      for(const u of jinhsiUltimates) {
+        if(!u.owner || u.owner.hp<=0) continue;
+        if(u.phase==="charge") {
+          const y=u.owner.y;
+          timeLabel(u.owner.x,y+(y<ARENA_SIZE-119?87:-86),"蓄势 "+u.timer.toFixed(1)+"s",true);
+        } else {
+          const r=(u.owner.template.jinhsiUltimateRadius+u.owner.jinhsiRangeBonus)*CELL_SIZE;
+          const dy=Math.min(145,r*0.68);
+          timeLabel(u.markerX,u.markerY+(u.markerY+dy<ARENA_SIZE-63?dy:-dy),"天光落点 "+u.timer.toFixed(1)+"s",true);
+        }
+      }
+    }
+    function fixedLight(skill) {
+      const f=skill.owner;
+      if(!f || f.hp<=0) return;
+      const left=remaining(skill),p=unit(1-left/f.template.jinhsiSkillImpactDelay);
+      ctx.save();
+      ctx.translate(skill.x,skill.y);
+      ctx.globalAlpha=0.46+0.54*out(p*3.5);
+      dial(skill.radius,p,false);
+      core(skill.radius,p,false);
+      const r=(1-p)*skill.radius*0.64+7;
+      ctx.save();
+      ctx.rotate(-p*pi);
+      for(let i=0;i<4;i++) {
+        oval(0,0,r,r,0,0,1.19);
+        line(tint(mist,0.48),1.12);
+        diamond(r,0,0,5.5,2,gold);
+        ctx.rotate(pi/2);
+      }
+      ctx.restore();
+      const k=out((p-0.43)*1.75);
+      const g=ramp(0,-360,0,0,tint(gold,0),tint(gold,0.12*k),tint(pearl,0.4*k));
+      ctx.fillStyle=g; ctx.fillRect(-8,-360,16,360);
+      trace(0,-360,0,0); line(g,2.5);
+      for(let j=0;j<7;j++) {
+        const v=(p*1.8+0.37*j)%1;
+        const x=cos(j*2.4+p*3)*27;
+        diamond(x,-(1-v)*186,pi/2,9*sin(pi*v),1.4,tint(gold,k*0.9));
+      }
+      ctx.restore();
+    }
+    function charge(u) {
+      const f=u.owner, s=u.castX<=ARENA_SIZE/2 ? 1 : -1;
+      const p=unit(1-u.timer/u.maxTimer), t=2*p-2;
+      ctx.save();
+      ctx.translate(f.x,f.y);
+      glow(0,0,155,tide,0.68);
+      glow(0,0,89,gold,0.23+0.29*p);
+      for(let i=0;i<3;i++) {
+        ctx.save();
+        ctx.rotate(i*pi/3+0.28*p);
+        ctx.scale(1,0.5);
+        arcBand(82+14*i,1.57*i-5*p,4.25,6,tint(cyan,0.29),tint(mist,0.64));
+        ctx.restore();
+      }
+      for(let i=0;i<(LOW_POWER_DEVICE?12:22);i++) {
+        const q=(p*1.5+i*0.618)%1,a=i*2.4+p*1.46,d=37+104*(1-q);
+        diamond(d*cos(a),d*sin(a),a,13*sin(pi*q),1.4,i%3?gold:mist);
+      }
+      ctx.globalAlpha*=out(p*4);
+      dragon(q=>coil(0,0,s,t-1.39*q),0.48+0.3*out(p),-s,smooth(p)*0.53,t+2);
+      ctx.restore();
+    }
+    function world() {
+      for (const skill of jinhsiSkills) fixedLight(skill);
+      for (const u of jinhsiUltimates) {
+        const f=u.owner;
+        if(!f || f.hp<=0) continue;
+        if(u.phase==="charge") { charge(u); continue; }
+        const p=unit(1-u.timer/u.maxTimer);
+        const r=(f.template.jinhsiUltimateRadius+f.jinhsiRangeBonus)*CELL_SIZE;
+        ctx.save();
+        ctx.translate(u.markerX,u.markerY);
+        dial(r,p,true);
+        core(r,p,true);
+        for (let i=0;i<3;i++) {
+          const d=r*(0.33+0.54*((0.96-p*1.3+i/3+1)%1));
+          oval(0,0,d,d*0.95,i*2.1,0.08+p*2,3.71+p*2);
+          line(tint(cyan,0.28),1.37);
+        }
+        ctx.restore();
+        flight(u,p*3);
+      }
+    }
+
+    // The initial cut checks a circle. Dragon Blade checks a directional sector.
+    function slash(e,p) {
+      const r=e.radius, k=1-p, q=out(p*1.74);
+      const arc=e.jhFx==="blade", h=arc?e.arcHalfAngle:pi;
+      ctx.save();
+      ctx.translate(e.jhX,e.jhY);
+      ctx.rotate(e.angle);
+      ctx.globalAlpha*=unit(k*1.75);
+      const silk=ramp(-0.3*r,-r,r,r,tint(sea,0.18),cyan,pearl,gold,tint(gold,0.16));
+      const mistRing=ctx.createRadialGradient(0,0,1,0,0,r);
+      mistRing.addColorStop(0,tint(tide,0)); mistRing.addColorStop(0.62,tint(sea,0.15));
+      mistRing.addColorStop(0.96,tint(arc?cyan:gold,0.32*k)); mistRing.addColorStop(1,tint(pearl,0.19*k));
+      trace(0,0); ctx.arc(0,0,r,-h,h); ctx.closePath(); fill(mistRing);
+      oval(0,0,r,r,0,-h,h); line(tint(pearl,0.75*k),1.5);
+      if (arc) {
+        const a=-h+2*h*q;
+        arcBand(r,-h,2*h,0.24*r*k,silk,pearl);
+        arcBand(0.94*r,-h,2*h*q,0.11*r*k,tint(gold,0.57),gold);
+        arcBand(0.82*r,-h*0.91,1.82*h,0.07*r,silk,mist);
+        ctx.save();
+        ctx.rotate(a);
+        diamond(r*0.6,0,0,r*0.44,4.4*k,pearl);
+        star(r*0.91,0,22*k,gold,0.4);
+        ctx.restore();
+        const span=Math.min(2*h*q,1.85);
+        if(span>0.05 && k>0.25) {
+          ctx.globalAlpha*=unit((k-0.25)*3);
+          dragon(u=>[r*0.88*cos(a-u*span),r*0.88*sin(a-u*span)],0.33,1,0.44,p);
+        }
+      } else {
+        for(let i=0;i<2;i++) {
+          arcBand(r*(1-0.06*i),q*2.5+i*pi,2.96,0.21*r*k,silk,i?gold:pearl);
+        }
+        ctx.save();
+        ctx.translate(r*0.53,0); ctx.rotate(-0.22);
+        ctx.scale(0.45,1);
+        arcBand(r*0.92,-1.64+p*0.52,3.08,0.38*r*k,silk,pearl);
+        ctx.restore();
+        const x=0.62*r;
+        diamond(x,-0.34*r*(1-q),1.32,0.96*r*k,3.25*k,pearl);
+        star(x,r*(q-0.52),18*k,gold,-0.21);
+      }
+      ctx.restore();
+    }
+    function windup(f, angle) {
+      const u=unit(1-f.jinhsiAttackWindup/f.template.jinhsiEmpoweredWindup);
+      const r=f.template.jinhsiEmpoweredRange*CELL_SIZE,h=f.template.jinhsiArcAngle/2;
+      ctx.save();
+      ctx.translate(f.x,f.y); ctx.rotate(angle);
+      const cast=ramp(0,0,r,0,tint(sea,0),tint(cyan,0.05),tint(mist,0.14));
+      trace(0,0); ctx.arc(0,0,r,-h,h);ctx.closePath();fill(cast);
+      for(const s of sides) {
+        const x=r*cos(h),y=s*r*sin(h);
+        trace(0,0,x,y); line(tint(mist,0.54),1.1);
+        star(x,y,6+4*u,gold);
+      }
+      oval(0,0,r,r,0,-h,h);line(tint(cyan,0.73),1.55);
+      for (const s of sides) {
+        const start=s===1?h*(1-u):-h;
+        oval(0,0,r-4,r-4,0,start,start+h*u);line(pearl,2);
+        const a=s*h*(1-u);
+        star((r-4)*cos(a),(r-4)*sin(a),8+4*u,gold,0.21);
+      }
+      ctx.restore();
+    }
+    function orbit(f,r,t) {
+      if (f.jinhsiUltimatePhase==="charge") return;
+      ctx.save();
+      for (let i=0;i<3;i++) {
+        const direction=i===1?-1:1;
+        const angle=t*(1.58+0.17*i)*direction+tau*i/3+f.side*0.81;
+        const d=r+15+6*i;
+        dragon(v=>{
+          const a=angle-direction*v*1.18;
+          const w=d+sin(5*v+2.7*t)*1.9;
+          return [w*cos(a),w*sin(a)];
+        },0.22,direction,0,t,true);
+      }
+      ctx.restore();
+    }
+    function seals(f,r) {
+      if (f.jinhsiUltimatePhase!=="idle" || f.hp<=0) return;
+      const n=f.jinhsiUltimateUnlocked?4:f.jinhsiAttackCount;
+      if(n===0 && !f.jinhsiEmpowered) return;
+      ctx.save();
+      for(let i=0;i<4;i++) {
+        const a=-pi/2+(i-1.5)*0.36, d=r+10;
+        const x=d*cos(a),y=d*sin(a);
+        diamond(x,y,a,6.8,4.4,ink);
+        diamond(x,y,a,5.4,3.12,i<n?gold:f.jinhsiEmpowered?sea:"#6a665f");
+        if(i<n) diamond(x,y,a,3.9,1.15,pearl);
+      }
+      ctx.restore();
+    }
+    function pillar(e,p) {
+      const k=1-p,r=e.radius,q=out(p*2.18);
+      ctx.save();
+      ctx.translate(e.x,e.y);
+      ctx.globalAlpha*=k;
+      glow(0,0,r*1.08,sea,0.44);
+      glow(0,0,r*0.71,gold,0.68*k);
+      const height=ARENA_SIZE;
+      const w=4+Math.min(48,r*0.3)*k*k;
+      const g=ramp(-w,0,w,0,tint(gold,0),tint(gold,0.45),pearl,tint(gold,0.45),tint(gold,0));
+      ctx.fillStyle=g;
+      ctx.fillRect(-w,-height,2*w,height);
+      diamond(0,-height/2,pi/2,height*0.75,4+3*k,pearl);
+      for(let i=0;i<8;i++) {
+        const x=w*(0.87+0.74*sin(i*4.21))*(i%2?1:-1);
+        const y=-((i*0.17+p*1.2)%1)*380;
+        diamond(x,y,pi/2,34+22*cos(i),1.2,i%2?mist:gold);
+      }
+      for (let i=0;i<3;++i) {
+        const d=r*(0.19+q*(0.8-i*0.19));
+        oval(0,0,d,d*(i===0?1:0.42),-0.24*i);
+        line(tint(cyan,0.39),7*k); line(i?mist:gold,2.5*k);
+      }
+      star(0,0,r*0.51*k**3,pearl,1.34);
+      dust(24,p,r,0.46);
+      ctx.restore();
+    }
+    function ascend(e,p) {
+      ctx.save();
+      ctx.translate(e.x,e.y);
+      ctx.globalAlpha*=1-p;
+      const w=e.radius*0.58;
+      for(let i=0;i<5;++i) {
+        ctx.save();
+        ctx.translate(0,-out(p)*e.radius*i*0.29);
+        ctx.scale(1,0.28);
+        const a=i*1.8-p*5;
+        arcBand(w*(1-i*0.12),a,4.32,11,tint(sea,0.46),i%2?mist:gold);
+        ctx.restore();
+      }
+      for(let i=0;i<17;++i) {
+        const v=(i*0.618+p)%1;
+        diamond((0.15+0.52*v)*w*cos(i*4),-v*e.radius,pi/2,26*sin(pi*v),1.3,i%2?gold:cyan);
+      }
+      ctx.restore();
+    }
+    function impact(e,p) {
+      const k=1-p,r=e.radius,q=out(p*1.73),v=0.13+0.87*q;
+      ctx.save();
+      ctx.translate(e.x,e.y);
+      ctx.globalAlpha*=unit(1.5*k);
+      glow(0,0,r,sea,0.57*k);
+      ctx.save();
+      ctx.scale(1,0.73);
+      for(let i=0;i<13;i++) {
+        const a=i*tau/13+0.11*sin(i*4.5);
+        ctx.save();
+        ctx.rotate(a);
+        const l=r*(0.52+0.37*cos(3.8*i))*out(p*5+0.22);
+        trace(12,0,l*0.35,6,l*0.48,-7,l*0.74,1,l,-4);
+        line(tint(ink,0.65),6.1*k); line(i%4?gold:mist,2.2*k);
+        trace(l*0.48,-7,l*0.58,-16,l*0.69,-18); line(tint(pearl,0.8),1.19*k);
+        ctx.restore();
+      }
+      ctx.restore();
+      const silk=ramp(-r,0,r,0,cyan,mist,gold,pearl,cyan);
+      for (let j=0;j<3;j++) {
+        const d=r*(v-j*q*0.18);
+        ctx.save();
+        ctx.globalAlpha*=k;
+        oval(0,0,d);line(tint(cyan,0.28),12*k);line(silk,2.2);
+        for(let i=0;i<3;++i) {
+          const a=tau*i/3+j*0.71+0.64*p;
+          arcBand(d,a,1.72,(j?9:24)*k,silk,j?mist:pearl);
+        }
+        ctx.restore();
+      }
+      const n=LOW_POWER_DEVICE?16:32;
+      for(let i=0;i<n;i++) {
+        const a=i*2.4,f=0.5+0.49*sin(i*4.1),d=r*v*(0.44+0.54*f);
+        const x=d*cos(a),y=d*sin(a)*0.81;
+        const h=r*(0.08+0.29*f)*sin(pi*Math.sqrt(p))*k;
+        ctx.save();
+        ctx.translate(x,y);ctx.rotate(0.4*cos(a));
+        const c=ramp(0,0,0,-h-1,tint(sea,0.09),i%4?mist:gold,tint(mist,0.1));
+        trace(-9*k,0,1,-h*0.73,5,-h,6*k,0);fill(c);
+        diamond(3,-h,1.96,0.28*h,1.47,i%3?mist:gold);
+        ctx.restore();
+      }
+      ctx.restore();
+      // Briefly retain the descending silhouette on contact, never a second hit.
+      if(p<0.28) flight(e.jhFlight,3,unit(1-p/0.28));
+      ctx.save();
+      ctx.translate(e.x,e.y);
+      ctx.globalAlpha*=k;
+      glow(0,0,r*0.57, gold,0.7*k*k);
+      for (const a of [0.17,2.12]) {
+        diamond(0,0,a,r*k**7,9*k**5,gold);
+        diamond(0,0,a,r*k**6,4*k**4,pearl);
+      }
+      star(0,0,r*0.32*k**6,pearl,1.2);
+      dust(39,p,r,1.73);
+      ctx.restore();
+    }
+    function mote(m) {
+      const k=m.life/m.maxLife,n=Math.floor(m.size*11);
+      if(n%4===0) star(m.x,m.y,2.75*m.size*k,n%3?pearl:mist,m.vx*0.02);
+      else diamond(m.x,m.y,Math.atan2(m.vy,m.vx),m.size*(1.2+1.85*k),m.size*0.46,[gold,pearl,cyan][n%3]);
+    }
+    function draw(e,p) {
+      if(e.jhFx==="cut"||e.jhFx==="blade") slash(e,p);
+      else if(e.jhFx==="pillar") pillar(e,p);
+      else if(e.jhFx==="ascent") ascend(e,p);
+      else if(e.jhFx==="land") impact(e,p);
+      else if(e.jhFx==="lift") {
+        ctx.save();ctx.translate(e.x,e.y);
+        ctx.globalAlpha*=1-p;
+        glow(0,0,118,cyan,0.55);
+        dust(21,p,158,-0.25);
+        ctx.restore();
+      }
+    }
+    return { world, orbit, windup, seals, draw, countdowns, mote };
+  })();
 
   function drawCantarellaBottles() {
     for (const bottle of cantarellaBottles) {
@@ -14348,6 +14899,11 @@
     const wobble = state === "idle" ? Math.sin(t * 1.3) * 0.012 : Math.min(0.06, speed / 5000);
     const radius = fighter.r;
     ctx.save();
+    const windupTarget = fighter.jinhsiAttackWindup > 0 && fighter.hp > 0 && fighter.jinhsiWindupTarget?.hp > 0
+      ? nearestOpponent(fighter) || fighter.jinhsiWindupTarget
+      : null;
+    const windupAngle = windupTarget ? Math.atan2(windupTarget.y - fighter.y, windupTarget.x - fighter.x) : null;
+    if (windupTarget) jinhsiVfx.windup(fighter, windupAngle);
     const aeroHover = fighter.template.id === "08" && fighter.aeroAirTimer > 0 ? 9 : 0;
     ctx.translate(fighter.x, fighter.y - aeroHover);
     ctx.rotate(clamp(fighter.tilt, -0.13, 0.13));
@@ -14481,7 +15037,7 @@
     const portrait = fighterPortraits.get(portraitKey);
     const jinhsiWeaponInFront = fighter.template.id === "07" && fighter.jinhsiSwingTime > 0;
     if (fighter.template.id === "07" && !jinhsiWeaponInFront) {
-      drawJinhsiWeapon(fighter, radius, t);
+      drawJinhsiWeapon(fighter, radius, t, windupAngle);
     }
     if (portrait?.complete && portrait.naturalWidth > 0) {
       drawFighterPortrait(
@@ -14503,8 +15059,9 @@
     } else if (fighter.template.id === "05") {
       drawCantarellaWeapon(fighter, radius, t);
     } else if (fighter.template.id === "07") {
-      if (jinhsiWeaponInFront) drawJinhsiWeapon(fighter, radius, t);
-      if (fighter.jinhsiEmpowered) drawJinhsiDragonOrbit(fighter, radius, t);
+      if (jinhsiWeaponInFront) drawJinhsiWeapon(fighter, radius, t, windupAngle);
+      if (fighter.jinhsiEmpowered) jinhsiVfx.orbit(fighter, radius, t);
+      jinhsiVfx.seals(fighter, radius);
     } else if (fighter.template.id === "08") {
       aeroVfx.orbit(fighter, radius, t);
       drawAeroWeapon(fighter, radius, t);
@@ -15140,7 +15697,7 @@
     ctx.restore();
   }
 
-  function drawJinhsiWeapon(fighter, radius, t) {
+  function drawJinhsiWeapon(fighter, radius, t, windupAngle) {
     const weapon = weaponPortraits.get("07");
     if (!weapon?.complete || !weapon.naturalWidth) return;
     const height = radius * (fighter.jinhsiEmpowered ? 4.85 : 4.35);
@@ -15155,6 +15712,7 @@
       : 0;
     const swingOffset = fighter.jinhsiSwingTime > 0 ? (progress - 0.5) * 1.9 : 0;
     ctx.save();
+    if (fighter.jinhsiSwingTime > 0 || windupAngle != null) ctx.rotate(-clamp(fighter.tilt, -0.13, 0.13));
     if (verticalSwing) {
       const eased = progress * progress * (3 - 2 * progress);
       const orbitAngle = fighter.jinhsiAttackAngle - Math.PI / 2 + (eased - 0.5) * 1.65;
@@ -15169,9 +15727,9 @@
     } else if (fighter.jinhsiSwingTime > 0) {
       ctx.translate(radius * 1.08, -radius * 0.06);
       ctx.rotate(fighter.jinhsiAttackAngle - Math.PI / 2 - 0.12 + swingOffset);
-    } else if (windupProgress > 0) {
+    } else if (windupAngle != null) {
       ctx.translate(radius * 1.42, -radius * 0.2);
-      ctx.rotate(fighter.jinhsiAttackAngle - Math.PI / 2 - 0.52 + windupProgress * 0.3);
+      ctx.rotate(windupAngle - Math.PI / 2 - 0.52 + windupProgress * 0.3);
     } else {
       ctx.translate(
         radius * 1.68,
@@ -15179,7 +15737,7 @@
       );
       ctx.rotate(fighter.jinhsiAttackAngle - Math.PI / 2 - 0.16);
     }
-    ctx.shadowColor = fighter.jinhsiEmpowered ? "#fff0a6" : "#e8c264";
+    ctx.shadowColor = fighter.jinhsiEmpowered ? "#84e8ff" : "#ffe49a";
     ctx.shadowBlur = fighter.jinhsiSwingTime > 0 ? 22 : 10;
     ctx.globalAlpha = 0.98;
     ctx.drawImage(weapon, -width / 2, -height * 0.68, width, height);
@@ -15704,80 +16262,6 @@
     return { draw, mantle, orbit, wake, mote };
   })();
 
-  function drawJinhsiDragonOrbit(fighter, radius, t) {
-    const dragonCount = 3;
-    for (let dragonIndex = 0; dragonIndex < dragonCount; dragonIndex += 1) {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      ctx.shadowColor = "#ffd75e";
-      ctx.shadowBlur = 13 + dragonIndex * 2;
-      const orbit = radius + 15 + dragonIndex * 7;
-      const direction = dragonIndex % 2 === 0 ? 1 : -1;
-      const headAngle = direction * t * (1.42 + dragonIndex * 0.19)
-        + dragonIndex * Math.PI * 2 / dragonCount
-        + fighter.side * 0.8;
-      const segmentCount = 8;
-      const nodes = [];
-      for (let i = segmentCount; i >= 0; i -= 1) {
-        const segmentAngle = headAngle - direction * i * (0.14 + dragonIndex * 0.012);
-        const segmentOrbit = orbit + Math.sin(t * 2.1 + i * 0.72 + dragonIndex) * (1.4 + dragonIndex * 0.45);
-        nodes.push({
-          angle: segmentAngle,
-          x: Math.cos(segmentAngle) * segmentOrbit,
-          y: Math.sin(segmentAngle) * segmentOrbit,
-          index: i
-        });
-      }
-      ctx.strokeStyle = `rgba(255, 221, 105, ${0.32 - dragonIndex * 0.055})`;
-      ctx.lineWidth = 2.2 - dragonIndex * 0.35;
-      ctx.beginPath();
-      nodes.forEach((node, index) => {
-        if (index === 0) ctx.moveTo(node.x, node.y);
-        else ctx.lineTo(node.x, node.y);
-      });
-      ctx.stroke();
-      nodes.slice(1).forEach((node) => {
-        const bodySize = 4.8 - node.index * 0.42;
-        ctx.fillStyle = `rgba(255, ${214 + node.index * 4}, ${102 + node.index * 7}, ${0.28 + (segmentCount - node.index) * 0.055})`;
-        ctx.beginPath();
-        ctx.ellipse(
-          node.x,
-          node.y,
-          Math.max(1.5, bodySize),
-          Math.max(1.1, bodySize * 0.58),
-          node.angle + Math.PI / 2,
-          0,
-          Math.PI * 2
-        );
-        ctx.fill();
-      });
-      const head = nodes[0];
-      const tangentX = -Math.sin(head.angle) * direction;
-      const tangentY = Math.cos(head.angle) * direction;
-      const normalX = Math.cos(head.angle);
-      const normalY = Math.sin(head.angle);
-      ctx.fillStyle = "#fff3b0";
-      ctx.beginPath();
-      ctx.ellipse(head.x, head.y, 5.1 - dragonIndex * 0.35, 3.5 - dragonIndex * 0.2, head.angle + Math.PI / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255, 226, 111, 0.9)";
-      ctx.lineWidth = 1.3;
-      [-1, 1].forEach((side) => {
-        ctx.beginPath();
-        ctx.moveTo(head.x + normalX * side * 2.6, head.y + normalY * side * 2.6);
-        ctx.lineTo(head.x - tangentX * 8 + normalX * side * 4.6, head.y - tangentY * 8 + normalY * side * 4.6);
-        ctx.stroke();
-      });
-      ctx.beginPath();
-      ctx.moveTo(head.x + normalX * 3.1, head.y + normalY * 3.1);
-      ctx.lineTo(head.x + tangentX * 9 + normalX * 5.2, head.y + tangentY * 9 + normalY * 5.2);
-      ctx.moveTo(head.x - normalX * 3.1, head.y - normalY * 3.1);
-      ctx.lineTo(head.x + tangentX * 9 - normalX * 5.2, head.y + tangentY * 9 - normalY * 5.2);
-      ctx.stroke();
-      ctx.restore();
-    }
-  }
-
   // 02 · 漂泊者（湮灭）。只读取已触发的特效、姿态和轨迹，不推进战斗时钟。
   const havocVfx = (() => {
     const unit = x => clamp(x, 0, 1);
@@ -16226,6 +16710,10 @@
       ctx.globalAlpha = alpha;
       if (particle.type === "vnPetal") {
         verinaVfx.mote(particle);
+        return;
+      }
+      if (particle.type === "jhScale") {
+        jinhsiVfx.mote(particle);
         return;
       }
       if (particle.type === "brSpark" || particle.type === "brTrail") {
@@ -16972,6 +17460,10 @@
         verinaVfx.draw(effect, 1 - alpha, front);
         return;
       }
+      if (effect.jhFx) {
+        if (front && effect.jhFx !== "guide") jinhsiVfx.draw(effect, 1 - alpha);
+        return;
+      }
       if (effect.brFx) {
         if (front) brantVfx.draw(effect, 1 - alpha);
         return;
@@ -17244,315 +17736,6 @@
           ctx.arc(effect.x, effect.y, effect.radius + progress * (18 + i * 13), 0, Math.PI * 2);
           ctx.stroke();
         }
-      } else if (effect.type === "jinhsiDragonAscent") {
-        const progress = 1 - alpha;
-        const eased = progress * progress * (3 - 2 * progress);
-        const headY = -effect.radius * 0.18 - eased * effect.radius * 1.25;
-        const bodyLength = effect.radius * 0.92;
-        ctx.translate(effect.x, effect.y);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.shadowColor = "#ffd75e";
-        ctx.shadowBlur = 24;
-        const liftGlow = ctx.createLinearGradient(0, 18, 0, headY - bodyLength * 0.4);
-        liftGlow.addColorStop(0, "rgba(255, 211, 76, 0)");
-        liftGlow.addColorStop(0.45, `rgba(255, 223, 104, ${alpha * 0.22})`);
-        liftGlow.addColorStop(1, `rgba(255, 250, 210, ${alpha * 0.7})`);
-        ctx.fillStyle = liftGlow;
-        ctx.beginPath();
-        ctx.moveTo(-effect.radius * 0.14, 24);
-        ctx.lineTo(-effect.radius * 0.055, headY);
-        ctx.lineTo(effect.radius * 0.055, headY);
-        ctx.lineTo(effect.radius * 0.14, 24);
-        ctx.closePath();
-        ctx.fill();
-
-        const nodes = [];
-        for (let i = 12; i >= 0; i -= 1) {
-          const nodeProgress = i / 12;
-          const y = headY + bodyLength * nodeProgress;
-          const sway = Math.sin(visualTime * 7 + i * 0.66 + eased * 2) * effect.radius * (0.06 + nodeProgress * 0.025);
-          nodes.push({ x: sway, y, index: i });
-        }
-        ctx.strokeStyle = `rgba(255, 221, 105, ${alpha * 0.42})`;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        nodes.forEach((node, index) => {
-          if (index === 0) ctx.moveTo(node.x, node.y);
-          else ctx.lineTo(node.x, node.y);
-        });
-        ctx.stroke();
-        nodes.slice(1).forEach((node) => {
-          const size = 9.5 - node.index * 0.55;
-          ctx.fillStyle = `rgba(255, ${219 + node.index * 3}, ${112 + node.index * 5}, ${alpha * (0.34 + (12 - node.index) * 0.035)})`;
-          ctx.beginPath();
-          ctx.ellipse(node.x, node.y, Math.max(2.2, size), Math.max(1.8, size * 0.57), Math.PI / 2, 0, Math.PI * 2);
-          ctx.fill();
-        });
-        const head = nodes[0];
-        ctx.fillStyle = `rgba(255, 248, 195, ${alpha})`;
-        ctx.beginPath();
-        ctx.ellipse(head.x, head.y, 9.5, 6.2, 0.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 235, 139, ${alpha * 0.95})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(head.x - 5, head.y - 3);
-        ctx.lineTo(head.x - 15, head.y - 13);
-        ctx.moveTo(head.x + 5, head.y - 3);
-        ctx.lineTo(head.x + 15, head.y - 13);
-        ctx.moveTo(head.x - 7, head.y + 2);
-        ctx.lineTo(head.x - 21, head.y + 12);
-        ctx.moveTo(head.x + 7, head.y + 2);
-        ctx.lineTo(head.x + 21, head.y + 12);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiPillarImpact") {
-        const progress = 1 - alpha;
-        const radius = effect.radius * (0.55 + progress * 0.45);
-        ctx.translate(effect.x, effect.y);
-        ctx.globalCompositeOperation = "lighter";
-        const blast = ctx.createRadialGradient(0, 0, 2, 0, 0, radius);
-        blast.addColorStop(0, `rgba(255, 255, 230, ${alpha * 0.95})`);
-        blast.addColorStop(0.28, `rgba(255, 226, 117, ${alpha * 0.62})`);
-        blast.addColorStop(0.7, `rgba(255, 194, 54, ${alpha * 0.22})`);
-        blast.addColorStop(1, "rgba(201, 130, 19, 0)");
-        ctx.fillStyle = blast;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha("#fff0a6", alpha * 0.9);
-        ctx.lineWidth = 4 * alpha + 1;
-        ctx.shadowColor = "#ffd65a";
-        ctx.shadowBlur = 24;
-        ctx.beginPath();
-        ctx.arc(0, 0, effect.radius, 0, Math.PI * 2);
-        ctx.stroke();
-        const pillarWidth = Math.max(8, effect.radius * 0.28);
-        const pillar = ctx.createLinearGradient(0, -ARENA_SIZE, 0, 0);
-        pillar.addColorStop(0, "rgba(255, 245, 188, 0)");
-        pillar.addColorStop(0.68, `rgba(255, 226, 112, ${alpha * 0.42})`);
-        pillar.addColorStop(1, `rgba(255, 252, 218, ${alpha * 0.95})`);
-        ctx.fillStyle = pillar;
-        ctx.fillRect(-pillarWidth * 0.5, -ARENA_SIZE, pillarWidth, ARENA_SIZE);
-        for (let i = 0; i < 7; i += 1) {
-          const angle = i / 7 * Math.PI * 2 + progress * 0.6;
-          ctx.strokeStyle = colorWithAlpha("#fff4bc", alpha * 0.76);
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(Math.cos(angle) * radius * 0.22, Math.sin(angle) * radius * 0.22);
-          ctx.lineTo(Math.cos(angle) * radius * 0.84, Math.sin(angle) * radius * 0.84);
-          ctx.stroke();
-        }
-      } else if (effect.type === "jinhsiCircleSlash") {
-        if (!effect.fighter) return;
-        const fighter = effect.fighter;
-        const progress = 1 - alpha;
-        ctx.translate(fighter.x, fighter.y);
-        ctx.globalCompositeOperation = "lighter";
-        const radius = effect.radius * (0.82 + progress * 0.18);
-        const rangeGlow = ctx.createRadialGradient(0, 0, fighter.r * 0.3, 0, 0, radius);
-        rangeGlow.addColorStop(0, `rgba(255, 254, 226, ${alpha * 0.42})`);
-        rangeGlow.addColorStop(0.48, colorWithAlpha(effect.color, alpha * 0.2));
-        rangeGlow.addColorStop(0.88, colorWithAlpha("#ffc940", alpha * 0.08));
-        rangeGlow.addColorStop(1, "rgba(255, 191, 42, 0)");
-        ctx.fillStyle = rangeGlow;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 20;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.88);
-        ctx.lineWidth = 4 * alpha + 1;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, -Math.PI * 0.25, Math.PI * 1.55);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 252, 226, ${alpha * 0.9})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.93, Math.PI * 0.1, Math.PI * 1.9);
-        ctx.stroke();
-        const flash = Math.max(0, 1 - progress * 2.4);
-        ctx.globalAlpha = alpha * (0.24 + flash * 0.76);
-        ctx.fillStyle = "rgba(255, 251, 214, 0.38)";
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * (0.68 + flash * 0.32), 0, Math.PI * 2);
-        ctx.fill();
-      } else if (effect.type === "jinhsiArcSlash") {
-        if (!effect.fighter) return;
-        const fighter = effect.fighter;
-        const progress = 1 - alpha;
-        ctx.translate(fighter.x, fighter.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        const radius = effect.radius * (0.82 + progress * 0.18);
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.82);
-        ctx.lineWidth = 14 * alpha + 2;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 26;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, -effect.arcHalfAngle, effect.arcHalfAngle);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 255, 232, ${alpha * 0.9})`;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.96, -effect.arcHalfAngle, effect.arcHalfAngle);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiBeamSpark") {
-        const nx = -Math.sin(effect.angle);
-        const ny = Math.cos(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.9);
-        ctx.lineWidth = 2;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.moveTo(effect.x - nx * 13, effect.y - ny * 13);
-        ctx.lineTo(effect.x + nx * 5, effect.y + ny * 5);
-        ctx.lineTo(effect.x - nx * 3 + Math.cos(effect.angle) * 7, effect.y - ny * 3 + Math.sin(effect.angle) * 7);
-        ctx.lineTo(effect.x + nx * 15, effect.y + ny * 15);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiDragonImpact") {
-        const progress = 1 - alpha;
-        ctx.translate(effect.x, effect.y);
-        ctx.globalCompositeOperation = "lighter";
-        const blastRadius = effect.radius * (0.42 + progress * 0.58);
-        const blast = ctx.createRadialGradient(0, 0, 4, 0, 0, blastRadius);
-        blast.addColorStop(0, `rgba(255, 253, 224, ${alpha * 0.9})`);
-        blast.addColorStop(0.26, `rgba(255, 221, 103, ${alpha * 0.58})`);
-        blast.addColorStop(0.72, `rgba(218, 158, 37, ${alpha * 0.2})`);
-        blast.addColorStop(1, "rgba(175, 111, 20, 0)");
-        ctx.fillStyle = blast;
-        ctx.beginPath();
-        ctx.arc(0, 0, blastRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255, 235, 151, ${alpha * 0.92})`;
-        ctx.lineWidth = 6 * alpha + 1;
-        ctx.shadowColor = "#ffd75a";
-        ctx.shadowBlur = 28;
-        for (let i = 0; i < 4; i += 1) {
-          ctx.beginPath();
-          ctx.arc(0, 0, blastRadius * (0.45 + i * 0.16), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        const dragonTop = -ARENA_SIZE * (0.78 - progress * 0.36);
-        ctx.strokeStyle = `rgba(255, 244, 183, ${alpha})`;
-        ctx.lineWidth = 9 * alpha + 2;
-        ctx.beginPath();
-        ctx.moveTo(-30, dragonTop);
-        ctx.bezierCurveTo(90, dragonTop + 105, -82, dragonTop + 205, 24, dragonTop + 310);
-        ctx.bezierCurveTo(96, dragonTop + 385, -38, dragonTop + 455, 0, 0);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255, 255, 235, ${alpha * 0.86})`;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.fillStyle = `rgba(255, 243, 175, ${alpha * 0.85})`;
-        for (let i = 0; i < 9; i += 1) {
-          const angle = i / 9 * Math.PI * 2 + progress * 1.4;
-          ctx.beginPath();
-          ctx.arc(Math.cos(angle) * blastRadius * 0.72, Math.sin(angle) * blastRadius * 0.72, 2.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      } else if (effect.type === "jinhsiLongSlash") {
-        if (!effect.fighter) return;
-        const fighter = effect.fighter;
-        const progress = 1 - alpha;
-        const length = effect.radius * (0.72 + progress * 0.28);
-        ctx.translate(fighter.x, fighter.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        const slashGradient = ctx.createLinearGradient(0, 0, length, 0);
-        slashGradient.addColorStop(0, "rgba(255, 233, 149, 0)");
-        slashGradient.addColorStop(0.42, colorWithAlpha(effect.color, alpha * 0.48));
-        slashGradient.addColorStop(1, "rgba(255, 251, 218, 0.95)");
-        ctx.fillStyle = slashGradient;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 20;
-        ctx.beginPath();
-        ctx.moveTo(0, -effect.width * 0.08);
-        ctx.quadraticCurveTo(length * 0.62, -effect.width * 0.58, length, 0);
-        ctx.quadraticCurveTo(length * 0.62, effect.width * 0.58, 0, effect.width * 0.08);
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255,252,226,${alpha * 0.9})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(fighter.r * 0.5, 0);
-        ctx.lineTo(length, 0);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiArcSlash") {
-        if (!effect.fighter) return;
-        const fighter = effect.fighter;
-        const progress = 1 - alpha;
-        ctx.translate(fighter.x, fighter.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        const radius = effect.radius * (0.82 + progress * 0.18);
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.82);
-        ctx.lineWidth = 14 * alpha + 2;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 26;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius, -effect.arcHalfAngle, effect.arcHalfAngle);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255,255,232,${alpha * 0.9})`;
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(0, 0, radius * 0.96, -effect.arcHalfAngle, effect.arcHalfAngle);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiBeamSpark") {
-        const nx = -Math.sin(effect.angle);
-        const ny = Math.cos(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.9);
-        ctx.lineWidth = 2;
-        ctx.shadowColor = effect.color;
-        ctx.shadowBlur = 12;
-        ctx.beginPath();
-        ctx.moveTo(effect.x - nx * 13, effect.y - ny * 13);
-        ctx.lineTo(effect.x + nx * 5, effect.y + ny * 5);
-        ctx.lineTo(effect.x - nx * 3 + Math.cos(effect.angle) * 7, effect.y - ny * 3 + Math.sin(effect.angle) * 7);
-        ctx.lineTo(effect.x + nx * 15, effect.y + ny * 15);
-        ctx.stroke();
-      } else if (effect.type === "jinhsiDragonImpact") {
-        const progress = 1 - alpha;
-        ctx.translate(effect.x, effect.y);
-        ctx.globalCompositeOperation = "lighter";
-        const blastRadius = effect.radius * (0.42 + progress * 0.58);
-        const blast = ctx.createRadialGradient(0, 0, 4, 0, 0, blastRadius);
-        blast.addColorStop(0, `rgba(255,253,224,${alpha * 0.9})`);
-        blast.addColorStop(0.26, `rgba(255,221,103,${alpha * 0.58})`);
-        blast.addColorStop(0.72, `rgba(218,158,37,${alpha * 0.2})`);
-        blast.addColorStop(1, "rgba(175,111,20,0)");
-        ctx.fillStyle = blast;
-        ctx.beginPath();
-        ctx.arc(0, 0, blastRadius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = `rgba(255,235,151,${alpha * 0.92})`;
-        ctx.lineWidth = 6 * alpha + 1;
-        ctx.shadowColor = "#ffd75a";
-        ctx.shadowBlur = 28;
-        for (let i = 0; i < 4; i += 1) {
-          ctx.beginPath();
-          ctx.arc(0, 0, blastRadius * (0.45 + i * 0.16), 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        const dragonTop = -ARENA_SIZE * (0.78 - progress * 0.36);
-        ctx.strokeStyle = `rgba(255,244,183,${alpha})`;
-        ctx.lineWidth = 9 * alpha + 2;
-        ctx.beginPath();
-        ctx.moveTo(-30, dragonTop);
-        ctx.bezierCurveTo(90, dragonTop + 105, -82, dragonTop + 205, 24, dragonTop + 310);
-        ctx.bezierCurveTo(96, dragonTop + 385, -38, dragonTop + 455, 0, 0);
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(255,255,235,${alpha * 0.86})`;
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.fillStyle = `rgba(255,243,175,${alpha * 0.85})`;
-        for (let i = 0; i < 9; i += 1) {
-          const angle = i / 9 * Math.PI * 2 + progress * 1.4;
-          ctx.beginPath();
-          ctx.arc(Math.cos(angle) * blastRadius * 0.72, Math.sin(angle) * blastRadius * 0.72, 2.4, 0, Math.PI * 2);
-          ctx.fill();
-        }
       } else if (effect.type === "shield") {
         if (!effect.fighter) return;
         if (effect.fighter.template.id === "04") {
@@ -17673,7 +17856,18 @@
       ctx.shadowColor = "rgba(0,0,0,0.65)";
       ctx.shadowBlur = 7;
       ctx.font = `900 ${text.text.length > 4 ? 13 : 21}px 'Trebuchet MS'`;
-      if (text.vnLabel) {
+      if ((text.color === "#ffe39a" || text.color === "#ffe89a" || text.color === "#ffe48d") && text.text.startsWith("−")) {
+        const x = text.x + text.drift * (1 - alpha);
+        const y = Math.max(13, text.y - 8);
+        ctx.save();
+        ctx.strokeStyle = "#0c2639";
+        ctx.lineWidth = 3.5;
+        ctx.lineJoin = "round";
+        ctx.strokeText(text.text, x, y);
+        ctx.fillStyle = "#fff2b8";
+        ctx.fillText(text.text, x, y);
+        ctx.restore();
+      } else if (text.vnLabel) {
         verinaVfx.label(text, alpha);
       } else if (text.brLabel) {
         brantVfx.label(text, alpha);
