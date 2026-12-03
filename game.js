@@ -8513,7 +8513,10 @@
   }
 
   function showSelectOverlay() {
-    dom.gameOverlay.dataset.arena = ARENA_THEME;
+    syncArenaPoster();
+    const region = regionArenas.get(ARENA_THEME);
+    const gridHint = `${MAP_SIZE} × ${MAP_SIZE} 格`;
+    const mapHint = region && (mode === "multi" || mode === "video") ? `${region.title} · ${gridHint}` : gridHint;
     if (state !== "idle") renderReadyLineup();
     state = "idle";
     manualPaused = false;
@@ -8528,7 +8531,7 @@
       dom.overlayTitle.textContent = "多团混战";
       dom.overlayCopy.textContent = `${multiIds.length} 只团子同时出战，最后留在场上的团子获胜。`;
       dom.overlayButton.querySelector("span").textContent = "开始混战";
-      dom.overlayHint.textContent = `${MAP_SIZE} × ${MAP_SIZE} 格`;
+      dom.overlayHint.textContent = mapHint;
       dom.gameOverlay.classList.remove("is-hidden");
       dom.battleStatus.textContent = "等待混战";
       dom.statusDot.classList.remove("live");
@@ -8539,8 +8542,8 @@
     }
     const solarisTheme = ARENA_THEME === "solaris";
     const videoMode = mode === "video";
-    dom.overlayEyebrow.textContent = videoMode ? "CINEMATIC ARENA" : solarisTheme ? "SOLARIS ARENA" : "GRID ARENA";
-    dom.overlayTitle.textContent = videoMode ? "录制对战" : solarisTheme ? "星穹竞技场" : MAP_SIZE === 30 ? "标准网格" : "星环网格";
+    dom.overlayEyebrow.textContent = videoMode ? "CINEMATIC ARENA" : region ? region.en : solarisTheme ? "SOLARIS ARENA" : "GRID ARENA";
+    dom.overlayTitle.textContent = videoMode ? "录制对战" : region ? region.title : solarisTheme ? "星穹竞技场" : MAP_SIZE === 30 ? "标准网格" : "星环网格";
     if (videoMode) {
       dom.overlayCopy.textContent = "使用跟随镜头观战，或选择帧率导出本场对决。";
     } else if (mode === "play") {
@@ -8551,7 +8554,7 @@
       dom.overlayCopy.textContent = "双方团子自动出战，率先赢下两局的一方获胜。";
     }
     dom.overlayButton.querySelector("span").textContent = videoMode ? "开始录制视角" : "开始对战";
-    dom.overlayHint.textContent = `${MAP_SIZE} × ${MAP_SIZE} 格`;
+    dom.overlayHint.textContent = mapHint;
     dom.gameOverlay.classList.remove("is-hidden");
     dom.battleStatus.textContent = "等待开局";
     dom.statusDot.classList.remove("live");
@@ -9379,6 +9382,7 @@
     }
     ctx.translate(shakeX, shakeY);
     ctx.drawImage(arenaLayer, 0, 0, ARENA_SIZE, ARENA_SIZE);
+    drawRegionAmbience(ctx, ARENA_THEME, visualTime);
     spectroVfx.world();
     drawHeartSystem();
     jinhsiVfx.world();
@@ -10021,7 +10025,159 @@
     return { background, glow, border };
   }
 
+  // 四境战场。插画仅用作底层，格线与实际边界共用尺寸。旧地图仍走原有绘制函数。
+  const regionArenas = new Map([
+    ["mt20", { title: "乘霄山·龙庭", en: "MT. FIRMAMENT", image: "assets/arenas/firmament.webp", field: [30, 30, 369, 365], rim: "#ffde92", tint: "#0d2429", shade: 0.19 }],
+    ["shore20", { title: "黑海岸·星蝶", en: "BLACK SHORES", image: "assets/arenas/shores.webp", field: [25, 25, 375, 375], rim: "#96ecff", tint: "#061329", shade: 0.12 }],
+    ["ragunna20", { title: "拉古那·假面", en: "RAGUNNA", image: "assets/arenas/ragunna.webp", field: [30, 35, 371, 366], rim: "#ffd095", tint: "#1c1028", shade: 0.22 }],
+    ["inferno20", { title: "焚焰海·余烬", en: "SEA OF FLAMES", image: "assets/arenas/embers.webp", field: [25, 25, 375, 375], rim: "#ff965f", tint: "#151221", shade: 0.12 }]
+  ]);
+  const regionFloors = new Map();
+
+  function regionFloor(theme) {
+    if (regionFloors.has(theme)) return regionFloors.get(theme);
+    const image = new Image();
+    regionFloors.set(theme, image);
+    image.onload = () => {
+      if (ARENA_THEME === theme) drawArena(arenaLayerCtx);
+    };
+    image.onerror = () => regionFloors.delete(theme);
+    image.src = canvasImageSource(regionArenas.get(theme).image);
+    return image;
+  }
+
+  function syncArenaPoster() {
+    const set = regionArenas.get(ARENA_THEME);
+    dom.gameOverlay.dataset.arena = ARENA_THEME;
+    if (set) {
+      const src = regionFloor(ARENA_THEME).src;
+      dom.gameOverlay.style.background = 'linear-gradient(0deg,#080e1bf7 0%,#080e1bbf 20%,#0c122443 52%,#0c12240a 85%),#131d31 url("' + src + '") center / cover';
+      dom.overlayEyebrow.style.color = set.rim;
+    } else {
+      dom.gameOverlay.style.removeProperty("background");
+      dom.overlayEyebrow.style.removeProperty("color");
+    }
+  }
+
+  function drawRegionArena(paint, map) {
+    const image = regionFloor(ARENA_THEME);
+    const lo = BOUNDARY, hi = ARENA_SIZE - lo, size = hi - lo;
+    paint.save();
+    paint.fillStyle = map.tint;
+    paint.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+    if (image.complete && image.naturalWidth) {
+      // Match the illustrated floor edges to the actual bounds, in 400-unit art coordinates.
+      const [x0, y0, x1, y1] = map.field;
+      const sx = size / (x1 - x0), sy = size / (y1 - y0);
+      paint.drawImage(image, lo - x0 * sx, lo - y0 * sy, 400 * sx, 400 * sy);
+    }
+    paint.fillStyle = colorWithAlpha(map.tint, map.shade);
+    paint.fillRect(lo, lo, size, size);
+    // Visual rhythm every five cells. No distance is inferred from painted tiles.
+    for (let i = 1; i < MAP_SIZE; i++) {
+      const major = i % 5 === 0, p = lo + i * CELL_SIZE;
+      paint.beginPath();
+      paint.moveTo(p, lo); paint.lineTo(p, hi);
+      paint.moveTo(lo, p); paint.lineTo(hi, p);
+      paint.lineWidth = major ? 1.05 : 0.68;
+      paint.strokeStyle = major ? "rgba(242,248,255,0.22)" : "rgba(232,243,255,0.135)";
+      paint.stroke();
+    }
+    paint.lineJoin = "miter";
+    paint.strokeStyle = "#050b16ad"; paint.lineWidth = 3.5;
+    paint.strokeRect(lo, lo, size, size);
+    paint.strokeStyle = colorWithAlpha(map.rim, 0.8); paint.lineWidth = 1.25;
+    paint.strokeRect(lo, lo, size, size);
+    // Keep all ornamental corner and graduation marks on the non-playable side.
+    paint.translate(ARENA_SIZE / 2, ARENA_SIZE / 2);
+    const d = size / 2;
+    for (let edge = 0; edge < 4; edge++) {
+      paint.save(); paint.translate(-d, -d);
+      paint.fillStyle = map.rim;
+      for (let i = 1; i < MAP_SIZE; i++) {
+        const p = i * CELL_SIZE;
+        if (i % 5) paint.fillRect(p - 0.5, -4.5, 1, 3);
+        else {
+          paint.beginPath(); paint.moveTo(p, -1); paint.lineTo(p - 3, -5);
+          paint.lineTo(p, -10); paint.lineTo(p + 3, -5); paint.closePath(); paint.fill();
+        }
+      }
+      paint.beginPath(); paint.moveTo(-5, 27); paint.lineTo(-5, 0); paint.lineTo(0, -5); paint.lineTo(27, -5);
+      paint.strokeStyle = map.rim; paint.lineWidth = 1.7; paint.stroke();
+      paint.translate(-5, -5); paint.rotate(Math.PI / 4); paint.fillRect(-2.45, -2.45, 4.9, 4.9);
+      paint.restore(); paint.rotate(Math.PI / 2);
+    }
+    paint.restore();
+  }
+
+  // Ambient animation stays near the edges, behind all combat indicators.
+  // Motion depends on visualTime only. It consumes no battle RNG or particle slots.
+  function drawRegionAmbience(paint, theme, t) {
+    const scene = regionArenas.get(theme);
+    if (!scene) return;
+    const n = LOW_POWER_DEVICE ? 9 : 19, turn = Math.PI * 2;
+    const {sin, cos} = Math;
+    paint.save();
+    for (let i = 0; i < n; i++) {
+      const seed = (i + 1) * 2.39996, a = (t * (0.078 + 0.009 * (i % 5)) + i * 0.61803) % 1;
+      const drift = 12 * sin(a * turn + seed), x = 35 + 650 * ((0.9327 + i * 0.381966) % 1);
+      const left = i % 2 === 0, inset = 13 + 87 * (0.5 + 0.5 * sin(seed * 4.2)) + drift;
+      const fade = sin(a * Math.PI);
+      paint.save(); paint.globalAlpha = fade * 0.79;
+      paint.fillStyle = scene.rim;
+      if (theme === "mt20") {
+        const offset = 23 + 102 * a + 19 * sin(seed + 4 * a);
+        paint.translate(left ? offset : ARENA_SIZE - offset, x + 132 * (a - 0.5));
+        paint.rotate(2.2 * sin(seed + a * turn) + 1.9 * a);
+        const r = 4.3 + 2.5 * cos(seed);
+        paint.scale(r * (0.75 + 0.25 * sin(9 * a)), r);
+        paint.fillStyle = i % 2 ? "#ffca52" : "#ffe697";
+        paint.beginPath(); paint.moveTo(0, 0.35);
+        paint.quadraticCurveTo(-1.2, -0.36, -0.8, -0.77);
+        paint.quadraticCurveTo(-0.28, -1.14, 0, -0.53);
+        paint.quadraticCurveTo(0.45, -1.15, 0.86, -0.62);
+        paint.quadraticCurveTo(1.1, -0.38, 0, 0.35);
+        paint.fill(); paint.fillRect(-0.046, 0.25, 0.092, 0.55);
+      } else if (theme === "shore20") {
+        paint.translate(left ? inset : ARENA_SIZE - inset, x + 27 * sin(5 * a + seed));
+        if (i % 3 === 0) {
+          paint.rotate(seed * 0.3 + cos(5 * a)); paint.scale(0.25 + 0.75 * Math.abs(sin(5.7*t+seed)), 1);
+          for (const s of [-1, 1]) {
+            paint.beginPath(); paint.moveTo(0, 0);
+            paint.quadraticCurveTo(2*s, -5, 7*s, -5.5);
+            paint.quadraticCurveTo(7*s, -1.6, 3*s, 0.7);
+            paint.quadraticCurveTo(5*s, 4.5, 1.5*s, 4);
+            paint.closePath(); paint.fillStyle = s === 1 ? "#73c7ff" : "#b3eeff"; paint.fill();
+          }
+        } else {
+          const r = 1 + 1.75 * (1 + sin(t * 2.2 + seed));
+          paint.fillRect(-0.5, -r, 1, 2*r); paint.fillRect(-0.7*r, -0.5, 1.4*r, 1);
+        }
+      } else if (theme === "ragunna20") {
+        paint.translate(x + 18 * sin(4*a + seed), left ? inset + 58*a : ARENA_SIZE - inset + 46*a);
+        paint.rotate(t*1.6 + seed);
+        paint.fillStyle = ["#ffe8ac", "#ec6681", "#97dbf4"][i%3];
+        paint.scale(0.3 + 0.7*Math.abs(sin(t * 2 + seed)), 1);
+        paint.fillRect(-1.7, -3, 3.4, 6);
+      } else {
+        const y = x - 130 * (a - 0.5);
+        paint.translate(left ? inset : ARENA_SIZE - inset, y);
+        paint.rotate(0.35 + 0.34 * sin(t + seed));
+        paint.fillStyle = "#f0482566"; paint.fillRect(-1.85, -3, 3.7, 7.5);
+        paint.fillStyle = i%3 ? "#ff9744" : "#ffe396";
+        paint.fillRect(-0.75, -2, 1.5, 3.7 + 2.5*sin(seed));
+      }
+      paint.restore();
+    }
+    paint.restore();
+  }
+
   function drawArena(paint = ctx) {
+    const region = regionArenas.get(ARENA_THEME);
+    if (region) {
+      drawRegionArena(paint, region);
+      return;
+    }
     if (ARENA_THEME === "solaris") {
       drawSolarisArena(paint);
       return;
@@ -18755,7 +18911,7 @@
   function setMapSize(value) {
     const selectedValue = String(value);
     const nextSize = selectedValue === "30" ? 30 : 20;
-    const nextTheme = selectedValue === "arena20"
+    const nextTheme = regionArenas.has(selectedValue) ? selectedValue : selectedValue === "arena20"
       ? "solaris"
       : selectedValue === "duel20"
         ? "duel"
@@ -18769,8 +18925,10 @@
     dom.mapSelect.value = selectedValue;
     resizeCanvas();
     if (needsRestart && player && enemy) {
+      syncArenaPoster();
       startMatch();
-      addLog(`地图切换为 ${MAP_SIZE}×${MAP_SIZE} 格。`, "system");
+      const title = regionArenas.get(nextTheme)?.title;
+      addLog(`地图切换为 ${title ? title + " · " : ""}${MAP_SIZE}×${MAP_SIZE} 格。`, "system");
     } else {
       preparePreview();
       showSelectOverlay();
@@ -19678,10 +19836,16 @@
     try {
       selectedMimeType = preferredReplayMimeType();
       audioDestination = await createReplayAudioTimeline();
+      // A newly selected region might still be downloading when the player starts recording.
+      const floor = regionFloors.get(ARENA_THEME);
+      if (generation === replayStartGeneration && floor && !floor.complete) {
+        try { await floor.decode(); } catch { /* Keep the rendered grid if the artwork is unavailable. */ }
+      }
       if (generation !== replayStartGeneration) {
         releaseReplayAudioTimeline(audioDestination);
         return;
       }
+      if (floor?.naturalWidth) drawArena(arenaLayerCtx);
       // Size the capture canvas and replace the previous round's image before attaching the track.
       draw();
       drawReplayComposition(exportSettings);

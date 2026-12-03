@@ -17,10 +17,17 @@
   <script>
     if (location.protocol === "file:") {
       document.write('<script src="assets/canvas-image-data.js"><\/script>');
+      document.write('<script src="assets/arenas/offline.js"><\/script>');
       document.write('<script src="assets/canvas-audio-data.js"><\/script>');
     }
   </script>
-  <script defer src="game.js?v=8ce443114663"></script>
+  <script defer src="game.js?v=60a4a5e9ea93"></script>
+  <style>
+    #mapSelect, #gameOverlay:is([data-arena="mt20"], [data-arena="shore20"], [data-arena="ragunna20"], [data-arena="inferno20"]) h1 {
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    }
+    #mapSelect { font-size: 12px; line-height: 1.5; }
+  </style>
 </head>
 <body>
   <main class="app-shell">
@@ -95,6 +102,10 @@
           <span>对战地图</span>
           <select id="mapSelect">
             <option value="arena20" selected>星穹竞技场 · 20 × 20</option>
+            <option value="mt20">乘霄山·龙庭 20×20</option>
+            <option value="shore20">黑海岸·星蝶 20×20</option>
+            <option value="ragunna20">拉古那·假面 20×20</option>
+            <option value="inferno20">焚焰海·余烬 20×20</option>
             <option value="20">星环网格 · 20 × 20</option>
             <option value="30">标准网格 · 30 × 30</option>
           </select>
