@@ -9284,6 +9284,10 @@
 
   const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.88, slash: 0.97, wings: 3.55, finish: 2, hit: 0.68 };
   const aemeathArt = {
+    get mech() {
+      const image = fighterPortraits.get("aemeath:mech");
+      return image?.naturalWidth ? image : null;
+    },
     create(width, height) {
       const buffer = document.createElement("canvas");
       buffer.width = width;
@@ -9360,6 +9364,71 @@
         ctx.lineWidth = 2;
         ctx.stroke();
       }
+    }
+    ctx.restore();
+  }
+
+  // The cut-in reads the cast and ground clocks directly. Pausing or interrupting a cast
+  // needs no extra timer and a voice or time-stop shot always gets the battlefield.
+  function drawAemeathCinematic() {
+    const fx = window.AemeathVFX;
+    if (!fx?.cinematic || voicePauseActive || timeStopTimer > 0
+      || (state !== "playing" && state !== "roundEnd")) return;
+    const fighters = getActiveFighters();
+    let seconds = -1;
+    let warning = null;
+    for (const field of aemeathGroundAttacks) {
+      if (field.kind !== "centralSword" || field.age >= field.delay + 0.75) continue;
+      if (field.landed) seconds = Math.max(seconds, 2.7 + field.age - field.delay);
+      else if (state === "playing" && (!warning || field.age > warning.age)) warning = field;
+    }
+    if (warning) seconds = 2 + 0.7 * warning.age / warning.delay;
+    if (seconds < 0 && state === "playing") {
+      for (const fighter of fighters) {
+        const cast = fighter.aemeath?.cast;
+        if (fighter.hp > 0 && cast?.type === "finish" && !cast.cancelled) {
+          seconds = Math.max(seconds, cast.age);
+        }
+      }
+    }
+    if (seconds < 0) return;
+
+    // Render in screen space independently of the video camera and screen shake.
+    ctx.save();
+    const scale = canvas.width / ARENA_SIZE;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    fx.cinematic(ctx, aemeathArt, seconds, ARENA_SIZE, ARENA_SIZE);
+    ctx.restore();
+
+    // These marks stay in world space, exactly on the live fighters and hit boundary.
+    if (!warning) return;
+    ctx.save();
+    const { x, y, radius, age, delay, owner } = warning;
+    const top = -Math.PI / 2;
+    ctx.beginPath();
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
+    ctx.strokeStyle = "rgba(5, 12, 29, 0.68)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.strokeStyle = "#9afff8";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x, y, radius - 5, top, top + Math.PI * 2 * age / delay);
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = "#ffdf96";
+    ctx.stroke();
+    for (const fighter of fighters) {
+      if (fighter.hp <= 0) continue;
+      const r = Math.min(17, fighter.r * 0.72);
+      ctx.beginPath();
+      ctx.arc(fighter.x, fighter.y, r + 3, 0, Math.PI * 2);
+      ctx.fillStyle = "#081528";
+      ctx.fill();
+      ctx.lineWidth = 2.4;
+      ctx.strokeStyle = fighter.side === owner.side ? "#90fff4" : "#ff809b";
+      ctx.stroke();
+      drawReplayPortrait(ctx, fighter, fighter.x, fighter.y, r);
     }
     ctx.restore();
   }
@@ -10138,6 +10207,7 @@
     jinhsiVfx.countdowns();
     heartVfx.foreground();
     drawFloatingTexts();
+    drawAemeathCinematic();
     drawVoicePauseEffect();
     ctx.restore();
     if (activeReplaySession) updateReplayCompositionFrame(activeReplaySession, forceRecordingFrame);
@@ -21290,7 +21360,7 @@
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;
-    script.src = "assets/aemeath/fx.js?v=4e803777bfc2";
+    script.src = "assets/aemeath/fx.js?v=595bc89a4d6b";
     script.onload = () => { if (manualPaused) draw(); };
     script.onerror = () => { script.remove(); aemeathVisualScript = null; };
     document.head.append(script);
