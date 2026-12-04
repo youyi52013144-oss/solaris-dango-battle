@@ -165,7 +165,7 @@
       abilityDesc: "在同一次暗涌形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害，冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
-      abyssScytheDamage: 60,
+      abyssScytheDamage: 70,
       abyssScytheRange: 3,
       abyssScytheCooldown: 1,
       abyssScytheEnergyGain: 10,
@@ -191,9 +191,9 @@
       speed: 8,
       radius: 27,
       stats: { power: 92, speed: 100, hp: 100 },
-      display: { attack: "60", speed: "8.0格/s", hp: "1000" },
+      display: { attack: "30", speed: "8.0格/s", hp: "1000" },
       attackType: "aeroBlade",
-      attackDamage: 60,
+      attackDamage: 30,
       attackCooldown: 1.2,
       attackRange: 2,
       aeroWindMax: 100,
@@ -205,17 +205,18 @@
       aeroDashSpeed: 30,
       aeroDashDistance: 5,
       aeroSlashDamage: 140,
+      aeroSlashHeal: 40,
       aeroOrbitDistance: 7,
       aeroStrikeInterval: 1,
       aeroStrikeSpeed: 55,
       aeroStrikeDistance: 14,
-      aeroStrikeDamage: 40,
+      aeroStrikeDamage: 50,
       ultimateType: "aeroUnbound",
       ultimateDuration: 15,
       ultimateCooldown: 33,
       ability: "飘渺无相",
       abilityIcon: "风",
-      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取。每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 40 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。距最近敌人约 7 格环绕，触边换向。",
+      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取。每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 50 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。距最近敌人约 7 格环绕，触边换向。",
       cooldown: 33
     },
     {
@@ -920,7 +921,7 @@
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入暗涌形态。",
         "只有暗涌形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
         "暗涌形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
-        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 60 点伤害并恢复 10 点暗涌，冷却 1 秒。",
+        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 70 点伤害并恢复 10 点暗涌，冷却 1 秒。",
         "在同一次暗涌形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
         "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。",
         "湮灭万律冷却 16 秒。"
@@ -932,13 +933,13 @@
       interval: "普攻 1.2 秒 / 突进 3 秒 / 双斩间隔 1 秒 / 共鸣解放 33 秒",
       mechanics: [
         "生命 1000、移动速度 8 格/秒。",
-        "普攻为半径 2 格的圆形斩击，对范围内敌人造成 60 点普通近战伤害。每次斩击实际命中时恢复 50 风息。",
+        "普攻为半径 2 格的圆形斩击，对范围内敌人造成 30 点普通近战伤害。每次斩击实际命中时恢复 50 风息。",
         "每 3 秒朝最近敌人以 30 格/秒突进 5 格。",
         "风息上限 100，初始为 0。风息达到上限时锁定普攻，2 秒后解锁技能。",
         "技能默认锁定；解锁后依次释放地图左上至右下、右上至左下的全场直线斩击，两刀间隔 1 秒。",
-        "每刀消耗 50 风息并造成 140 点伤害。两刀完成后恢复普攻。",
+        "每刀消耗 50 风息，恢复自身 40 点生命，命中造成 140 点伤害。落空也会回血。两刀完成后恢复普攻。",
         "共鸣能量满时可开启飘渺无相，持续 15 秒，冷却 33 秒。期间锁定普攻、技能及风息获取。",
-        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 40 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。",
+        "每 1 秒以 55 格/秒朝最近敌人突进 14 格，对路径上每个敌人各造成一次 50 点特殊伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。",
         "围绕最近敌人移动，过远时靠近，过近时远离，目标距离 7 格。触碰边界时切换顺逆时针。",
         "无相结束后恢复常规的普攻、技能和风息规则。"
       ]
@@ -4110,6 +4111,7 @@
   function performAeroLineSlash(fighter, angle, second) {
     if (fighter.aeroWind < fighter.template.aeroWindAttackCost) return false;
     fighter.aeroWind = Math.max(0, fighter.aeroWind - fighter.template.aeroWindAttackCost);
+    healFighter(fighter, fighter.template.aeroSlashHeal, { color: fighter.template.color });
     performDiagonalSlash(fighter, angle, second, fighter.template.aeroSlashDamage, "双刃斩风");
     if (second) addLog(`${fighter.template.name} 完成两次风息斩击。`, "ability");
     return true;
