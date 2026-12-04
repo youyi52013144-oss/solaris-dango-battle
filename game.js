@@ -12752,8 +12752,7 @@
       }
       status(b,b.r,t);ctx.restore();
     }
-    // Pulsing bell, scalloped lower lip and flexible filaments. A large, translucent
-    // version is projected onto the arena floor during Mirage and has no unit marker.
+    // The jellyfish silhouette is reserved for targetable summons, never the Mirage backdrop.
     function medusa(r,t,giant,flash=0) {
       const pulse=sin(t*3.7), w=r*(1+0.068*pulse);
       ctx.save();ctx.scale(w/100,r*(1-0.068*pulse)/100);ctx.lineCap="round";
@@ -12856,7 +12855,7 @@
     }
     function mirage(age,remaining) {
       const t=visualTime, side=ARENA_SIZE-2*BOUNDARY, mid=side/2;
-      const rise=out(age/1.08), k=out(age/0.54)*unit(remaining/0.62);
+      const k=out(age/0.54)*unit(remaining/0.62);
       ctx.translate(BOUNDARY,BOUNDARY);
       ctx.beginPath();ctx.rect(0,0,side,side);ctx.clip();
       ctx.globalAlpha*=k;
@@ -12868,23 +12867,6 @@
         const x=mid+side*(i/9-0.43)+9*sin(0.58*t+i), dx=sin(i*2.7)*58-90;
         begin(x,0);ctx.lineTo(x+8+i%3*9,0);ctx.lineTo(x+dx+25+i%3*28,side*0.77);
         ctx.lineTo(x+dx,side*0.77);paint(ray);
-      }
-      // The apparition always stays behind the playable units. Its long ribbons
-      // follow the outline of the water dome, away from the centre of the fight.
-      ctx.save();
-      ctx.translate(mid+31*sin(age*0.87),161+94*(1-rise)+9*sin(t*1.9));
-      ctx.rotate(0.09*sin(t*1.17));ctx.globalAlpha*=0.5+0.34*(1-out((age-0.7)/1.55));
-      medusa(118*(0.55+0.45*rise),age*0.68,true);ctx.restore();
-      for(const s of sides) {
-        ctx.save();ctx.translate(mid,0);ctx.scale(s,1);
-        const drift=33*sin(t*1.2+s);
-        const silk=ramp(125,142,230,606,"#b8fbff00","#87dfff77","#8d82ff77","#9983ff00");
-        begin(65,140);
-        ctx.bezierCurveTo(384,212+drift,125+drift,324,284,430);
-        ctx.bezierCurveTo(335,477,176,532,256,616);
-        ctx.bezierCurveTo(151,536,335,466,264,429);
-        ctx.bezierCurveTo(103+drift,328,378,207+drift,65,140);
-        paint(silk);line("#96c3ff48",1.28);ctx.restore();
       }
       const count=LOW_POWER_DEVICE?20:38;
       for(let i=0;i<count;i++) {
