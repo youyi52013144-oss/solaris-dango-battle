@@ -37,7 +37,7 @@
       color: "#a88dff",
       dark: "#494078",
       symbol: "雷",
-      image: "assets/web/kakarot.webp",
+      image: "assets/web/kakarot.webp?v=a05dd0768efd",
       weaponImage: "assets/web/kakarot-weapon.webp",
       hp: 1000,
       power: 1,
@@ -71,8 +71,8 @@
       color: "#ff9fc8",
       dark: "#9b4567",
       symbol: "羊",
-      image: "assets/web/anko.webp",
-      altImage: "assets/web/anko-horned.webp",
+      image: "assets/web/anko.webp?v=c7eef195716a",
+      altImage: "assets/web/anko-horned.webp?v=c7b8eb9a76e9",
       hp: 1000,
       power: 1,
       speed: 6,
@@ -107,8 +107,8 @@
       color: "#ffd66b",
       dark: "#7e632d",
       symbol: "析",
-      image: "assets/web/wanderer.webp",
-      femaleImage: "assets/web/wanderer-female.webp",
+      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
+      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
       weaponImage: "assets/web/wanderer-weapon.webp",
       knifeImage: "assets/web/wanderer-knife.webp",
       hp: 1000,
@@ -141,10 +141,10 @@
       color: "#a868ff",
       dark: "#3d2258",
       symbol: "湮",
-      image: "assets/web/wanderer.webp",
-      altImage: "assets/web/wanderer-abyss-form.webp",
-      femaleImage: "assets/web/wanderer-female.webp",
-      femaleAltImage: "assets/web/wanderer-abyss-female.webp",
+      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
+      altImage: "assets/web/wanderer-abyss-form.webp?v=8b8ddd2ea3fa",
+      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
+      femaleAltImage: "assets/web/wanderer-abyss-female.webp?v=62f9e2f48493",
       weaponImage: "assets/web/wanderer-weapon.webp",
       hp: 1000,
       power: 1,
@@ -184,8 +184,8 @@
       color: "#72efb5",
       dark: "#245c4b",
       symbol: "气",
-      image: "assets/wanderer-aero-male.jpg",
-      femaleImage: "assets/wanderer-aero-female.jpg",
+      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
+      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
       weaponImage: "assets/web/wanderer-aero-weapon.webp",
       hp: 1000,
       power: 1,
@@ -229,7 +229,7 @@
       color: "#9bdc82",
       dark: "#315b3a",
       symbol: "风",
-      image: "assets/web/jianxin.webp",
+      image: "assets/web/jianxin.webp?v=12bb36f2768e",
       hp: 1200,
       power: 1,
       speed: 5,
@@ -270,7 +270,7 @@
       color: "#d7e76d",
       dark: "#4e6b38",
       symbol: "芽",
-      image: "assets/web/verina-centered.webp",
+      image: "assets/web/verina-centered.webp?v=13d5cea83ad5",
       hp: 500,
       power: 1,
       speed: 5,
@@ -303,7 +303,7 @@
       color: "#c481ad",
       dark: "#40233f",
       symbol: "锚",
-      image: "assets/web/brant.webp",
+      image: "assets/web/brant.webp?v=030739bd62a5",
       weaponImage: "assets/web/brant-sword.webp",
       rangedWeaponImage: "assets/web/brant-gun.webp",
       hp: 880,
@@ -353,7 +353,7 @@
       color: "#b18cff",
       dark: "#3b2868",
       symbol: "蜃",
-      image: "assets/web/cantarella.webp",
+      image: "assets/web/cantarella.webp?v=9028bd8aadee",
       weaponImage: "assets/web/cantarella-umbrella.webp",
       hp: 660,
       power: 1,
@@ -407,7 +407,7 @@
       color: "#f4c95d",
       dark: "#72511f",
       symbol: "汐",
-      image: "assets/web/jinhsi.webp",
+      image: "assets/web/jinhsi.webp?v=c65cfc818227",
       weaponImage: "assets/web/jinhsi-weapon.webp",
       hp: 900,
       power: 1,
@@ -452,7 +452,7 @@
       color: "#ff697d",
       dark: "#5d2639",
       symbol: "心",
-      image: "assets/web/xin.webp",
+      image: "assets/web/xin.webp?v=167477627915",
       hp: 1050,
       power: 1,
       speed: 6,
@@ -501,8 +501,8 @@
       color: "#bc83ff",
       dark: "#4b2871",
       symbol: "电",
-      image: "assets/web/wanderer.webp",
-      femaleImage: "assets/web/wanderer-female.webp",
+      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
+      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
       weaponImage: "assets/web/wanderer-conductive-shield.webp",
       rangedWeaponImage: "assets/web/wanderer-conductive-bow.webp",
       hp: 1000,
@@ -573,7 +573,7 @@
       color: "#ffc267",
       dark: "#7c4a1c",
       symbol: "符",
-      image: "assets/web/sigrika.webp",
+      image: "assets/web/sigrika.webp?v=c22be830e385",
       hp: 900,
       power: 1,
       speed: 7,
@@ -631,8 +631,8 @@
       color: "#ec9dc6",
       dark: "#673e63",
       symbol: "翼",
-      image: "assets/web/aemeath.webp",
-      altImage: "assets/web/aemeath-mech.webp",
+      image: "assets/web/aemeath.webp?v=79c3481432ae",
+      altImage: "assets/web/aemeath-mech-portrait.webp?v=52a9a7b87588",
       weaponImage: "assets/web/aemeath-polestar.webp",
       hp: 350,
       power: 1,
@@ -1411,7 +1411,7 @@
   const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
   function canvasImageSource(path) {
     if (location.protocol !== "file:") return path;
-    return window.SOLARIS_CANVAS_IMAGE_DATA?.[path] || path;
+    return window.SOLARIS_CANVAS_IMAGE_DATA?.[path.split("?", 1)[0]] || path;
   }
   function templateById(id) {
     const fighter = FIGHTERS.find((item) => item.id === id) || FIGHTERS[0];
@@ -1652,7 +1652,6 @@
         portrait.fetchPriority = "high";
         portrait.src = fighter.image;
         portrait.alt = "";
-        if (fighter.image.endsWith(".jpg")) portrait.className = "round-portrait";
         slot.append(portrait);
       } else {
         slot.textContent = fighter.symbol;
@@ -1687,7 +1686,6 @@
       button.title = fighter.name;
       button.setAttribute("aria-selected", String(fighter.id === getConfigId()));
       button.style.setProperty("--ball-color", fighter.color);
-      if (visual.image) button.style.setProperty("--portrait", `url("${visual.image}")`);
       button.innerHTML = `
         <span class="card-orb${visual.image ? " has-image" : ""}" aria-hidden="true">
           ${visual.image
@@ -1715,7 +1713,6 @@
       const fighter = templateById(fighterId);
       const card = dom.rosterGrid.querySelector(`[data-fighter-id="${fighterId}"]`);
       if (!card) return;
-      card.style.setProperty("--portrait", `url("${fighter.image}")`);
       const portrait = card.querySelector(".card-portrait");
       if (portrait && portrait.getAttribute("src") !== fighter.image) portrait.src = fighter.image;
       const archiveButton = dom.archiveList.querySelector(`[data-fighter-id="${fighterId}"]`);
@@ -9507,6 +9504,14 @@
     return Boolean((fighter.horned || fighter.abyssForm || fighter.aemeath?.form === "mech") && fighter.template.altImage);
   }
 
+  function battlePortrait(fighter) {
+    const template = fighter.template;
+    const key = usesAlternatePortrait(fighter)
+      ? (template.altPortraitKey || `${template.id}:alt`)
+      : (template.portraitKey || template.id);
+    return fighterPortraits.get(key);
+  }
+
   function updateHudResourceTrack(fill, fighter) {
     const hasPilot = fighter.template.id === "aemeath";
     const track = fill.parentElement;
@@ -9627,7 +9632,7 @@
       const status = inBattle ? multiFighterStatus(entry) : entry.status || "";
       const down = entry.aemeath?.form === "down";
       const defeated = entry.hp <= 0 && !down;
-      if (portrait && entry.template.id === "aemeath") {
+      if (portrait && entry.template.altImage) {
         const image = usesAlternatePortrait(entry) ? entry.template.altImage : entry.template.image;
         if (portrait.getAttribute("src") !== image) portrait.src = image;
         portrait.style.filter = down ? "grayscale(1)" : "";
@@ -10267,11 +10272,7 @@
   }
 
   function drawReplayPortrait(paint, fighter, x, y, radius) {
-    const usesAlternate = usesAlternatePortrait(fighter);
-    const portraitKey = usesAlternate
-      ? (fighter.template.altPortraitKey || `${fighter.template.id}:alt`)
-      : (fighter.template.portraitKey || fighter.template.id);
-    const portrait = fighterPortraits.get(portraitKey);
+    const portrait = battlePortrait(fighter);
     paint.save();
     if (fighter.aemeath?.form === "down") paint.filter = "grayscale(1)";
     paint.beginPath();
@@ -10280,13 +10281,7 @@
     paint.fillStyle = "#dce6ee";
     paint.fillRect(x - radius, y - radius, radius * 2, radius * 2);
     if (portrait?.complete && portrait.naturalWidth > 0) {
-      const size = radius * 2;
-      const scale = Math.max(size / portrait.naturalWidth, size / portrait.naturalHeight);
-      const sourceWidth = size / scale;
-      const sourceHeight = size / scale;
-      const sourceX = (portrait.naturalWidth - sourceWidth) / 2;
-      const sourceY = Math.max(0, (portrait.naturalHeight - sourceHeight) / 2 - 1);
-      paint.drawImage(portrait, sourceX, sourceY, sourceWidth, sourceHeight, x - radius, y - radius, size, size);
+      drawCenteredPortrait(paint, portrait, x, y, radius);
     }
     paint.restore();
     paint.strokeStyle = colorWithAlpha(fighter.template.color, 0.9);
@@ -14676,7 +14671,7 @@
         line(band, 1.8);
         ctx.restore();
         // 两只卷角从头顶向外舒展，亮边与原有羊角立绘衔接。
-        const x = 17 + k * 34, y = -14 - k * 22 - p * 11;
+        const x = 15 + k * 36, y = -7 - k * 29 - p * 11;
         ctx.shadowColor = "#fa3265";
         ctx.shadowBlur = LOW_POWER_DEVICE ? 4 : 13;
         curl(x, y, -0.22 + p * 0.65, 5 + k * 20, coal, "#ff94af");
@@ -15605,7 +15600,7 @@
       ctx.save();
       ctx.translate(x, y);
       ctx.globalAlpha *= alpha;
-      if (img?.complete && img.naturalWidth) drawFighterPortrait(img, r, false, "#e2af4e");
+      if (img?.complete && img.naturalWidth) drawFighterPortrait(img, r, "#e2af4e");
       ctx.beginPath();
       ctx.arc(0, 0, r - 1, 0, tau);
       fill("rgba(255,197,68,0.34)");
@@ -16525,7 +16520,7 @@
       ctx.beginPath();
       ctx.arc(0, 0, fighter.r, 0, Math.PI * 2);
       ctx.fill();
-      if (portrait?.naturalWidth) drawFighterPortrait(portrait, fighter.r, false, "#777680");
+      if (portrait?.naturalWidth) drawFighterPortrait(portrait, fighter.r, "#777680");
       ctx.restore();
       return;
     }
@@ -16669,16 +16664,12 @@
     ctx.stroke();
     ctx.restore();
 
-    const usesAlternate = (fighter.horned || fighter.abyssForm) && fighter.template.altImage;
-    const portraitKey = usesAlternate
-      ? (fighter.template.altPortraitKey || `${fighter.template.id}:alt`)
-      : (fighter.template.portraitKey || fighter.template.id);
-    const portrait = fighterPortraits.get(portraitKey);
+    const portrait = battlePortrait(fighter);
     const jinhsiWeaponInFront = fighter.template.id === "07" && fighter.jinhsiSwingTime > 0;
     if (fighter.template.id === "07" && !jinhsiWeaponInFront) {
       drawJinhsiWeapon(fighter, radius, t, windupAngle);
     }
-    const mechImage = fighter.aemeath?.form === "mech" && fighterPortraits.get("aemeath:alt");
+    const mechImage = fighter.aemeath?.form === "mech" && fighterPortraits.get("aemeath:mech");
     if (mechImage?.naturalWidth && window.AemeathVFX) {
       ctx.save();
       if (fighter.hp > 0) {
@@ -16693,7 +16684,6 @@
       drawFighterPortrait(
         portrait,
         radius,
-        fighter.template.id === "02" && fighter.abyssForm,
         fighter.template.id === "02" && fighter.abyssForm ? "#24152e" : "#d8e4f0"
       );
     }
@@ -16838,27 +16828,22 @@
     ctx.restore();
   }
 
-  function drawFighterPortrait(portrait, radius, contain = false, background = "#d8e4f0") {
+  function drawCenteredPortrait(paint, portrait, x, y, radius) {
+    const scale = radius * 2 / Math.max(portrait.naturalWidth, portrait.naturalHeight);
+    const width = portrait.naturalWidth * scale;
+    const height = portrait.naturalHeight * scale;
+    paint.drawImage(portrait, x - width / 2, y - height / 2, width, height);
+  }
+
+  function drawFighterPortrait(portrait, radius, background = "#d8e4f0") {
     const inset = radius - 1.6;
-    const targetSize = inset * 2;
-    const scale = contain
-      ? Math.min(targetSize / portrait.naturalWidth, targetSize / portrait.naturalHeight)
-      : Math.max(targetSize / portrait.naturalWidth, targetSize / portrait.naturalHeight);
-    const sourceWidth = contain ? portrait.naturalWidth : targetSize / scale;
-    const sourceHeight = contain ? portrait.naturalHeight : targetSize / scale;
-    const sourceX = contain ? 0 : (portrait.naturalWidth - sourceWidth) / 2;
-    const sourceY = contain ? 0 : Math.max(0, (portrait.naturalHeight - sourceHeight) / 2 - 1);
-    const drawWidth = contain ? portrait.naturalWidth * scale : targetSize;
-    const drawHeight = contain ? portrait.naturalHeight * scale : targetSize;
-    const drawX = contain ? -drawWidth / 2 : -inset;
-    const drawY = contain ? -drawHeight / 2 : -inset;
     ctx.save();
     ctx.beginPath();
     ctx.arc(0, 0, inset, 0, Math.PI * 2);
     ctx.clip();
     ctx.fillStyle = background;
     ctx.fillRect(-inset, -inset, inset * 2, inset * 2);
-    ctx.drawImage(portrait, sourceX, sourceY, sourceWidth, sourceHeight, drawX, drawY, drawWidth, drawHeight);
+    drawCenteredPortrait(ctx, portrait, 0, 0, inset);
     const shade = ctx.createRadialGradient(-inset * 0.35, -inset * 0.4, 1, 0, 0, inset);
     shade.addColorStop(0, "rgba(255,255,255,0.06)");
     shade.addColorStop(0.66, "rgba(0,0,0,0)");
@@ -17057,7 +17042,7 @@
         ctx.save();
         ctx.translate(v.x, v.y);
         ctx.globalAlpha = 0.28 * v.life / v.maxLife;
-        drawFighterPortrait(img, f.r * (0.96 - 0.06 * count), false, "#562c97");
+        drawFighterPortrait(img, f.r * (0.96 - 0.06 * count), "#562c97");
 
         ctx.fillStyle = "#6327a5";
         ctx.beginPath();
@@ -17788,11 +17773,12 @@
     // Activation is visual only. The cutting line belongs to the later, recorded dash.
     function eye(e, p) {
       if (p >= 0.63) return;
-      const f = e.fighter, r = f.r, female = f.template.portraitKey === "08:female";
+      const f = e.fighter, r = f.r;
       const strength = Math.sin(pi * (0.18 + 0.82 * p / 0.63));
       ctx.translate(f.x, f.y);
       ctx.rotate(clamp(f.tilt, -0.13, 0.13));
-      ctx.translate(r * (female ? -0.04 : 0.035), r * (female ? 0.31 : 0.42));
+      // Both portraits now place the eyes at 62% of the frame height.
+      ctx.translate(0, (r - 1.6) * 0.24);
       ctx.rotate(-0.106);
       ctx.globalAlpha = strength;
       light(0, 0, r * 0.67, "#0076ff", 0.94);
@@ -21297,7 +21283,8 @@
 
   let aemeathVisualScript;
   function loadAemeathArtwork() {
-    loadCanvasImage(fighterPortraits, "aemeath:fallen", "assets/web/aemeath-fallen.webp");
+    loadCanvasImage(fighterPortraits, "aemeath:mech", "assets/web/aemeath-mech.webp");
+    loadCanvasImage(fighterPortraits, "aemeath:fallen", "assets/web/aemeath-fallen.webp?v=7f60b5ad978e");
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;

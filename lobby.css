@@ -117,13 +117,8 @@ body {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
   filter: drop-shadow(0 2px 1px #0b1228) drop-shadow(0 0 8px color-mix(in srgb, var(--glow) 60%, transparent));
-}
-.poster-fighter .round-portrait { width: 80%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 50%; }
-.poster-fighter img:is([src$="/kakarot.webp"], [src$="/anko.webp"]) {
-  align-self: end;
-  height: auto;
-  clip-path: polygon(0 0, 100% 0, 100% 92%, 69% 92%, 67% 98%, 61% 98%, 58% 92%, 0 92%);
 }
 .poster-versus { align-self: center; color: #fafcff; font: italic 900 clamp(24px, 6.5cqw, 54px)/1 "Arial Black", system-ui, sans-serif; letter-spacing: -.09em; transform: skew(-5deg); text-shadow: 0 2px 2px #0a1425, 0 3px 22px #779fd7; }
 .poster-lineup[data-layout="group"] { flex-wrap: wrap; width: 90%; margin-inline: auto; gap: 2px 1.2cqw; }

@@ -133,8 +133,8 @@
 .fighter-card.has-portrait .card-orb {
   position: relative;
   align-self: center;
-  width: min(85%, 82px);
-  height: 46px;
+  width: min(100%, 56px);
+  height: 56px;
   margin: 0 0 3px;
   overflow: visible;
   border: 0;
@@ -143,18 +143,8 @@
   box-shadow: none;
 }
 .card-orb.has-image .card-portrait {
-  object-fit: contain;
-  object-position: center;
-  transform: none;
   filter: drop-shadow(0 3px 2px #060a1499);
 }
-.card-orb .card-portrait[src$=".jpg"] {
-  width: auto;
-  max-width: 100%;
-  margin-inline: auto;
-  clip-path: ellipse(49% 49%);
-}
-.card-portrait:is([src$="verina-centered.webp"], [src$="jinhsi.webp"], [src$="cantarella.webp"]) { scale: 1.24; }
 .roster-grid .fighter-card strong,
 .roster-grid .fighter-card small { text-align: left; }
 .roster-grid .fighter-card strong {
@@ -234,12 +224,6 @@
   background-size: contain;
   box-shadow: none;
   filter: drop-shadow(0 5px 3px #111423b3);
-}
-.chosen-top .chosen-orb.has-image[style*=".jpg"] {
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1.45;
-  clip-path: ellipse(49% 49%);
 }
 .chosen-top > div:last-child { grid-area: 1 / 1; }
 .chosen-top .element-tag { color: color-mix(in srgb, var(--chosen-color) 70%, white); font-size: 10px; }
