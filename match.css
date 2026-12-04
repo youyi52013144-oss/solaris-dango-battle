@@ -86,6 +86,25 @@
 .match-head .hud-energy-track { height: 3px; }
 .match-head .hud-energy-track i { background: #e5c47d; box-shadow: none; }
 
+.aemeath-resources {
+  display: grid;
+  grid-template-columns: auto minmax(14px, 1fr) auto;
+  align-items: center;
+  gap: 2px 4px;
+  margin-top: 4px;
+  color: #dce4ef;
+  font: 600 9px/1.15 "Microsoft YaHei", sans-serif;
+  text-align: left;
+}
+.aemeath-resources[hidden], .hud-energy-track[hidden], .multi-bar.energy[hidden] { display: none; }
+.aemeath-resources b { font: 600 9px/1.15 Consolas, monospace; text-align: right; }
+.overload-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+.overload-cells i, .sync-track { display: block; height: 5px; border-radius: 1px; }
+.overload-cells i { background: #535062; }
+.overload-cells .filled { background: #f3a5ce; }
+.sync-track { overflow: hidden; background: #354554; }
+.sync-track i { display: block; height: 100%; background: #81e7e0; }
+
 .match-head .score-box {
   align-self: center;
   min-height: 62px;

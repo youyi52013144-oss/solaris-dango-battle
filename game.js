@@ -626,8 +626,8 @@
       id: "aemeath",
       voiceOrder: 14,
       name: "爱弥斯团子",
-      element: "同频 · 双形态",
-      tagline: "以剑同频，唤醒机兵。",
+      element: "过载 · 双形态",
+      tagline: "积蓄过载，唤醒机兵。",
       color: "#ec9dc6",
       dark: "#673e63",
       symbol: "翼",
@@ -639,30 +639,37 @@
       speed: 8,
       radius: 27,
       stats: { power: 85, speed: 100, hp: 35 },
-      display: { attack: "人形 50", speed: "8 → 14 格/s", hp: "350 → 850" },
+      display: { attack: "直刺 30 · 落剑 30", speed: "8～16 格/s", hp: "350 → 850" },
       attackType: "aemeath",
-      attackDamage: 50,
+      attackDamage: 30,
       attackCooldown: 1,
       attackRange: 4,
-      skillCooldown: 7,
+      skillCooldown: 9,
       aemeath: {
+        lightSwordRadius: 2.5,
+        lightSwordDelay: 0.6,
+        lightSwordDamage: 30,
         mechHp: 850,
-        mechSpeed: 14,
-        brakeDuration: 2,
+        mechSpeed: [8, 9, 10.5, 12.5, 16],
+        wallsToBrake: 10,
+        brakeDuration: 2.5,
         mechAttackCooldown: 2,
         slashRange: 5,
-        slashDamage: [30, 45, 70, 85, 100],
+        slashDamage: [30, 35, 45, 60, 90],
+        arcWallDelay: 2,
+        arcWallDamage: [5, 10, 20, 35, 60],
         wingCooldown: 13,
-        wingDamage: [50, 80, 110, 140, 200],
+        wingDamage: [45, 60, 80, 105, 140],
         finishRange: 10,
-        finishDamage: [200, 300, 400, 500, 9999],
+        finishDamage: [0, 150, 350, 600, 9999],
+        finishFallDelay: 0.7,
         reviveDelay: 5
       },
       ultimateType: "aemeath",
       ultimateCooldown: 0,
       ability: "隧者大剑",
       abilityIcon: "翼",
-      abilityDesc: "人形阵亡 5 秒后原地复活为机兵，继承同频格数。机兵达到 100 点同步率时可锁定同步率，蓄力 2 秒后将隧者大剑插入地面。每回合各限一次。",
+      abilityDesc: "人形阵亡 5 秒后原地复活为机兵，继承过载格数。机兵同步率满 100 时锁定获取。蓄力 2 秒后在场地中央生成光圈，0.7 秒后隧者大剑落地。每回合各限一次。",
       cooldown: 0
     }
   ];
@@ -848,18 +855,18 @@
 
   const FIGHTER_DETAILS = {
     aemeath: {
-      role: "同频积累 / 阵亡复活 / 机兵爆发",
+      role: "过载积累 / 阵亡复活 / 机兵爆发",
       range: "人形直刺前方 4 格，机兵弧斩半径 5 格，大剑落点半径 10 格",
       interval: "人形普攻 1 秒 / 机兵普攻 2 秒",
       mechanics: [
-        "人形生命 350，移速 8 格/秒。向前方 4 格直线刺击，造成 50 点伤害。",
-        "人形技能每 7 秒获得 1 格同频。积满 4 格后技能锁定。",
-        "人形阵亡时头像变灰，5 秒后在原地转换为机兵，生命恢复至 850。复活无需共鸣能量，每回合限一次。",
-        "机兵移速 14 格/秒，碰墙后停滞缓冲 2 秒。仅在移动时能施放弧斩，每 2 秒挥斩半径 5 格的区域。",
-        "按 0 至 4 格同频，弧斩依次造成 30、45、70、85、100 点伤害。命中获得 5 点同步率，满同频时获得 10 点。",
-        "施展光翼时停在原地，每隔 0.2 秒生成一枚光翼，共六枚，各自朝随机方向瞄准。等待 1 秒后，六枚光翼以 0.2 秒间隔依次发射直线激光。全部发射后恢复移动，技能冷却 13 秒。",
-        "按 0 至 4 格同频，每束光翼激光依次造成 50、80、110、140、200 点伤害。命中获得 15 点同步率，满同频时获得 25 点。",
-        "机兵累计 100 点同步率可发动一次隧者大剑。同步率获取随即锁定，原地蓄力 2 秒后对半径 10 格内敌人造成 200、300、400、500、9999 点伤害，取决于同频格数。"
+        "人形生命 350，移速 8 格/秒。向前方 4 格刺击造成 30 点伤害，随后在刺击末端生成半径 2.5 格的光圈。0.6 秒后光剑落下，对圈内敌人造成 30 点伤害。",
+        "人形技能每 9 秒获得 1 格过载，上限 4 格。人形阵亡 5 秒后在原地复活为机兵，恢复至 850 生命并继承过载，每回合限一次。",
+        "过载为 0 至 4 格时，机兵移速依次为 8、9、10.5、12.5、16 格/秒。每累计撞墙 10 次，靠墙停滞 2.5 秒，获得 5 点同步率。",
+        "机兵在移动时每 2 秒可发动半径 5 格的弧斩，五档过载伤害为 30、35、45、60、90。命中获得 5 点同步率，满过载时获得 10 点。",
+        "弧斩外缘留下印迹。2 秒后沿印迹升起光墙，五档过载伤害为 5、10、20、35、60。",
+        "机兵离墙时可施展光翼，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚，分别瞄准随机方向。全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
+        "每束激光的五档过载伤害为 45、60、80、105、140。命中获得 15 点同步率，满过载时获得 25 点。",
+        "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后，在场地中央生成半径 10 格的光圈。0.7 秒后隧者大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
       ]
     },
     "kakarot-test": {
@@ -1315,6 +1322,7 @@
   let projectiles = [];
   let craters = [];
   let blackSlams = [];
+  let aemeathGroundAttacks = [];
   let summonUnits = [];
   let timeVortices = [];
   let vortexSequence = 0;
@@ -1388,6 +1396,7 @@
   let lastHudRefreshAt = -Infinity;
   let multiBoardRows = [];
   const hudPortraits = new WeakMap();
+  const aemeathResourceDisplays = new WeakMap();
   const GAME_SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
   const keys = Object.create(null);
   const touchDirection = { up: false, down: false, left: false, right: false };
@@ -1466,7 +1475,7 @@
       maxHp: template.hp,
       aemeath: template.id === "aemeath" ? {
         form: "human", tier: 0, sync: 0, skillClock: template.skillCooldown,
-        brake: 0, hold: null, cast: null, finisherUsed: false, reviveRemaining: 0
+        brake: 0, wallHits: 0, wallContacts: 0, hold: null, cast: null, wingVolley: null, finisherUsed: false, reviveRemaining: 0
       } : null,
       energy: 0,
       specialEnergy: 0,
@@ -1854,9 +1863,9 @@
       return;
     }
     if (fighter.id === "aemeath") {
-      dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
+      dom.abilityKey.textContent = "AUTO";
       dom.abilityLabel.textContent = fighter.ability;
-      dom.abilityButton.title = "人形阵亡后自动复活，机兵同步率达到 100 时可发动隧者大剑";
+      dom.abilityButton.title = "人形阵亡后自动复活。机兵同步率满 100 后蓄力，在场地中央召唤隧者大剑。";
       return;
     }
     if (fighter.id === "03") {
@@ -2441,6 +2450,7 @@
     projectiles = [];
     craters = [];
     blackSlams = [];
+    aemeathGroundAttacks = [];
     summonUnits = [];
     timeVortices = [];
     vortexSequence = 0;
@@ -2673,6 +2683,7 @@
 
     if (player.hp > 0) updateFighter(player, enemy.hp > 0 ? enemy : nearestOpponent(player), dt, true);
     if (state === "playing" && enemy.hp > 0) updateFighter(enemy, player.hp > 0 ? player : nearestOpponent(enemy), dt, false);
+    updateAemeathGroundAttacks(dt);
     if (player.hp > 0 && player.vortexLockTimer <= 0) updateStatuses(player, dt);
     if (enemy.hp > 0 && enemy.vortexLockTimer <= 0) updateStatuses(enemy, dt);
     if (voicePauseActive) {
@@ -2776,6 +2787,7 @@
       const opponent = nearestOpponent(fighter);
       if (opponent || reviving.length || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
     });
+    updateAemeathGroundAttacks(dt);
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp > 0 && fighter.vortexLockTimer <= 0) updateStatuses(fighter, dt);
     });
@@ -2939,10 +2951,13 @@
   }
 
   function updateFighter(fighter, opponent, dt, isPlayer) {
+    if (fighter.aemeath?.wallContacts) fighter.aemeath.wallContacts &= aemeathWallContacts(fighter);
     if (fighter.aemeath && (fighter.aemeath.cast || fighter.aemeath.hold)
       && (fighter.knockback || isCantarellaFeared(fighter))) {
       const unit = fighter.aemeath;
       if (unit.cast) unit.cast.cancelled = true;
+      if (unit.wingVolley) unit.wingVolley.cancelled = true;
+      unit.wingVolley = null;
       unit.cast = null;
       unit.brake = 0;
       if (unit.hold && fighter.cantarellaFear) {
@@ -3646,7 +3661,7 @@
     unit.finisherUsed = false;
     unit.skillClock = kit.wingCooldown;
     fighter.hp = fighter.maxHp = kit.mechHp;
-    fighter.moveSpeed = kit.mechSpeed * CELL_SIZE;
+    fighter.moveSpeed = kit.mechSpeed[unit.tier] * CELL_SIZE;
     fighter.attackClock = 0;
     normalizeFighterVelocity(fighter);
   }
@@ -3658,16 +3673,33 @@
     fighter.vy = 0;
   }
 
-  function brakeAemeathAtWall(fighter) {
+  function aemeathWallContacts(fighter) {
+    // Each bit identifies an arena edge. Sustained contact with one edge counts only once.
     const edge = BOUNDARY + fighter.r + 1e-6;
-    const nx = fighter.x <= edge ? -1 : fighter.x >= ARENA_SIZE - edge ? 1 : 0;
-    const ny = fighter.y <= edge ? -1 : fighter.y >= ARENA_SIZE - edge ? 1 : 0;
-    if (!nx && !ny) return;
+    return (fighter.x <= edge ? 1 : fighter.x >= ARENA_SIZE - edge ? 2 : 0)
+      | (fighter.y <= edge ? 4 : fighter.y >= ARENA_SIZE - edge ? 8 : 0);
+  }
+
+  function aemeathAtWall(fighter) {
+    return aemeathWallContacts(fighter) !== 0;
+  }
+
+  function brakeAemeathAtWall(fighter) {
+    const contacts = aemeathWallContacts(fighter);
+    const unit = fighter.aemeath;
+    if (!contacts) return;
+    const nx = (contacts & 1) ? -1 : (contacts & 2) ? 1 : 0;
+    const ny = (contacts & 4) ? -1 : (contacts & 8) ? 1 : 0;
     if (nx) fighter.vx = -nx * Math.abs(fighter.vx);
     if (ny) fighter.vy = -ny * Math.abs(fighter.vy);
-    fighter.aemeath.brake = fighter.template.aemeath.brakeDuration;
+    const newContact = contacts & ~unit.wallContacts;
+    unit.wallContacts = contacts;
+    if (!newContact || ++unit.wallHits < fighter.template.aemeath.wallsToBrake) return;
+    unit.wallHits = 0;
+    unit.brake = fighter.template.aemeath.brakeDuration;
     holdAemeathMovement(fighter);
     addAemeathFx(fighter, "brake", { angle: Math.atan2(ny, nx) });
+    gainAemeathSync(fighter, 5);
   }
 
   function resumeAemeathMovement(fighter) {
@@ -3679,8 +3711,8 @@
     normalizeFighterVelocity(fighter);
   }
 
-  function canBeginAemeathAction(fighter) {
-    return fighter.hp > 0 && fighter.aemeath.form !== "down" && !fighter.aemeath.cast
+  function canBeginAemeathAction(fighter, replacingCast = null) {
+    return fighter.hp > 0 && fighter.aemeath.form !== "down" && fighter.aemeath.cast === replacingCast
       && state === "playing" && !voicePauseActive && (!timeStopOwner || timeStopOwner === fighter) && !isCantarellaFeared(fighter)
       && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0 && !fighter.knockback;
   }
@@ -3709,9 +3741,10 @@
       unit.tier += 1;
       unit.skillClock = fighter.template.skillCooldown;
       addAemeathFx(fighter, "attune", { tier: unit.tier });
-      spawnDamageText(fighter.x, fighter.y - fighter.r, `同频 ${unit.tier}/4`, "#91f8ee", true);
+      spawnDamageText(fighter.x, fighter.y - fighter.r, `过载 ${unit.tier}/4`, "#91f8ee", true);
       return true;
     }
+    if (unit.brake > 0 || aemeathAtWall(fighter)) return false;
     const angles = Array.from({ length: 6 }, () => random(0, Math.PI * 2));
     const cast = {
       type: "wings", age: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
@@ -3724,9 +3757,14 @@
     return true;
   }
 
-  function beginAemeathUltimate(fighter) {
+  function beginAemeathUltimate(fighter, replacingCast = null) {
     const unit = fighter.aemeath;
-    if (unit.form !== "mech" || unit.finisherUsed || unit.sync < 100 || !canBeginAemeathAction(fighter)) return false;
+    if (unit.form !== "mech" || unit.finisherUsed || unit.sync < 100 || !canBeginAemeathAction(fighter, replacingCast)) return false;
+    if (replacingCast?.type === "wings" && replacingCast.fired < replacingCast.ports.length) {
+      unit.wingVolley = replacingCast;
+    } else if (replacingCast?.type === "slash" && replacingCast.age < 0.24) {
+      replacingCast.cancelled = true;
+    }
     const cast = { type: "finish", age: 0, x: fighter.x, y: fighter.y, tier: unit.tier };
     unit.finisherUsed = true;
     unit.cast = cast;
@@ -3739,6 +3777,14 @@
 
   function resolveAemeathHit(fighter, cast, port) {
     const kit = fighter.template.aemeath;
+    if (cast.type === "finish") {
+      aemeathGroundAttacks.push({
+        kind: "centralSword", owner: fighter, x: ARENA_SIZE / 2, y: ARENA_SIZE / 2,
+        radius: kit.finishRange * CELL_SIZE, tier: cast.tier, damage: kit.finishDamage[cast.tier],
+        age: 0, delay: kit.finishFallDelay, tail: 2.34, landed: false
+      });
+      return;
+    }
     playSound(`aemeath-${cast.type}`);
     let targets, damage, label;
     if (cast.type === "thrust" || port) {
@@ -3747,24 +3793,33 @@
       const y = cast.y + (port ? port.y * scale : 0);
       const angle = port ? port.angle : cast.angle;
       const length = port ? port.length * scale : fighter.template.attackRange * CELL_SIZE;
-      targets = traceHostileUnits(fighter, CELL_SIZE * 0.1, x, y,
-        x + Math.cos(angle) * length, y + Math.sin(angle) * length).map(hit => hit.unit);
+      const endX = x + Math.cos(angle) * length, endY = y + Math.sin(angle) * length;
+      targets = traceHostileUnits(fighter, CELL_SIZE * 0.1, x, y, endX, endY).map(hit => hit.unit);
+      if (!port) {
+        aemeathGroundAttacks.push({
+          kind: "lightSword", owner: fighter, x: endX, y: endY, angle, tier: cast.tier,
+          radius: kit.lightSwordRadius * CELL_SIZE, damage: kit.lightSwordDamage,
+          age: 0, delay: kit.lightSwordDelay, tail: 0.46, landed: false
+        });
+      }
       damage = port ? kit.wingDamage[cast.tier] : fighter.template.attackDamage;
       label = port ? "光翼激光" : "直线刺击";
     } else {
-      const slash = cast.type === "slash";
-      const radius = (slash ? kit.slashRange : kit.finishRange) * CELL_SIZE;
+      const radius = kit.slashRange * CELL_SIZE;
+      aemeathGroundAttacks.push({
+        kind: "arcWall", owner: fighter, x: cast.x, y: cast.y, angle: cast.angle, tier: cast.tier,
+        radius, damage: kit.arcWallDamage[cast.tier], age: 0, delay: kit.arcWallDelay, tail: 0.55, landed: false
+      });
       targets = getDamageableUnits().filter(target => {
         if (target.side === fighter.side || target.hp <= 0 || distance(cast, target) > radius + target.r) return false;
-        if (!slash) return true;
         const dx = target.x - cast.x, dy = target.y - cast.y;
         const forward = dx * Math.cos(cast.angle) + dy * Math.sin(cast.angle);
         if (forward >= 0) return true;
         const lateral = Math.abs(dy * Math.cos(cast.angle) - dx * Math.sin(cast.angle));
         return Math.hypot(forward, Math.max(0, lateral - radius)) <= target.r;
       });
-      damage = slash ? kit.slashDamage[cast.tier] : kit.finishDamage[cast.tier];
-      label = slash ? "移动弧斩" : "隧者降临";
+      damage = kit.slashDamage[cast.tier];
+      label = "移动弧斩";
     }
     const melee = cast.type === "thrust" || cast.type === "slash";
     const deal = melee ? applyDamage : applySpecialDamage;
@@ -3778,27 +3833,80 @@
       }
     }
     const unit = fighter.aemeath;
-    if (landed && unit.form === "mech" && !unit.finisherUsed) {
+    if (landed && unit.form === "mech") {
       const gain = port ? (cast.tier === 4 ? 25 : 15) : (cast.tier === 4 ? 10 : 5);
-      unit.sync = Math.min(100, unit.sync + gain);
+      gainAemeathSync(fighter, gain);
+    }
+  }
+
+  function gainAemeathSync(fighter, amount) {
+    const unit = fighter.aemeath;
+    if (unit.finisherUsed || unit.sync >= 100) return;
+    unit.sync = Math.min(100, unit.sync + amount);
+    if (unit.sync === 100) beginAemeathUltimate(fighter, unit.cast);
+  }
+
+  function touchesAemeathArc(arc, target) {
+    const dx = target.x - arc.x, dy = target.y - arc.y;
+    const cos = Math.cos(arc.angle), sin = Math.sin(arc.angle);
+    const forward = dx * cos + dy * sin;
+    const lateral = dy * cos - dx * sin;
+    // Behind the sweep plane, only the two endpoints of the semicircle can intersect.
+    const gap = forward >= 0 ? Math.abs(Math.hypot(dx, dy) - arc.radius)
+      : Math.hypot(forward, Math.abs(lateral) - arc.radius);
+    return gap <= target.r + 1e-8;
+  }
+
+  function updateAemeathGroundAttacks(dt) {
+    if (state !== "playing" || voicePauseActive || timeStopTimer > 0) return;
+    for (let i = aemeathGroundAttacks.length - 1; i >= 0; i--) {
+      const field = aemeathGroundAttacks[i];
+      field.age += dt;
+      if (!field.landed && field.age + 1e-8 >= field.delay) {
+        field.landed = true;
+        if (field.kind === "centralSword") playSound("aemeath-finish");
+        if (field.damage > 0) {
+          const lightSword = field.kind === "lightSword";
+          const wall = field.kind === "arcWall";
+          const deal = lightSword ? applyDamage : applySpecialDamage;
+          const label = lightSword ? "光剑落击" : wall ? "弧线光墙" : "隧者降临";
+          for (const target of getDamageableUnits()) {
+            if (target.side === field.owner.side || target.hp <= 0) continue;
+            const inRange = wall ? touchesAemeathArc(field, target)
+              : distance(field, target) <= field.radius + (lightSword ? 0 : target.r) + 1e-8;
+            if (inRange) deal(target, field.damage, field.owner, label, { color: lightSword ? "#ffdb98" : "#adfff2", noEnergy: true });
+          }
+        }
+      }
+      if (field.age >= field.delay + field.tail) aemeathGroundAttacks.splice(i, 1);
+    }
+  }
+
+  function fireReadyAemeathWings(fighter, cast) {
+    while (cast.fired < cast.ports.length && cast.age + 1e-8 >= 2 + 0.2 * cast.fired) {
+      resolveAemeathHit(fighter, cast, cast.ports[cast.fired++]);
+      if (fighter.hp <= 0 || state !== "playing" || cast.cancelled) break;
     }
   }
 
   function updateAemeathState(fighter, dt) {
     const unit = fighter.aemeath;
-    if (unit.form === "down") return;
+    if (fighter.hp <= 0 || unit.form === "down") return;
     unit.skillClock = Math.max(0, unit.skillClock - dt);
     if (unit.skillClock < 1e-8) unit.skillClock = 0;
     if (fighter.freeze > 0 || fighter.stunned > 0 || fighter.vortexLockTimer > 0
       || isCantarellaFeared(fighter) || fighter.knockback) return;
+    if (unit.wingVolley) {
+      unit.wingVolley.age += dt;
+      fireReadyAemeathWings(fighter, unit.wingVolley);
+      if (unit.wingVolley && unit.wingVolley.fired === unit.wingVolley.ports.length) unit.wingVolley = null;
+      if (fighter.hp <= 0 || state !== "playing") return;
+    }
     const cast = unit.cast;
     if (!cast) return;
     cast.age += dt;
     if (cast.type === "wings") {
-      while (cast.fired < cast.ports.length && cast.age + 1e-8 >= 2 + 0.2 * cast.fired) {
-        resolveAemeathHit(fighter, cast, cast.ports[cast.fired++]);
-        if (unit.cast !== cast || state !== "playing") return;
-      }
+      fireReadyAemeathWings(fighter, cast);
       if (cast.fired < cast.ports.length) return;
     } else {
       const impactAt = cast.type === "finish" ? 2 : cast.type === "slash" ? 0.24 : 0.18;
@@ -8137,10 +8245,8 @@
     if (fighter.stunned > 0 || fighter.freeze > 0 || fighter.vortexLockTimer > 0) return;
     const canAutocast = mode !== "play" || fighter.side !== 0;
     if (fighter.aemeath) {
-      if (!showcaseTrainingActive) {
-        if (canAutocast && beginAemeathUltimate(fighter)) return;
-        beginAemeathSkill(fighter);
-      }
+      if (beginAemeathUltimate(fighter, fighter.aemeath.cast)) return;
+      if (!showcaseTrainingActive) beginAemeathSkill(fighter);
       return;
     }
     if (fighter.template.ultimateType === "abyssBurst") {
@@ -8678,6 +8784,12 @@
 
   function beginAemeathRebirth(fighter) {
     const mech = fighter.aemeath;
+    if (mech?.form === "mech" && fighter.hp <= 0) {
+      if (mech.wingVolley) mech.wingVolley.cancelled = true;
+      if (mech.cast) mech.cast.cancelled = true;
+      mech.wingVolley = null;
+      mech.cast = null;
+    }
     if (mech?.form !== "human") return false;
     mech.form = "down";
     mech.reviveRemaining = fighter.template.aemeath.reviveDelay;
@@ -8716,7 +8828,7 @@
     fighter.vx = Math.cos(mech.resumeAngle);
     fighter.vy = Math.sin(mech.resumeAngle);
     enterAemeathMech(fighter);
-    addLog(`爱弥斯以机兵形态复活，保留 ${mech.tier} 格同频。`, "ability");
+    addLog(`爱弥斯以机兵形态复活，保留 ${mech.tier} 格过载。`, "ability");
     announce("爱弥斯 · 机兵启动", fighter.template.color, 1.2);
   }
 
@@ -9174,7 +9286,7 @@
     return ports;
   }
 
-  const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.38, slash: 0.97, wings: 3.55, finish: 4.34, hit: 0.68 };
+  const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.88, slash: 0.97, wings: 3.55, finish: 2, hit: 0.68 };
   const aemeathArt = {
     create(width, height) {
       const buffer = document.createElement("canvas");
@@ -9196,9 +9308,10 @@
     const model = effect.fighter.aemeath;
     if (effect.cast?.cancelled) return 0;
     let age;
-    if (state === "playing" && effect.cast && model.cast === effect.cast) age = effect.cast.age;
-    else if (effect.kind === "rebirth" && model.form === "down") age = 5 - model.reviveRemaining;
-    else if (effect.kind === "brake" && model.brake > 0) age = 2 - model.brake;
+    if (state === "playing" && effect.cast && (model.cast === effect.cast || model.wingVolley === effect.cast)) {
+      age = effect.cast.age;
+    } else if (effect.kind === "rebirth" && model.form === "down") age = 5 - model.reviveRemaining;
+    else if (effect.kind === "brake" && model.brake > 0) age = effect.fighter.template.aemeath.brakeDuration - model.brake;
     else if (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter)) return effect.life;
     else {
       // A completed cast releases its simulation clock; the remaining sparks can fade independently.
@@ -9228,6 +9341,33 @@
     });
   }
 
+  function drawAemeathGroundAttacks(layer) {
+    if (!aemeathGroundAttacks.length) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(BOUNDARY, BOUNDARY, ARENA_SIZE - 2 * BOUNDARY, ARENA_SIZE - 2 * BOUNDARY);
+    ctx.clip();
+    const fx = window.AemeathVFX;
+    for (const attack of aemeathGroundAttacks) {
+      if (state !== "playing" && !attack.landed) continue;
+      if (fx) {
+        if (attack.kind === "centralSword") fx.centralSword(ctx, aemeathArt, attack, layer);
+        else if (attack.kind === "arcWall") fx.arcWall(ctx, attack, layer);
+        else fx.lightSword(ctx, attack, layer);
+      } else if (layer === "back" && !attack.landed) {
+        // Display the same hit boundary even while the character's artwork is loading.
+        const halfCircle = attack.kind === "arcWall";
+        ctx.beginPath();
+        ctx.arc(attack.x, attack.y, attack.radius,
+          halfCircle ? attack.angle - Math.PI / 2 : 0, halfCircle ? attack.angle + Math.PI / 2 : Math.PI * 2);
+        ctx.strokeStyle = halfCircle ? "#a5fffa" : "#ffe4b0";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  }
+
   function drawAemeathEffect(effect, background) {
     const fx = window.AemeathVFX;
     if (!fx || effect.life <= 0 || effect.cast?.cancelled) return;
@@ -9235,7 +9375,9 @@
     const follow = kind === "brake" || kind === "attune";
     const x = follow ? fighter.x : effect.x;
     const y = follow ? fighter.y : effect.y;
-    const t = effect.maxLife - effect.life;
+    const age = effect.maxLife - effect.life;
+    // Combat can fire another wing after this frame's cosmetic timers have advanced.
+    const t = kind === "wings" ? Math.max(age, effect.cast.age) : age;
     ctx.save();
     ctx.beginPath();
     ctx.rect(BOUNDARY, BOUNDARY, ARENA_SIZE - BOUNDARY * 2, ARENA_SIZE - BOUNDARY * 2);
@@ -9261,6 +9403,11 @@
 
   function updateVisualEffects(dt) {
     visualTime += dt;
+    if (state === "roundEnd" || state === "matchEnd") {
+      for (const attack of aemeathGroundAttacks) {
+        if (attack.landed) attack.age += dt;
+      }
+    }
     screenShake *= Math.pow(0.035, dt);
     if (screenShake < 0.05) screenShake = 0;
     if (announcementTimer > 0) {
@@ -9359,6 +9506,39 @@
     return Boolean((fighter.horned || fighter.abyssForm || fighter.aemeath?.form === "mech") && fighter.template.altImage);
   }
 
+  function updateHudResourceTrack(fill, fighter) {
+    const hasPilot = fighter.template.id === "aemeath";
+    const track = fill.parentElement;
+    let display = aemeathResourceDisplays.get(track);
+    setHudHidden(track, hasPilot);
+    if (!hasPilot) {
+      if (display) setHudHidden(display, true);
+      fill.style.width = `${fighterGaugePercent(fighter)}%`;
+      return;
+    }
+    if (!display) {
+      display = document.createElement("div");
+      display.className = "aemeath-resources";
+      display.innerHTML = '<span>过载</span><span class="overload-cells"><i></i><i></i><i></i><i></i></span><b></b>'
+        + '<span>同步率</span><span class="sync-track"><i></i></span><b></b>';
+      track.after(display);
+      aemeathResourceDisplays.set(track, display);
+    }
+    setHudHidden(display, false);
+    const tier = fighter.aemeath?.tier || 0;
+    const sync = Math.round(fighter.aemeath?.sync || 0);
+    if (display.dataset.tier !== String(tier)) {
+      display.dataset.tier = String(tier);
+      display.querySelectorAll(".overload-cells i").forEach((cell, index) => cell.classList.toggle("filled", index < tier));
+      display.children[2].textContent = `${tier}/4`;
+    }
+    if (display.dataset.sync !== String(sync)) {
+      display.dataset.sync = String(sync);
+      display.querySelector(".sync-track i").style.width = `${sync}%`;
+      display.children[5].textContent = `${sync}%`;
+    }
+  }
+
   function fighterGaugePercent(fighter) {
     const pilot = fighter.aemeath;
     if (pilot) return pilot.form === "mech" ? pilot.sync : pilot.tier * 25;
@@ -9368,9 +9548,8 @@
   function fighterGaugeText(fighter) {
     const pilot = fighter.aemeath;
     if (pilot) {
-      if (pilot.form === "down") return `复活 ${pilot.reviveRemaining.toFixed(1)}s · 同频 ${pilot.tier}/4`;
-      if (pilot.form === "mech") return `同频 ${pilot.tier}/4 · 同步率 ${Math.round(pilot.sync)}%`;
-      return `人形 · 同频 ${pilot.tier}/4`;
+      if (pilot.form === "down") return `复活 ${pilot.reviveRemaining.toFixed(1)}s`;
+      return pilot.form === "mech" ? `机兵 · 撞墙 ${pilot.wallHits || 0}/10` : "人形";
     }
     return `共鸣 ${Math.round(fighterGaugePercent(fighter))}%${fighter.template.id === "06" ? ` · 芽愈 Lv.${fighter.verinaHealLevel}` : ""}`;
   }
@@ -9380,8 +9559,9 @@
     if (pilot.form === "down") return `复活倒计时 ${pilot.reviveRemaining.toFixed(1)}s`;
     if (pilot.form === "human") return "人形";
     if (pilot.cast?.type === "finish") return "隧者大剑 · 蓄力";
+    if (aemeathGroundAttacks.some(zone => zone.owner === fighter && zone.kind === "centralSword" && !zone.landed)) return "隧者大剑 · 即将落地";
     if (pilot.cast?.type === "wings") return "机兵 · 施展光翼";
-    if (pilot.brake > 0) return `机兵 · 缓冲 ${pilot.brake.toFixed(1)}s`;
+    if (pilot.brake > 0) return `机兵 · 靠墙停滞 ${pilot.brake.toFixed(1)}s`;
     if (pilot.finisherUsed) return "机兵 · 限定技已用";
     return pilot.sync >= 100 ? "隧者大剑就绪" : "机兵";
   }
@@ -9442,7 +9622,7 @@
         shield.style.width = `${clamp(entry.shield / Math.max(1, entry.maxShield), 0, 1) * 100}%`;
         setHudHidden(shield.parentElement, entry.shield <= 0);
       }
-      energy.style.width = `${fighterGaugePercent(entry)}%`;
+      updateHudResourceTrack(energy, entry);
       const status = inBattle ? multiFighterStatus(entry) : entry.status || "";
       const down = entry.aemeath?.form === "down";
       const defeated = entry.hp <= 0 && !down;
@@ -9467,9 +9647,7 @@
     if (fighter.knockback) return "击飞";
     if (fighter.charge) return "蓄力";
     if (fighter.stunned > 0) return "眩晕";
-    if (fighter.aemeath) return fighter.aemeath.form === "human"
-      ? fighterGaugeText(fighter)
-      : `机兵 · ${fighterGaugeText(fighter)}`;
+    if (fighter.aemeath) return aemeathActionText(fighter);
     if (fighter.abyssForm) return "镰刀";
     if (fighter.template.id === "06" && hasVerinaVine(fighter)) return `藤 · Lv.${fighter.verinaHealLevel}`;
     if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return "落锚定身";
@@ -9546,9 +9724,8 @@
     setHudText(dom.timerText, showcaseTrainingActive ? "∞" : String(Math.ceil(battleTimer)).padStart(2, "0"));
     dom.timerOrb.classList.toggle("is-low", !showcaseTrainingActive && battleTimer <= 10 && state === "playing");
     const energy = fighterGaugePercent(player);
-    const enemyEnergy = fighterGaugePercent(enemy);
-    dom.playerEnergyBar.style.width = `${energy}%`;
-    dom.enemyEnergyBar.style.width = `${enemyEnergy}%`;
+    updateHudResourceTrack(dom.playerEnergyBar, player);
+    updateHudResourceTrack(dom.enemyEnergyBar, enemy);
     setHudText(dom.playerEnergyText, fighterGaugeText(player));
     setHudText(dom.enemyEnergyText, enemy.infiniteHealth ? "无限承伤" : fighterGaugeText(enemy));
     const playerHasSpecial = ["kakarot-test", "01", "07", "08"].includes(player.template.id);
@@ -9655,7 +9832,7 @@
       && conductiveUnlocked
       && !(player.template.ultimateType === "overclock" && player.overclock > 0);
     const energyReady = player.aemeath
-      ? player.aemeath.form === "mech" && player.aemeath.sync >= 100 && !player.aemeath.finisherUsed && canBeginAemeathAction(player)
+      ? false
       : player.conductive
       ? conductiveUnlocked
       : player.template.ultimateType === "jinhsiDragon"
@@ -9925,6 +10102,7 @@
     drawWindFields();
     drawCraters();
     blackSlams.forEach(ankoVfx.warning);
+    drawAemeathGroundAttacks("back");
     drawTimeVortices();
     drawPickups();
     drawSigrikaGround();
@@ -9948,6 +10126,7 @@
     spectroVfx.locks();
     drawWandererKnives();
     drawPendingBlackSlams();
+    drawAemeathGroundAttacks("front");
     drawParticles();
     jianxinVfx.follow();
     drawEffects(false);
@@ -9986,12 +10165,22 @@
     paint.fill();
   }
 
+  function drawReplayAemeathMeters(paint, pilot, x, y, width, height) {
+    const pipsWidth = width * 0.38;
+    const gap = Math.min(3, pipsWidth / 12);
+    const pip = (pipsWidth - 3 * gap) / 4;
+    for (let i = 0; i < 4; i++) {
+      replayBar(paint, x + i * (pip + gap), y, pip, height, i < pilot.tier ? 1 : 0, "#f3a5ce", "#535062");
+    }
+    const syncStart = pipsWidth + 2 * gap;
+    replayBar(paint, x + syncStart, y, width - syncStart, height, pilot.sync / 100, "#81e7e0", "#354554");
+  }
+
   function replaySpecialReadout(fighter) {
     const id = fighter.template.id;
     if (fighter.aemeath) {
       const pilot = fighter.aemeath;
-      const tiers = `同频 ${pilot.tier}/4`;
-      return pilot.form === "mech" ? `${tiers} · 同步率 ${Math.round(pilot.sync)}%` : tiers;
+      return `过载 ${pilot.tier}/4 · 同步率 ${Math.round(pilot.sync)}%`;
     }
     if (id === "kakarot-test") {
       return `死告 ${Math.round(fighter.specialEnergy)}/3${fighter.overclock > 0 ? ` · 超频 ${fighter.overclock.toFixed(1)}s` : ""}`;
@@ -10129,7 +10318,11 @@
     paint.fillText(`HP ${Math.ceil(fighter.hp)} / ${Math.ceil(fighter.maxHp)}`, contentRight, 29);
 
     replayBar(paint, contentX, 39, contentRight - contentX, 9, hpRatio, hpColor, "rgba(255,255,255,0.1)");
-    replayBar(paint, contentX, 52, contentRight - contentX, 4, fighterGaugePercent(fighter) / 100, "#ffd84d", "rgba(255,255,255,0.1)");
+    if (fighter.aemeath) {
+      drawReplayAemeathMeters(paint, fighter.aemeath, contentX, 52, contentRight - contentX, 5);
+    } else {
+      replayBar(paint, contentX, 52, contentRight - contentX, 4, fighterGaugePercent(fighter) / 100, "#ffd84d", "rgba(255,255,255,0.1)");
+    }
     const hasSpecialBar = fighter.template.id === "07" || fighter.template.id === "08";
     if (fighter.template.id === "07") {
       replayBar(paint, contentX, 59, contentRight - contentX, 3, fighter.specialEnergy / 4, "#ffe39a", "rgba(255,255,255,0.08)");
@@ -10171,7 +10364,11 @@
     const barWidth = width - padding * 2;
     replayBar(paint, x + padding, hpY, barWidth, compact ? 5 : 8, hpRatio, hpRatio <= 0.3 ? "#ff6478" : "#78df94");
     const energyY = hpY + (compact ? 9 : 13);
-    replayBar(paint, x + padding, energyY, barWidth, compact ? 3 : 5, energyRatio, "#ffd84d");
+    if (fighter.aemeath) {
+      drawReplayAemeathMeters(paint, fighter.aemeath, x + padding, energyY, barWidth, compact ? 4 : 5);
+    } else {
+      replayBar(paint, x + padding, energyY, barWidth, compact ? 3 : 5, energyRatio, "#ffd84d");
+    }
 
     paint.font = `700 ${compact ? 8 : 10}px 'Microsoft YaHei'`;
     paint.fillStyle = "#b9bfd0";
@@ -10266,9 +10463,14 @@
       paint.textAlign = "left";
       paint.fillStyle = "#aebaca";
       paint.font = "700 12px 'Microsoft YaHei'";
-      const resourceName = fighter.aemeath ? (fighter.aemeath.form === "mech" ? "同步率" : "同频") : "共鸣";
-      paint.fillText(resourceName, barX, 500);
-      replayBar(paint, barX, 516, barWidth, 7, fighterGaugePercent(fighter) / 100, "#ffd84d");
+      if (fighter.aemeath) {
+        paint.fillText(`过载 ${fighter.aemeath.tier}/4`, barX, 500);
+        paint.fillText(`同步率 ${Math.round(fighter.aemeath.sync)}%`, barX + barWidth * 0.38 + 6, 500);
+        drawReplayAemeathMeters(paint, fighter.aemeath, barX, 516, barWidth, 7);
+      } else {
+        paint.fillText("共鸣", barX, 500);
+        replayBar(paint, barX, 516, barWidth, 7, fighterGaugePercent(fighter) / 100, "#ffd84d");
+      }
 
       paint.fillStyle = colorWithAlpha(fighter.template.color, 0.96);
       paint.font = "800 14px 'Microsoft YaHei'";
@@ -19786,10 +19988,10 @@
       const busy = Boolean(pilot?.cast);
       const skillFull = pilot?.form === "human" && pilot.tier >= 4;
       dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0);
-      dom.trainingSkill.disabled = down || busy || skillFull;
+      dom.trainingSkill.disabled = down || busy || skillFull || (mech && aemeathAtWall(player));
       dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
       setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : "普攻");
-      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "同频") : "技能");
+      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : "技能");
       setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "隧者大剑" : "阵亡复活") : "共鸣解放");
     }
     const stateText = replayFighterStatus(player);
@@ -19849,7 +20051,7 @@
     dom.showcaseTrainingHint.textContent = window.matchMedia("(pointer: coarse)").matches
       ? "按住方向盘可接管移动，使用按钮演示攻击、技能与共鸣解放。"
       : "按住方向盘或使用方向键 / WASD 接管移动。木桩与演示团子都不会被击败。";
-    if (player.aemeath) dom.showcaseTrainingHint.textContent = "使用同频积累格数，点击「阵亡复活」演示机兵形态。";
+    if (player.aemeath) dom.showcaseTrainingHint.textContent = "使用过载积累格数，点击「阵亡复活」演示机兵形态。";
     dom.battleLog.innerHTML = "";
     addLog(`${template.name} 进入实机演示训练场。`, "system");
     addLog("共鸣木桩拥有无限生命，不会移动或反击。", "system");
@@ -19933,9 +20135,9 @@
       const pilot = player.aemeath;
       if (pilot.form === "down" || pilot.cast || pilot.brake > 0) return;
       player.attackClock = 0;
-      positionShowcaseTrainingTarget(pilot.form === "mech" ? 3.5 : 2.7);
+      positionShowcaseTrainingTarget(pilot.form === "mech" ? 4.9 : 2.7);
       if (beginAemeathAttack(player, enemy)) {
-        dom.showcaseTrainingHint.textContent = pilot.form === "mech" ? "机兵移动中向木桩发动弧斩。" : "向木桩发动直线刺击。";
+        dom.showcaseTrainingHint.textContent = pilot.form === "mech" ? "弧斩外缘留下印迹，2 秒后升起光墙。" : "刺击后光剑将在射程末端落下。";
       }
       updateShowcaseTrainingReadout(true);
       return;
@@ -20012,7 +20214,7 @@
         if (pilot.form === "down" || pilot.cast || (pilot.form === "human" && pilot.tier >= 4)) return;
         pilot.skillClock = 0;
         if (!beginAemeathSkill(player)) return;
-        description = pilot.form === "mech" ? "六枚光翼依次瞄准并发射激光。" : `同频已积累 ${pilot.tier}/4 格。`;
+        description = pilot.form === "mech" ? "六枚光翼依次瞄准并发射激光。" : `过载已积累 ${pilot.tier}/4 格。`;
         break;
       }
       case "kakarot-test":
@@ -20119,13 +20321,12 @@
       if (pilot.form === "down") return;
       if (pilot.form === "human") {
         beginAemeathRebirth(player);
-        description = "已模拟人形阵亡。5 秒后将在原地复活为机兵，并继承当前同频。";
+        description = "已模拟人形阵亡。5 秒后将在原地复活为机兵，并继承当前过载。";
       } else {
         if (pilot.cast || pilot.finisherUsed) return;
-        positionShowcaseTrainingTarget(4);
         pilot.sync = 100;
         if (!beginAemeathUltimate(player)) return;
-        description = "训练场已补满同步率。机兵正在蓄力，2 秒后隧者大剑将插入地面。";
+        description = "训练场已补满同步率。2 秒后场地中央出现光圈，再过 0.7 秒隧者大剑落地。";
       }
     } else if (player.template.id === "kakarot-test") {
       player.overclock = 0;
@@ -21099,7 +21300,7 @@
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;
-    script.src = "assets/aemeath/fx.js?v=a89115d4537a";
+    script.src = "assets/aemeath/fx.js?v=31f770f2ca27";
     script.onload = () => { if (manualPaused) draw(); };
     script.onerror = () => { script.remove(); aemeathVisualScript = null; };
     document.head.append(script);

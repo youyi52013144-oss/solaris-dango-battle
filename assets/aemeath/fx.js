@@ -198,7 +198,7 @@ function glintActor(c,art,{kind='idle',t=0,angle=0,bodyScale=1,unit=64,facing=1,
   c.rotate(angle);
   heldLance(c,t,-43,42-5*hit,-2.32-.28*hit,.54+.06*hit,.17);
   c.restore();
-  mech(c,art,t,.13+.55*smooth((t-2)/.42),-.14*(1-hit));
+  mech(c,art,t,.13+.55*smooth((t-2.5)/.42),-.14*(1-hit));
   break;
  }
  case 'slash': {
@@ -330,13 +330,13 @@ function rebirth(c,A,t,L){
  }
 }
 function brake(c,A,t,L){
- const post=t-2,hit=sat(t/.3),a=(1-smooth(post/.36));
+ const post=t-2.5,hit=sat(t/.3),a=(1-smooth(post/.36));
  if(L===1){glintActor(c,A,{kind:'brake',t});return}
- if(t<0||t>2.38)return;
+ if(t<0||t>2.88)return;
  if(L===0){
   at(c,48,0);gl(c,0,0,114,amber,a*.66,.35,PI/2);line(c,[0,-122,0,122],gold,2,.75*a);
   for(let j=0;j<15;j++){const y=(j-7)*15;line(c,[-7,y,0,y-7,0,y+7],amber,2.1,a*(.4+.5*abs(sin(t*4+j))))}c.restore();
-  ring(c,82,amber,2.4,.22*a);ring(c,82,gold,3,a,-PI/2,-PI/2+T*sat(1-t/2));
+  ring(c,82,amber,2.4,.22*a);ring(c,82,gold,3,a,-PI/2,-PI/2+T*sat(1-t/2.5));
   for(let j=0;j<12;j++){at(c,0,0,j*T/12);line(c,[85,0,91,0],amber,1.4,a);c.restore()}
   for(const s of [-1,1]){at(c,-35,27*s,.35*s,1,a);gl(c,-31,0,51,cyan,.85,.23);poly(c,[0,-6,-44-7*sin(24*t),0,0,6],mint,.88);c.restore()}
  }else{
@@ -1208,9 +1208,73 @@ function finish(c,A,t,L,n){
   }else debris(c,t,n)
  }
 }
+
+// The pilot charges at the cast origin; the summoned titan lands at the arena centre.
+function finishCharge(c,A,t,L){
+ if(L===1){finish(c,A,t,1);return}
+ if(t<0||t>=2)return;
+ const progress=sat(t/2),pulse=.65+.2*cos(t*PI*4);
+ if(L===0){
+  gl(c,0,0,108,mint,.4*pulse);
+  ring(c,68,cyan,1.6,.66);
+  ring(c,68,gold,3,.95,-PI/2,-PI/2+T*progress);
+ }else{
+  for(let i=0;i<6;i++){
+   const u=(t*1.2+i/6)%1,angle=i*T/6+progress*.6;
+   const r=24+86*(1-u),a=sin(PI*u);
+   line(c,[(r+13)*cos(angle),(r+13)*sin(angle),r*cos(angle),r*sin(angle)],i%2?pink:mint,2.2,a);
+   star(c,r*cos(angle),r*sin(angle),3.3,a>.6?snow:mint,a,angle);
+  }
+ }
+}
+
+function arcWall(c,{x,y,angle,radius,age,delay},layer){
+ const elapsed=age-delay;
+ if(radius<=0||age<0||elapsed>=.55)return;
+ const progress=sat(age/delay),opacity=1-smooth((elapsed-.16)/.39);
+ const start=angle-PI/2,end=angle+PI/2;
+ c.save();c.translate(x,y);c.scale(radius/320,radius/320);
+ c.lineJoin=c.lineCap='round';
+ if(layer==='back'){
+  // Both rails straddle the exact edge of the melee fan.
+  ring(c,320,ink,9,opacity*.78,start,end);
+  ring(c,320,mint,2.9,opacity*(.55+.4*progress),start,end);
+  ring(c,315,blue,2,opacity*.75,start,end);
+  ring(c,320,snow,4,opacity,start,start+PI*progress);
+  for(let i=0;i<=16;i++){
+   const a=start+i*PI/16,r=i%4===0?303:313;
+   line(c,[r*cos(a),r*sin(a),320*cos(a),320*sin(a)],i%4===0?gold:mint,1.9,opacity*.92);
+  }
+ }else if(elapsed>=0){
+  const height=64*ease((elapsed+.013)/.14),panels=16;
+  const fill=c.createLinearGradient(0,-height,0,height);
+  fill.addColorStop(0,'#9ffdfd69');fill.addColorStop(.55,'#6998ff59');fill.addColorStop(1,'#cf9cff66');
+  for(let i=0;i<panels;i++){
+   const a=start+i*PI/panels,b=start+(i+1)*PI/panels;
+   const x1=320*cos(a),y1=320*sin(a),x2=320*cos(b),y2=320*sin(b);
+   poly(c,[x1,y1,x2,y2,x2,y2-height,x1,y1-height],fill,.94*opacity);
+   line(c,[x1,y1,x1,y1-height,x2,y2-height],i%4===0?gold:mint,2.2,opacity);
+   line(c,[x1,y1,x2,y2-height],snow,1.3,opacity*.44);
+   if(i%4===0)star(c,x1,y1-height,4+4*opacity,snow,opacity,0,1.45);
+   if(i===panels-1)line(c,[x2,y2,x2,y2-height],mint,2.2,opacity);
+  }
+ }
+ c.restore()
+}
+
+function centralSword(c,art,attack,layer){
+ // Re-time the original raised-sword animation so its ground contact is still exact.
+ const {x,y,age,delay,radius,tier}=attack;
+ const t=age<delay?2*age/delay:2+(age-delay);
+ if(t>=4.34)return;
+ at(c,x,y,0,radius/640);c.lineJoin=c.lineCap='round';
+ if(layer==='back'&&t<.29)ring(c,640,mint,3.7,.95*(1-ease(t/.29)));
+ finish(c,art,t,layer==='back'?0:2,tier);
+ c.restore()
+}
 function draw(c,A,o){
  const {kind,x=0,y=0,unit=64,t=0,angle=0,layer='all'}=o,n=Math.max(0,Math.min(4,Math.round(o.tier??4)));
- const render={thrust,attune,rebirth,brake,slash,wings,finish}[kind];if(!render)return;
+ const render={thrust,attune,rebirth,brake,slash,wings,finish:finishCharge}[kind];if(!render)return;
  at(c,x,y,angle,unit/64);c.lineJoin='round';c.lineCap='round';
  for(let i=0;i<3;i++)if(layer==='all'||layer===['back','actor','front'][i]){c.save();render(c,A,t,i,n,o);c.restore()}
  c.restore()
@@ -1221,5 +1285,110 @@ function weapon(c,A,kind,t){
  if(kind==='thrust')thrust(c,A,t,1);
  if(kind==='slash')slash(c,A,t,1)
 }
-root.AemeathVFX={draw,hit,weapon,blade,mech,glintActor};
+// 人形二段：160 个局部单位对应 2.5 格。唯一的时钟来自实际对局。
+function lightSword(c,{x,y,age,delay,radius},layer){
+ const p=sat(age/delay),after=age-delay,k=sat(after/.46);
+ const fade=1-smooth(k),charge=ease(p*3.5),pulse=sin(PI*p),end=sat((p-.68)/.32);
+ const unit=radius/160;
+ if(k>=1||unit<=0)return;
+ at(c,x,y,0,unit);c.lineCap='round';c.lineJoin='round';
+ if(layer==='back'){
+  // Fixed outer edge. The inner arc fills up to the instant the blade hits.
+  const rim=c.createRadialGradient(0,0,4,0,0,160);
+  rim.addColorStop(0,'#ffe3a522');rim.addColorStop(.49,'#ff6ca70a');
+  rim.addColorStop(.89,'#ff6ca72e');rim.addColorStop(1,'#ffbc7657');
+  at(c,0,0,0,1,fade);c.fillStyle=rim;c.beginPath();c.arc(0,0,160,0,T);c.fill();
+  ring(c,160,'#662644',6,.65);ring(c,160,pink,3.4,.98);ring(c,159,snow,1.4,.98);
+  ring(c,149,gold,1.2,.44);ring(c,150,amber,5,.84,-PI/2,-PI/2+T*p);
+  ring(c,150,snow,1.75,1,-PI/2,-PI/2+T*p);
+  const a=-PI/2+T*p;
+  gl(c,150*cos(a),150*sin(a),22,rose,.97);
+  star(c,150*cos(a),150*sin(a),13,snow,1,a,1.5);
+  for(let i=0;i<8;i++){
+   at(c,0,0,i*PI/4+.11*p);
+   const big=i%2===0;
+   ring(c,139,big?pink:gold,1.65,.88,-.18,.18);
+   poly(c,[152,0,139,-6,123,0,139,6],big?rose:amber,.8);
+   gem(c,139,0,big?10:6,3,snow);
+   if(big)star(c,160,0,14+3*pulse,snow,.96,0,1.3);
+   for(const s of [-1,1])line(c,[128,s*4,135,s*12,133,s*23],gold,1.7,.85);
+   c.restore();
+  }
+  at(c,0,0,-p*.75,1,charge);
+  for(let j=0;j<4;j++){ring(c,34+62*(1-p),mint,1.9,.75,.12,.88);c.rotate(PI/2)}
+  c.restore();gl(c,0,0,93,rose,.5+.3*p);star(c,0,0,21+12*p,gold,.99,0,1.17);
+  for(let j=0;j<14;j++){
+   const v=(p*.91+hash(75+j))%1,r=131-90*v,theta=hash(96+j)*T+p*.6;
+   star(c,r*cos(theta),r*sin(theta),2+5*hash(133+j),j%3?gold:mint,sin(v*PI),.18,1.55);
+  }
+  c.restore();
+  if(after>=0){
+   const b=ease(after/.24),f=1-smooth(after/.33);
+   gl(c,0,0,182,rose,.65*f);gl(c,0,0,151,gold,.92*f);
+   ring(c,20+b*139,snow,3+9*(1-b),f);ring(c,18+b*132,rose,5,f*.96);
+   for(let i=0;i<12;i++){
+    at(c,0,0,i*T/12+.1,1,f);
+    const r=24+b*(101+31*hash(i+100));
+    poly(c,[r-69*(1-b),-1,r-16,-5,r,0,r-16,5,r-69*(1-b),1],i%3?gold:mint,.93);
+    star(c,r,0,8,snow,1,0,1.3);c.restore()
+   }
+  }
+ }else{
+  // The point remains directly above the mark. The hilt carries the pilot's wing motif.
+  const onset=smooth((p-.09)/.24),fall=end*end*(1.45-.45*end);
+  // Compress the drop near the upper border without moving the damage centre.
+  const room=Math.max(0,(y-5)/unit);
+  const bladeScale=Math.min(1,Math.max(.35,room/246));
+  const lift=Math.min(109+14*(1-p)+5*sin(PI*p),Math.max(0,room-173*bladeScale));
+  const tip=-(1-fall)*lift+10*sin(PI*sat(after/.135));
+  const alpha=onset*(1-smooth((after-.105)/.24));
+  if(alpha>0){
+   const flicker=1+.046*sin(PI*6*p),w=.91+.09*charge;
+   at(c,0,tip,0,w*bladeScale,alpha);
+   gl(c,0,-84,74,rose,.68,1.89);gl(c,0,-57,39,amber,.66,2.2);
+   if(end>0&&after<.12){
+    for(let i=-2;i<=2;i++){
+     const len=169+69*hash(i+5)+80*end;
+     line(c,[i*13,-22-abs(i)*37,i*13,-len],i===0?snow:(i%2?pink:gold),i?2:4,.55*end*(1-sat(after/.12)));
+    }
+   }
+   // Slim pearlescent edge, gold spine, prismatic hollow guard.
+   poly(c,[0,1,-13,-82,-8,-109,0,-123,8,-109,13,-82],'#97355d');
+   poly(c,[0,0,-10.5,-83,-6,-110,0,-117,6,-110,10.5,-83],snow);
+   poly(c,[0,-5,-1,-109,-8,-83],pink);
+   poly(c,[0,-10,1,-109,8,-83],mint);
+   poly(c,[0,-8,-2.2,-73,0,-100,2.2,-73],gold);
+   line(c,[0,-1,0,-103],snow,2.25);
+   line(c,[0,-109,0,-151],'#913861',9);line(c,[0,-111,0,-151],gold,5);
+   for(let j=0;j<3;j++)line(c,[-3,-127-6*j,3,-130-6*j],rose,2.5);
+   gem(c,0,-157,7,12,amber);gem(c,0,-157,4,8,snow);
+   for(const side of [-1,1]){
+    at(c);c.scale(side,1);
+    const y0=-131-5*sin(PI*p);
+    poly(c,[0,-105,15,-117,50,y0,34,-110,16,-102,3,-99],'#8b305e');
+    poly(c,[2,-106,17,-116,49,y0,33,-112,16,-105,4,-102],gold);
+    poly(c,[10,-109,45,y0+3,32,-115],snow);
+    poly(c,[13,-102,31,-108,22,-98,7,-96],pink);
+    poly(c,[18,-121,28,-137,44,-144,32,-129],mint,.97);
+    line(c,[18,-121,32,-133,44,-144],snow,1.6);
+    c.restore()
+   }
+   gem(c,0,-108,15,21,'#ba477b');gem(c,0,-108,12,18,gold);
+   gem(c,0,-108,8,12,rose);gem(c,0,-108,4,8,snow);
+   star(c,0,-108,16*flicker,snow,.97,0,.75);
+   star(c,0,-2,11+8*end,snow,1,0,1.65);c.restore();
+  }
+  if(after>=0){
+   const f=(1-sat(after/.22))**2;
+   at(c);c.globalCompositeOperation='lighter';
+   gl(c,0,0,178,rose,.81*f,.125);gl(c,0,-61,65,amber,.94*f,2.6);
+   star(c,0,0,104*f,gold,.84,0,1.41);star(c,0,0,86*f,snow,1,0,.54);
+   sparks(c,k,161,26,3);
+   c.restore()
+  }
+ }
+ c.restore()
+}
+
+root.AemeathVFX={draw,hit,weapon,blade,mech,glintActor,lightSword,arcWall,centralSword};
 })(typeof window==='undefined'?globalThis:window);
