@@ -162,7 +162,7 @@
       ultimateBlastRadius: 5,
       ability: "湮灭万律",
       abilityIcon: "☾",
-      abilityDesc: "在同一次暗涌形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害。大招不吸血，冷却 16 秒。",
+      abilityDesc: "在同一次暗涌形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害，冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
       abyssScytheDamage: 60,
@@ -171,7 +171,6 @@
       abyssScytheEnergyGain: 10,
       abyssFormSpeed: 10,
       abyssDrainPerSecond: 10,
-      abyssLifestealRatio: 0.5,
       abyssHitEnergyGain: 20,
       abyssHomingCooldownTime: 0.3
     },
@@ -922,9 +921,8 @@
         "只有暗涌形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
         "暗涌形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
         "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 60 点伤害并恢复 10 点暗涌，冷却 1 秒。",
-        "暗涌形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
         "在同一次暗涌形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
-        "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。大招不吸血。",
+        "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。",
         "湮灭万律冷却 16 秒。"
       ]
     },
@@ -5324,24 +5322,18 @@
     fighter.vy = Math.sin(angle) * speed;
   }
 
-  function healAbyssDamage(fighter, damage) {
-    if (!fighter.abyssForm || damage <= 0) return 0;
-    return healFighter(fighter, damage * (fighter.template.abyssLifestealRatio || 0), { color: "#d9a3ff" });
-  }
-
   function performAbyssSweep(fighter, opponent) {
     playAttackVoice(fighter);
     fighter.abyssScytheSwing = 0.34;
     fighter.thrustAngle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     const conductive = fighter.conductive?.phase === "surge";
     const havocSweep = fighter.template.id === "02"
-      ? { havocFx: "sweep", hitX: opponent.x, hitY: opponent.y, drain: false }
+      ? { havocFx: "sweep", hitX: opponent.x, hitY: opponent.y }
       : null;
     const dealt = applyDamage(opponent, fighter.template.abyssScytheDamage, fighter, conductive ? "千声镰刀" : "暗涌镰刀", {
       color: conductive ? fighter.template.color : "#c477ff",
       melee: conductive,
-      conductiveStrike: conductive,
-      havocSweep
+      conductiveStrike: conductive
     }) || 0;
     if (dealt > 0) {
       if (fighter.abyssForm) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
@@ -8408,7 +8400,7 @@
         .filter((target) => target.side !== fighter.side && target.hp > 0 && Math.hypot(target.x - blastX, target.y - blastY) <= blastRadius)
         .forEach((target) => {
           const dealt = applySpecialDamage(target, fighter.template.ultimateDamage, fighter, "湮灭万律", {
-            color: "#c878ff", noLifesteal: true, ignoreVulnerability: true
+            color: "#c878ff", ignoreVulnerability: true
           });
           if (dealt > 0) restoreAbyssTrajectory(fighter);
         });
@@ -8599,11 +8591,9 @@
     }
 
     if (target.trainingDummy) showcaseTrainingDamage += finalAmount;
-    const hpBeforeHit = target.hp;
     target.hp = target.trainingInvulnerable
       ? Math.max(1, target.hp)
       : Math.max(0, target.hp - finalAmount);
-    const rawHpDamage = Math.max(0, hpBeforeHit - target.hp);
     // Shield absorption still counts as a landed hit for energy and on-hit effects.
     const totalEffectiveDamage = absorbed + finalAmount;
     if (conductiveBonus && totalEffectiveDamage > 0) {
@@ -8612,10 +8602,6 @@
     }
     if (totalEffectiveDamage > 0) rewindConductiveHit(target, source);
     target.flash = options.noText ? Math.max(target.flash, 0.16) : (finalAmount > 0 ? 1 : 0.45);
-    if (!options.noLifesteal && source?.template.id === "02" && source.abyssForm && rawHpDamage > 0) {
-      const healed = healAbyssDamage(source, rawHpDamage);
-      if (options.havocSweep) options.havocSweep.drain = healed > 0;
-    }
     if (source?.template.id === "04" && options.brantAttack) {
       gainBrantSpecialEnergy(source, source.template.brantHitEnergy);
     }
@@ -18156,17 +18142,6 @@
       moon(r * 1.045, a - span * 0.87, span * 0.67, 1.3, lilac);
       glint(Math.cos(a - 0.32) * r, Math.sin(a - 0.32) * r, a + 1.14, r * 0.26);
       ctx.restore();
-      if (!e.drain) return;
-      // Follow only a confirmed health gain, using the already resolved hit as the origin.
-      for (let i = 0; i < 12; i++) {
-        const q = unit(1.36 * p - i * 0.024);
-        if (q <= 0 || q >= 1) continue;
-        const bow = Math.sin(Math.PI * q) * r * 0.48;
-        const x = e.hitX + (f.x - e.hitX) * q - Math.sin(e.angle) * bow;
-        const y = e.hitY + (f.y - e.hitY) * q + Math.cos(e.angle) * bow;
-        if (!i) glint(x, y, -0.4, 11);
-        kite(x, y, e.angle, (12 - i) * 0.55, (12 - i) * 0.23, i < 4 ? ice : rose);
-      }
     }
 
     function burst(e, p) {
