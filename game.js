@@ -205,7 +205,6 @@
       aeroDashCooldown: 3,
       aeroDashSpeed: 30,
       aeroDashDistance: 5,
-      aeroDashDodgeChance: 0.5,
       aeroSlashDamage: 140,
       aeroOrbitDistance: 7,
       aeroStrikeInterval: 1,
@@ -217,7 +216,7 @@
       ultimateCooldown: 33,
       ability: "飘渺无相",
       abilityIcon: "风",
-      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取。每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 40 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。所有突进期间获得 50% 闪避率。距最近敌人约 7 格环绕，触边换向。",
+      abilityDesc: "共鸣能量满时开启，持续 15 秒，冷却 33 秒。期间锁定普攻、技能与风息获取。每 1 秒以 55 格/秒向最近敌人突进 14 格，对路径上每个敌人各造成 40 点伤害，并留下先完整显示 1 秒、再渐隐 1 秒的绿色轨迹。距最近敌人约 7 格环绕，触边换向。",
       cooldown: 33
     },
     {
@@ -937,7 +936,6 @@
         "生命 1000、移动速度 8 格/秒。",
         "普攻为半径 2 格的圆形斩击，对范围内敌人造成 60 点普通近战伤害。每次斩击实际命中时恢复 50 风息。",
         "每 3 秒朝最近敌人以 30 格/秒突进 5 格。",
-        "风迹突进和大招突进期间，每次受到攻击都有 50% 概率闪避，近战、远程和特殊伤害均适用。",
         "风息上限 100，初始为 0。风息达到上限时锁定普攻，2 秒后解锁技能。",
         "技能默认锁定；解锁后依次释放地图左上至右下、右上至左下的全场直线斩击，两刀间隔 1 秒。",
         "每刀消耗 50 风息并造成 140 点伤害。两刀完成后恢复普攻。",
@@ -8544,26 +8542,6 @@
         width: 4
       });
       target.flash = Math.max(target.flash, 0.42);
-      return 0;
-    }
-    if (
-      target.template.id === "08"
-      && target.aeroDashTimer > 0
-      && random(0, 1) < target.template.aeroDashDodgeChance
-    ) {
-      spawnDamageText(target.x, target.y - target.r, "闪避", "#a8ffdc", true);
-      effects.push({
-        aeroFx: "dodge", aeroHeading: target.aeroDashAngle,
-        type: "ring",
-        x: target.x,
-        y: target.y,
-        radius: target.r + 6,
-        growth: 200,
-        life: 0.28,
-        maxLife: 0.28,
-        color: "#72efb5",
-        width: 3
-      });
       return 0;
     }
     const conductiveBonus = options.conductiveStrike && source?.conductive?.phase === "surge";
@@ -17645,20 +17623,6 @@
       flash(0, 0, 0.08, 42 * (1 - p) ** 2);
     }
 
-    function dodge(e, p) {
-      ctx.translate(e.x, e.y);
-      ctx.rotate(e.aeroHeading);
-      ctx.scale(0.48, 1);
-      for (const a of [0, pi]) {
-        curl(e.radius * 0.7, a + p, 2.79, 6, jade);
-        curl(e.radius * 0.74, a + p + 0.27, 2.46, 2, white);
-      }
-      ctx.scale(1 / 0.48, 1);
-      for (let i = -1; i <= 1; i++) {
-        ribbon(-e.radius, e.radius * 0.6, i * 11, 9 * i, 1.7, frost);
-      }
-    }
-
     function dash(e, p) {
       const r = e.fighter.r, spread = ease(p * 1.45);
       ctx.translate(e.x, e.y);
@@ -17924,7 +17888,7 @@
       }
     }
 
-    const layers = { sweep, slash, impact, dash, path, release, wave, dodge };
+    const layers = { sweep, slash, impact, dash, path, release, wave };
     function draw(e, p, behind) {
       const layer = behind ? (e.aeroFx === "impact" ? null : layers[e.aeroFx])
         : (e.aeroFx === "release" ? eye : e.aeroFx === "impact" ? impact : null);
