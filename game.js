@@ -1580,6 +1580,7 @@
       aeroStrikeClock: 0,
       aeroOrbitDirection: 1,
       aeroOrbitWallContact: false,
+      aeroWaitingForTarget: false,
       aeroAirTimer: 0,
       aeroAirSecondClock: 0,
       aeroAirResumeX: 1,
@@ -2785,7 +2786,7 @@
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp <= 0 || fighter.jinhsiAirborne) return;
       const opponent = nearestOpponent(fighter);
-      if (opponent || reviving.length || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
+      if (opponent || reviving.length || fighter.template.id === "08" || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
     });
     updateAemeathGroundAttacks(dt);
     getActiveFighters().forEach((fighter) => {
@@ -3069,7 +3070,10 @@
     }
 
     const orbiting = fighter.aeroUltimateTimer > 0;
-    if (fighter.template.id === "08") steerAeroMovement(fighter, dt);
+    if (fighter.template.id === "08") {
+      const target = mode === "multi" ? opponent : nearestOpponent(fighter);
+      steerAeroMovement(fighter, target, dt);
+    }
     if (fighter.template.id === "sigrika") steerSigrikaMovement(fighter, dt);
     const dashing = fighter.aeroDashTimer > 0;
     if (fighter.abyssHoming) {
@@ -3975,10 +3979,9 @@
     if (fighter.hp <= 0 || state !== "playing") return;
     if (fighter.aeroUltimateTimer > 0) {
       fighter.aeroUltimateTimer = Math.max(0, fighter.aeroUltimateTimer - dt);
-      fighter.aeroStrikeClock -= dt;
+      fighter.aeroStrikeClock = Math.max(0, fighter.aeroStrikeClock - dt);
       if (!isCantarellaFeared(fighter) && fighter.aeroStrikeClock <= 0 && fighter.aeroDashTimer <= 0) {
         startAeroStrike(fighter);
-        fighter.aeroStrikeClock = fighter.template.aeroStrikeInterval;
       }
       if (fighter.aeroUltimateTimer <= 1e-8) {
         fighter.aeroUltimateTimer = 0;
@@ -4019,13 +4022,29 @@
     }
   }
 
-  function steerAeroMovement(fighter, dt) {
+  function steerAeroMovement(fighter, target, dt) {
     const config = fighter.template;
     const orbiting = fighter.aeroUltimateTimer > 0;
-    const target = orbiting || fighter.aeroDashClock <= 0 ? nearestOpponent(fighter) : null;
-    const targetDistance = target ? distance(fighter, target) : 0;
+    if (!target) {
+      fighter.aeroWaitingForTarget = true;
+      fighter.aeroOrbitWallContact = false;
+      fighter.vx = 0;
+      fighter.vy = 0;
+      if (fighter.aeroDashTimer > 0) {
+        fighter.aeroDashTimer = 0;
+        endAeroStrike(fighter);
+      }
+      return;
+    }
 
-    if (fighter.aeroDashTimer <= 0 && target && !orbiting) {
+    if (fighter.aeroWaitingForTarget && !orbiting) {
+      const heading = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+      const speed = getEffectiveMoveSpeed(fighter);
+      fighter.vx = Math.cos(heading) * speed;
+      fighter.vy = Math.sin(heading) * speed;
+    }
+    fighter.aeroWaitingForTarget = false;
+    if (fighter.aeroDashTimer <= 0 && fighter.aeroDashClock <= 0 && !orbiting) {
       const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
       startAeroDash(fighter, angle, config.aeroDashDistance, "风迹突进");
       fighter.aeroDashClock = config.aeroDashCooldown;
@@ -4035,7 +4054,8 @@
       const speed = (fighter.aeroDashSpeed || config.aeroDashSpeed) * CELL_SIZE;
       fighter.vx = Math.cos(fighter.aeroDashAngle) * speed;
       fighter.vy = Math.sin(fighter.aeroDashAngle) * speed;
-    } else if (orbiting && target) {
+    } else if (orbiting) {
+      const targetDistance = distance(fighter, target);
       const angle = Math.atan2(fighter.y - target.y, fighter.x - target.x);
       const travel = getEffectiveMoveSpeed(fighter) * dt;
       const radius = config.aeroOrbitDistance * CELL_SIZE;
@@ -4146,9 +4166,9 @@
   function startAeroStrike(fighter) {
     const config = fighter.template;
     const target = nearestOpponent(fighter);
-    const angle = target
-      ? Math.atan2(target.y - fighter.y, target.x - fighter.x)
-      : (fighter.aeroDashAngle || random(0, Math.PI * 2));
+    if (!target) return;
+    const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+    fighter.aeroStrikeClock = config.aeroStrikeInterval;
     const trail = {
       type: "aeroGreenTrail", aeroFx: "path",
       points: [{ x: fighter.x, y: fighter.y }],
@@ -10046,10 +10066,11 @@
 
   function getAeroStatus(fighter) {
     if (fighter.aeroUltimateTimer > 0) {
-      const movement = fighter.aeroDashTimer > 0 ? "突进" : "环绕";
+      const movement = fighter.aeroWaitingForTarget ? "等待目标" : fighter.aeroDashTimer > 0 ? "突进" : "环绕";
       return `无相 ${fighter.aeroUltimateTimer.toFixed(1)}s · ${movement}`;
     }
     if (fighter.aeroAirTimer > 0) return "双刃凌空";
+    if (fighter.aeroWaitingForTarget) return "等待目标";
     if (fighter.aeroDashTimer > 0) return "风迹突进";
     if (fighter.aeroWindUnlockTimer > 0) return `技能解锁 ${fighter.aeroWindUnlockTimer.toFixed(1)}s`;
     if (fighter.abilityCooldown > 0) return `解放冷却 ${fighter.abilityCooldown.toFixed(1)}s`;
