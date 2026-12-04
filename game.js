@@ -422,7 +422,7 @@
       jinhsiEmpoweredWindup: 0.8,
       jinhsiHitsToEmpower: 4,
       jinhsiHitsToUltimate: 4,
-      jinhsiArcAngle: Math.PI * 0.9,
+      jinhsiArcAngle: Math.PI,
       jinhsiSkillCooldown: 0,
       jinhsiSkillStopTime: 1,
       jinhsiSkillImpactDelay: 1.5,
@@ -1019,13 +1019,13 @@
     },
     "07": {
       role: "近战强化 / 腾空爆发",
-      range: "初始普攻半径 2.5 格，360° 圆形攻击；技能光圈半径 6 格；大招光圈半径 10 格",
+      range: "初始普攻全圆 2.5 格 / 强化普攻前方半圆 6 格 / 技能半径 6 格 / 大招初始半径 10 格",
       interval: "初始普攻 2 秒 / 强化普攻 1.45 秒 / 技能切换形态时解锁 / 大招解锁后可用",
       mechanics: [
         "生命 900、移动速度 6 格/秒。",
         "初始普攻冷却 2 秒，以自身为中心对半径 2.5 格内所有敌人进行 360° 圆形横扫，造成 5 点伤害。",
         "普攻每次成功命中获得 1 格龙刃层数，最多显示 4 格；逐光定界释放时清空层数。",
-        "成功命中 4 次后切换为强化普攻：索敌半径 6 格，身边出现三条错速环绕金龙，每次弧形斩击有 0.8 秒前摇并造成 65 点伤害。",
+        "成功命中 4 次后切换为强化普攻，身边出现三条错速环绕金龙。前摇 0.8 秒后，朝目标挥出半径 6 格的 180° 半圆斩击，对范围内每个敌人造成 65 点伤害。",
         "强化普攻成功命中 4 次后解锁大招，并直接进入可使用状态。",
         "每次切换普攻形态时解锁技能；自身停滞 1 秒，在最近敌人脚下生成半径 6 格光圈，恢复移动。",
         "1.5 秒后光柱覆盖光圈，造成 100 点特殊伤害并眩晕 2 秒，随后技能重新锁定。",
@@ -6425,6 +6425,7 @@
     const circleRadius = fighter.template.attackRange * CELL_SIZE;
     const arcRadius = fighter.template.jinhsiEmpoweredRange * CELL_SIZE;
     const arcHalfAngle = fighter.template.jinhsiArcAngle / 2;
+    const arcEdgeCos = Math.cos(arcHalfAngle);
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     let dealtAny = false;
@@ -6451,7 +6452,7 @@
         const targetDistance = Math.hypot(dx, dy);
         const inArea = empowered
           ? targetDistance <= arcRadius + targetHitRadius(target, target.r * 0.2)
-            && Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - angle), Math.cos(Math.atan2(dy, dx) - angle))) <= arcHalfAngle
+            && dx * cos + dy * sin >= targetDistance * arcEdgeCos - 1e-8
           : targetDistance <= circleRadius + targetHitRadius(target, target.r * 0.2);
         if (!inArea) return;
         const { x: hitX, y: hitY } = target;
