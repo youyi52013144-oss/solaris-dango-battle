@@ -380,8 +380,8 @@
       cauldronBoilTime: 10,
       cauldronReleaseInterval: 3,
       cauldronReleaseRange: 4,
-      jellyDeathsToUnlock: 5,
-      mirageJellyCount: 3,
+      jellyDeathsToUnlock: 3,
+      initialJellyCount: 3,
       ultimateType: "cantarellaMirage",
       ultimateDuration: 8,
       ultimateCooldown: 18,
@@ -389,7 +389,7 @@
       mirageBonusDamage: 170,
       ability: "蜃境迷梦",
       abilityIcon: "梦",
-      abilityDesc: "累计死亡 5 只己方水母后解锁。共鸣能量满时，在身边立即召唤 3 只水母并开启 8 秒蜃境。所有单位移速降至 20%，敌方获得迷梦。迷梦单位首次受击追加 170 点伤害，并解除自身的迷梦与减速。冷却 18 秒。",
+      abilityDesc: "累计死亡 3 只己方水母后解锁。共鸣能量满时开启 8 秒蜃境。所有单位移速降至 20%，敌方获得迷梦。迷梦单位首次受击追加 170 点伤害，并解除自身的迷梦与减速。冷却 18 秒。",
       cooldown: 18
     },
     {
@@ -1005,8 +1005,8 @@
         "心界分界会将炉移到左半场。左侧放不下的炉会暂时封锁，屏障解除后继续工作。",
         "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
-        "每只水母死亡时为坎特蕾拉恢复 10 点生命，并累计蜃境解锁进度。",
-        "累计死亡 5 只己方水母后解锁蜃境迷梦。共鸣能量满时可以释放，开启时立即在身边召唤 3 只水母。",
+        "每回合开战时，坎特蕾拉立即在身边召唤 3 只水母。每只己方水母死亡时为她恢复 10 点生命。",
+        "累计死亡 3 只己方水母后解锁蜃境迷梦，共鸣能量满时可以释放。",
         "蜃境持续 8 秒，使场上所有单位与期间后续召唤的水母移速降至 20%，敌方单位获得迷梦。",
         "迷梦单位首次受击追加 170 点伤害，并解除该单位自身的迷梦与减速。蜃境及其他单位的减速继续生效。"
       ]
@@ -1879,7 +1879,7 @@
     if (fighter.id === "05") {
       dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
       dom.abilityLabel.textContent = "蜃境迷梦";
-      dom.abilityButton.title = `累计死亡 ${fighter.jellyDeathsToUnlock} 只己方水母后，共鸣能量满时可开启蜃境并召唤 ${fighter.mirageJellyCount} 只水母`;
+      dom.abilityButton.title = `累计死亡 ${fighter.jellyDeathsToUnlock} 只己方水母后，共鸣能量满时可开启蜃境`;
       return;
     }
     if (fighter.id === "07") {
@@ -2623,6 +2623,7 @@
       playSound("fight");
       announce("开撞！", "#ffd84d");
       getActiveFighters().forEach((fighter) => {
+        summonInitialCantarellaJellies(fighter);
         if (fighter.template.id === "06" && !fighter.verinaInitialUltimateUsed) {
           fighter.verinaInitialUltimateUsed = true;
           executeVerinaBloom(fighter, true);
@@ -6226,14 +6227,19 @@
     }
   }
 
-  function startCantarellaMirage(fighter) {
-    const duration = fighter.template.ultimateDuration;
-    fighter.cantarellaMirageTimer = duration;
-    const jellyCount = fighter.template.mirageJellyCount;
+  function summonInitialCantarellaJellies(fighter) {
+    const jellyCount = fighter.template.initialJellyCount;
+    if (!jellyCount) return;
     for (let i = 0; i < jellyCount; i += 1) {
       const angle = -Math.PI / 2 + i * 2 * Math.PI / jellyCount;
       spawnCantarellaJelly(fighter, fighter.x, fighter.y, angle);
     }
+    addLog(`${fighter.template.name} 开场召唤 ${jellyCount} 只水母。`, "ability");
+  }
+
+  function startCantarellaMirage(fighter) {
+    const duration = fighter.template.ultimateDuration;
+    fighter.cantarellaMirageTimer = duration;
     getDamageableUnits().forEach((unit) => {
       if (!unit || unit.hp <= 0) return;
       unit.cantarellaSlowTimer = Math.max(unit.cantarellaSlowTimer || 0, duration);
@@ -6253,7 +6259,7 @@
     });
     spawnBurst(fighter.x, fighter.y, "#c9a1ff", 46, 320);
     screenShake = Math.max(screenShake, 7);
-    addLog(`${fighter.template.name} 展开蜃境并召唤 ${jellyCount} 只水母。全场减速 80%，敌方进入迷梦。`, "ability");
+    addLog(`${fighter.template.name} 展开蜃境。全场减速 80%，敌方进入迷梦。`, "ability");
     playSound("timeStop");
   }
 
@@ -20065,6 +20071,7 @@
     if (player.aemeath) dom.showcaseTrainingHint.textContent = "使用过载积累格数，点击「阵亡复活」演示机兵形态。";
     dom.battleLog.innerHTML = "";
     addLog(`${template.name} 进入实机演示训练场。`, "system");
+    summonInitialCantarellaJellies(player);
     addLog("共鸣木桩拥有无限生命，不会移动或反击。", "system");
     updateShowcaseTrainingReadout(true);
     updateHud(true);
