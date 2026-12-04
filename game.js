@@ -57,7 +57,7 @@
       deathSentenceDelay: 2,
       overclockDamage: 30,
       overclockRange: 4,
-      ability: "低血共鸣",
+      ability: "杀戮武装",
       abilityIcon: "ϟ",
       abilityDesc: "生命低于 600 且冷却就绪时自动开启 6 秒；移速与死告能量获取翻倍，横扫范围扩大至直径 8 格。",
       cooldown: 18
@@ -86,7 +86,7 @@
       summonInterval: 3,
       fireballBlastRadius: 5,
       fireCraterRadius: 5,
-      ability: "羊角觉醒",
+      ability: "黑咩大暴走",
       abilityIcon: "♈",
       abilityDesc: "生命低于 400 时自动长出羊角；敌人进入半径 2 格后召唤黑咩，前摇 0.3 秒，对半径 4 格内所有敌人造成 260 点伤害，冷却 1 秒。",
       transformThreshold: 400,
@@ -162,7 +162,7 @@
       ultimateBlastRadius: 5,
       ability: "湮灭万律",
       abilityIcon: "☾",
-      abilityDesc: "在同一次恐怖镰刀人形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害。大招不吸血，冷却 16 秒。",
+      abilityDesc: "在同一次暗涌形态下受击 5 次后解锁。共鸣能量满且冷却就绪时，自动引爆最近敌人周围 5 格，对范围内敌人各造成固定 300 点特殊伤害。大招不吸血，冷却 16 秒。",
       cooldown: 16,
       abyssThreshold: 100,
       abyssScytheDamage: 60,
@@ -256,7 +256,7 @@
       windWaveRadius: 12,
       windWaveSpeed: 15,
       windWaveStun: 1,
-      ability: "涤罪心渊",
+      ability: "天地归心",
       abilityIcon: "风",
       abilityDesc: "蓄力 3 秒后释放以 15 格/秒移动、半径 12 格的穿透风波（特殊伤害）；生命高于 300 且拥有护盾时，消耗 150 生命并增加 300 护盾，随后清空全部护盾并按其当前盾量转化为伤害，否则获得 400 点护盾。冷却 30 秒。",
       cooldown: 30
@@ -667,9 +667,9 @@
       },
       ultimateType: "aemeath",
       ultimateCooldown: 0,
-      ability: "隧者大剑",
+      ability: "拉海洛大剑",
       abilityIcon: "翼",
-      abilityDesc: "人形阵亡 5 秒后原地复活为机兵，继承过载格数。机兵同步率满 100 时锁定获取。蓄力 2 秒后在场地中央生成光圈，0.7 秒后隧者大剑落地。每回合各限一次。",
+      abilityDesc: "人形阵亡 5 秒后原地复活为机兵，继承过载格数。机兵同步率满 100 时锁定获取。蓄力 2 秒后召唤拉海洛，在场地中央生成光圈，0.7 秒后大剑落地。每回合各限一次。",
       cooldown: 0
     }
   ];
@@ -866,20 +866,20 @@
         "弧斩外缘留下印迹。2 秒后沿印迹升起光墙，五档过载伤害为 5、10、20、35、60。",
         "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚，分别瞄准随机方向。全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
         "每束激光的五档过载伤害为 45、60、80、105、140。命中获得 15 点同步率，满过载时获得 25 点。",
-        "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后，在场地中央生成半径 10 格的光圈。0.7 秒后隧者大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
+        "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后召唤拉海洛，在场地中央生成半径 10 格的光圈。0.7 秒后大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
       ]
     },
     "kakarot-test": {
       role: "近战爆发 / 低血强化",
-      range: "直径 5 格，共鸣解放时直径 8 格",
+      range: "直径 5 格，杀戮武装期间直径 8 格",
       interval: "2 秒",
       mechanics: [
         "普攻为 360° 弧形横扫，使用专属乐器武器，造成 30 点伤害。",
-        "普攻命中积累 1 格死告能量；共鸣解放期间积累 2 格。",
+        "普攻命中积累 1 格死告能量；杀戮武装期间积累 2 格。",
         "死告能量满 3 格后倒计时 2 秒，瞬身至敌人附近并造成 150 点特殊伤害。",
-        "生命低于 600 且冷却就绪时自动开启 6 秒共鸣解放。",
-        "共鸣解放期间移速从 8 格/秒提升至 16 格/秒，能量获取效率翻倍，期间横扫伤害属于特殊伤害。",
-        "共鸣解放冷却为 18 秒；结束后生命仍低于 600 会再次自动开启。"
+        "生命低于 600 且冷却就绪时自动开启杀戮武装，持续 6 秒。",
+        "杀戮武装期间移速从 8 格/秒提升至 16 格/秒，能量获取效率翻倍，期间横扫伤害属于特殊伤害。",
+        "杀戮武装冷却为 18 秒；结束后生命仍低于 600 会再次自动开启。"
       ]
     },
     "anko-test": {
@@ -891,7 +891,7 @@
         "白咩是独立单位，不可被索敌，拥有自己的位置、移动和攻击计时。",
         "白咩每 3 秒发射火球，命中或触边后造成 30 点伤害，并在半径 5 格的圆形范围爆炸。",
         "爆炸留下半径 5 格的圆形爆炎弹坑，持续 4 秒，每 0.5 秒造成 10 点伤害。",
-        "安可生命低于 400 时永久切换为羊角形态。",
+        "安可生命低于 400 时自动开启黑咩大暴走，永久切换为羊角形态。",
         "羊角形态下，敌人进入半径 2 格索敌范围后召唤黑咩；前摇 0.3 秒，可移动躲避。",
         "黑咩砸地会对半径 4 格内的所有敌人造成 260 点伤害，冷却 1 秒。",
         "白咩火球、爆炎弹坑与黑咩砸击均属于特殊伤害。"
@@ -916,15 +916,15 @@
     "02": {
       role: "近战突刺 / 双形态爆发",
       range: "突刺半径 2 格；镰刀横扫半径 3 格；湮灭万律半径 5 格",
-      interval: "常态 1 秒 / 镰刀形态 1 秒 / 共鸣解放 16 秒",
+      interval: "常态 1 秒 / 暗涌形态 1 秒 / 共鸣解放 16 秒",
       mechanics: [
         "生命 1000、移动速度 8 格/秒；普通前刺造成 30 点伤害，冷却 1 秒，判定半径 2 格。",
-        "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入恐怖镰刀人形态。",
-        "只有恐怖镰刀人形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
-        "恐怖镰刀人形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
+        "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入暗涌形态。",
+        "只有暗涌形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
+        "暗涌形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
         "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 60 点伤害并恢复 10 点暗涌，冷却 1 秒。",
-        "恐怖镰刀人形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
-        "在同一次恐怖镰刀人形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
+        "暗涌形态下，除大招外的伤害可按实际扣除生命的 50% 为自身回血。",
+        "在同一次暗涌形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
         "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。大招不吸血。",
         "湮灭万律冷却 16 秒。"
       ]
@@ -950,7 +950,7 @@
     "03": {
       role: "风属性肉盾 / 牵引控场",
       range: "风场半径 8 格；风波半径 12 格",
-      interval: "风场 8 秒 / 共鸣解放 30 秒",
+      interval: "风场 8 秒 / 天地归心 30 秒",
       mechanics: [
         "生命 1200，开局没有护盾；后续获得的护盾优先吸收伤害，破碎后淡绿色风屏障消失。",
         "自身不进行普通攻击。",
@@ -958,12 +958,12 @@
         "风场以 6 格/秒牵引敌人向中心移动，敌人可用自身移速向外对抗。",
         "风场结束时爆炸，对仍处于范围内的敌人造成 50 点特殊伤害。",
         "爆炸时若鉴心仍站在自己的风场内，获得 60 点护盾。",
-        "共鸣解放需要原地蓄力 3 秒，期间不能移动，但仍会正常受到伤害。",
+        "天地归心需要原地蓄力 3 秒，期间不能移动，但仍会正常受到伤害。",
         "生命高于 300 且拥有护盾时：消耗 150 生命并增加 300 护盾，随后清空全部护盾。",
         "清空护盾后向最近敌人发出可穿透、半径 12 格、速度 15 格/秒的弧形风波。",
         "风波造成等同于实际清空护盾值的特殊伤害，并将命中敌人沿风波方向击退到墙边，眩晕 1 秒。",
         "不满足护盾与生命条件时：不消耗生命，蓄力结束后获得 400 点护盾。",
-        "共鸣解放冷却固定为 30 秒。"
+        "天地归心冷却固定为 30 秒。"
       ]
     },
     "06": {
@@ -1048,10 +1048,10 @@
         "生命 1050、移动速度 6 格/秒。",
         "每 2 秒召唤 6 枚红色环形飞轮，原地悬停 0.2 秒后以 20 格/秒追踪最近敌人；每枚命中造成 5 点伤害，且最多在场 2 秒。",
         "每 7 秒从绿、蓝、红三种场地效果中随机释放一种。",
-        "绿色·细竹：5 柄细竹作为固定障碍生成在施放位置，不跟随心团子移动；敌方单位撞到后改变移动方向并受到 15 点特殊伤害，该细竹随后损毁。",
-        "蓝色·纵线：记录自身施放时的纵向轴线，持续 5 秒；每秒在上边界生成一个半径 2 格的蓝色障碍，以 12 格/秒向下移动。",
+        "绿色·翠竹环心：5 柄细竹作为固定障碍生成在施放位置，不跟随心团子移动；敌方单位撞到后改变移动方向并受到 15 点特殊伤害，该细竹随后损毁。",
+        "蓝色·机枢天降：记录自身施放时的纵向轴线，持续 5 秒；每秒在上边界生成一个半径 2 格的蓝色障碍，以 12 格/秒向下移动。",
         "敌方单位撞击蓝色障碍时改变移动方向并受到 10 点特殊伤害，障碍不会因碰撞消失；心团子自身无视蓝色障碍。",
-        "红色·天灯：在边界随机生成无实体天灯，以 6 格/秒绕当前有效地图边缘移动，绕完一整圈后消失。",
+        "红色·踏月归心：在边界随机生成无实体天灯，以 6 格/秒绕当前有效地图边缘移动，绕完一整圈后消失。",
         "天灯的半径 8 格领域内，敌方单位移速降低 25%，并每 1 秒受到 15 点特殊伤害。",
         "共鸣解放「心界分界」会保留已有场地技能，立即重置随机技能冷却，并在 1 秒后生成贯穿上下边界的纵向屏障。",
         "屏障生成时，所有团子、坎特蕾拉水母与白咩等场上实体单位会被随机传送至屏障左侧；右侧区域显示禁止进入的虚线封锁特效。",
@@ -1367,6 +1367,9 @@
     intro: "出场", ultimate: "共鸣解放", deathSentence: "死告",
     brantAnchor: "大船锚", death: "战败", victory: "胜利"
   };
+  function liberationLabel(template) {
+    return ["kakarot-test", "anko-test", "03"].includes(template.id) ? template.ability : voiceSequenceLabels.ultimate;
+  }
   const voiceTriggerTimes = new Map();
   const VOICE_REPEAT_COOLDOWN_MS = 3000;
   const REPLAY_LIMIT = 3;
@@ -1855,20 +1858,20 @@
     }
     if (fighter.transformThreshold) {
       dom.abilityKey.textContent = "被动";
-      dom.abilityLabel.textContent = "低血变身";
-      dom.abilityButton.title = "安可生命低于 400 时自动变身";
+      dom.abilityLabel.textContent = fighter.ability;
+      dom.abilityButton.title = `生命低于 400 时自动开启${fighter.ability}，进入羊角形态`;
       return;
     }
     if (fighter.id === "aemeath") {
       dom.abilityKey.textContent = "AUTO";
       dom.abilityLabel.textContent = fighter.ability;
-      dom.abilityButton.title = "人形阵亡后自动复活。机兵同步率满 100 后蓄力，在场地中央召唤隧者大剑。";
+      dom.abilityButton.title = "人形阵亡后自动复活。机兵同步率满 100 后蓄力，召唤拉海洛挥剑砸向场地中央。";
       return;
     }
     if (fighter.id === "03") {
       dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
-      dom.abilityLabel.textContent = "风障蓄力";
-      dom.abilityButton.title = "共鸣能量满后蓄力 3 秒并释放涤罪心渊";
+      dom.abilityLabel.textContent = fighter.ability;
+      dom.abilityButton.title = `共鸣能量满后蓄力 3 秒并释放${fighter.ability}`;
       return;
     }
     if (fighter.id === "06") {
@@ -1909,8 +1912,8 @@
     }
     if (fighter.ultimateType === "autoThreshold") {
       dom.abilityKey.textContent = "AUTO";
-      dom.abilityLabel.textContent = "低血共鸣";
-      dom.abilityButton.title = "生命低于 600 且冷却就绪时自动开启";
+      dom.abilityLabel.textContent = fighter.ability;
+      dom.abilityButton.title = `生命低于 600 且冷却就绪时自动开启${fighter.ability}`;
       return;
     }
     // 这里可能收到战斗实例，也可能收到角色模板（角色面板），两者都要能安全取值。
@@ -2246,7 +2249,7 @@
       activeVoiceEntry = entry;
       voiceEntryStartedAt = visualTime;
       voiceFocusFighter = entry.focus === false ? null : entry.fighter;
-      const label = voiceSequenceLabels[entry.type] || "语音";
+      const label = entry.type === "ultimate" ? liberationLabel(entry.fighter.template) : (voiceSequenceLabels[entry.type] || "语音");
       dom.battleStatus.textContent = `${label} · ${entry.fighter.template.name}`;
       announce(`${entry.fighter.template.name} · ${label}`, entry.fighter.template.color, 1);
       // Let the game draw the voice cut-in before requesting the battle clips.
@@ -3318,8 +3321,8 @@
       fighter.flash = 1;
       effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 760, life: 0.7, maxLife: 0.7, color: "#6df0e8", width: 10, kakarotFx: "awaken" });
       spawnBurst(fighter.x, fighter.y, "#9ffff3", 40, 310);
-      announce(`${fighter.template.name} · 低血共鸣解放`, "#93fff4", 1.35);
-      addLog(`${fighter.template.name} 生命低于 600，自动开启共鸣解放。`, "ability");
+      announce(`${fighter.template.name} · ${fighter.template.ability}`, "#93fff4", 1.35);
+      addLog(`${fighter.template.name} 生命低于 600，自动开启${fighter.template.ability}。`, "ability");
       playSound("lightning");
     }
     if (
@@ -3364,15 +3367,15 @@
         width: 8
       });
       spawnBurst(fighter.x, fighter.y, "#ff9fc8", 36, 250);
-      announce(`${fighter.template.name} · 羊角觉醒`, "#ff9fc8", 1.4);
-      addLog(`${fighter.template.name} 生命低于 400，长出羊角并解锁黑咩砸击。`, "ability");
+      announce(`${fighter.template.name} · ${fighter.template.ability}`, "#ff9fc8", 1.4);
+      addLog(`${fighter.template.name} 开启${fighter.template.ability}，长出羊角并解锁黑咩砸击。`, "ability");
       playSound("lightning");
     }
     if (fighter.overclock > 0) {
       fighter.overclock = Math.max(0, fighter.overclock - dt);
       if (fighter.overclock === 0) {
-        announce(`${fighter.template.name} 共鸣解放结束`, fighter.template.color, 1.2);
-        addLog(`${fighter.template.name} 的共鸣解放状态结束。`, "system");
+        announce(`${fighter.template.name} · ${fighter.template.ability}结束`, fighter.template.color, 1.2);
+        addLog(`${fighter.template.name} 的${fighter.template.ability}状态结束。`, "system");
       }
     }
     if (fighter.paralyzed > 0) {
@@ -3762,8 +3765,8 @@
     unit.cast = cast;
     holdAemeathMovement(fighter);
     addAemeathFx(fighter, "finish", { ...cast, cast });
-    announce("爱弥斯 · 隧者降临", "#a6fff4", 1.2);
-    addLog("爱弥斯同步率已满，开始召唤隧者大剑。", "ability");
+    announce("爱弥斯 · 拉海洛降临", "#a6fff4", 1.2);
+    addLog("爱弥斯同步率已满，开始召唤拉海洛。", "ability");
     return true;
   }
 
@@ -3862,7 +3865,7 @@
           const lightSword = field.kind === "lightSword";
           const wall = field.kind === "arcWall";
           const deal = lightSword ? applyDamage : applySpecialDamage;
-          const label = lightSword ? "光剑落击" : wall ? "弧线光墙" : "隧者降临";
+          const label = lightSword ? "光剑落击" : wall ? "弧线光墙" : "拉海洛降临";
           for (const target of getDamageableUnits()) {
             if (target.side === field.owner.side || target.hp <= 0) continue;
             const inRange = wall ? touchesAemeathArc(field, target)
@@ -4905,11 +4908,11 @@
         maxLife: 0.7,
         color: "#d8ffca"
       });
-      announce(`${fighter.template.name} · 生命化为风障`, "#e5ffd9", 1);
-      addLog(`${fighter.template.name} 消耗 ${fighter.template.ultimateShieldCost} 生命，将护盾提升至 ${Math.round(fighter.shield)}。`, "ability");
+      announce(`${fighter.template.name} · ${fighter.template.ability} · 化血为盾`, "#e5ffd9", 1);
+      addLog(`${fighter.template.name} 施放${fighter.template.ability}，消耗 ${fighter.template.ultimateShieldCost} 生命，将护盾提升至 ${Math.round(fighter.shield)}。`, "ability");
     } else {
-      announce(`${fighter.template.name} · 风障蓄势`, "#d8ffca", 1);
-      addLog(`${fighter.template.name} 开始蓄力，3 秒后获得 ${fighter.template.alternateShield} 点护盾。`, "ability");
+      announce(`${fighter.template.name} · ${fighter.template.ability} · 凝盾`, "#d8ffca", 1);
+      addLog(`${fighter.template.name} 开始为${fighter.template.ability}蓄力，3 秒后获得 ${fighter.template.alternateShield} 点护盾。`, "ability");
     }
     effects.push({
       type: "windCharge",
@@ -4986,7 +4989,7 @@
       color: "#d8ffca",
       width: 11
     });
-    announce(`${fighter.template.name} · 涤罪心渊`, "#eaffdf", 1.35);
+    announce(`${fighter.template.name} · ${fighter.template.ability}`, "#eaffdf", 1.35);
     addLog(`${fighter.template.name} 清空 ${Math.round(clearedShield)} 点护盾，打出等量 ${Math.round(clearedShield)} 点伤害的弧形风波。`, "ability");
     playSound("wind");
   }
@@ -5074,7 +5077,7 @@
           startWindKnockback(target, wave.angle, wave.stun, wave.speed);
           jianxinVfx.contact(wave, target);
           announce(`${target.template.name} 被风波击退并眩晕`, "#d8ffca", 0.9);
-          addLog(`${target.template.name} 被涤罪心渊击退至墙边，眩晕 1 秒。`, "ability");
+          addLog(`${target.template.name} 被${wave.owner.template.ability}击退至墙边，眩晕 1 秒。`, "ability");
         }
       });
       if (wave.life <= 0) windWaves.splice(i, 1);
@@ -5246,8 +5249,8 @@
     fighter.attackClock = Math.min(fighter.attackClock, 0.25);
     effects.push({ havocFx: "awaken", type: "ring", x: fighter.x, y: fighter.y, radius: 14, growth: 720, life: 0.7, maxLife: 0.7, color: "#b565ff", width: 10 });
     spawnBurst(fighter.x, fighter.y, "#c981ff", 42, 320, "havoc");
-    announce(`${fighter.template.name} · 恐怖镰刀人`, "#d7a4ff", 1.35);
-    addLog(`${fighter.template.name} 暗涌达到 100，进入恐怖镰刀人形态。`, "ability");
+    announce(`${fighter.template.name} · 暗涌形态`, "#d7a4ff", 1.35);
+    addLog(`${fighter.template.name} 暗涌达到 100，进入暗涌形态。`, "ability");
     playSound("timeStop");
     if (fighter === player) updateAbilityControlLabel();
   }
@@ -5260,7 +5263,7 @@
     fighter.abyssEnergy = 0;
     fighter.abyssScytheSwing = 0;
     announce(`${fighter.template.name} · 暗涌耗尽`, "#a88cbc", 1);
-    addLog(`${fighter.template.name} 暗涌耗尽，退出恐怖镰刀人形态。`, "system");
+    addLog(`${fighter.template.name} 暗涌耗尽，退出暗涌形态。`, "system");
     if (fighter === player) updateAbilityControlLabel();
   }
 
@@ -6816,17 +6819,17 @@
     if (type === "green") {
       spawnHeartBamboos(owner);
       announce(`${owner.template.name} · 翠竹环心`, "#9ee38a", 1);
-      addLog(`${owner.template.name} 在施放点周围布下 ${owner.template.heartBambooCount} 柄固定的细竹。`, "ability");
+      addLog(`${owner.template.name} 施展翠竹环心，在施放点周围布下 ${owner.template.heartBambooCount} 柄固定的细竹。`, "ability");
       playSound("windup");
     } else if (type === "blue") {
       startHeartBlueLine(owner);
-      announce(`${owner.template.name} · 纵线降临`, "#75bfff", 1);
-      addLog(`${owner.template.name} 锁定当前纵线，半径 ${owner.template.heartBlueRadius} 格的蓝色机关开始下落。`, "ability");
+      announce(`${owner.template.name} · 机枢天降`, "#75bfff", 1);
+      addLog(`${owner.template.name} 施展机枢天降，锁定当前纵线，半径 ${owner.template.heartBlueRadius} 格的蓝色机关开始下落。`, "ability");
       playSound("timeStop");
     } else {
       spawnHeartLantern(owner);
-      announce(`${owner.template.name} · 赤灯巡界`, "#ff8e8e", 1);
-      addLog(`${owner.template.name} 在边界放出一盏绕场移动的天灯。`, "ability");
+      announce(`${owner.template.name} · 踏月归心`, "#ff8e8e", 1);
+      addLog(`${owner.template.name} 施展踏月归心，在边界放出一盏绕场移动的天灯。`, "ability");
       playSound("fire");
     }
     owner.skillClock = getHeartSkillCooldown(owner);
@@ -7010,7 +7013,7 @@
       ));
       if (!target) continue;
       reflectHeartUnit(target, bamboo.x, bamboo.y, "#8ee17e");
-      applySpecialDamage(target, bamboo.owner.template.heartBambooDamage, bamboo.owner, "心竹", {
+      applySpecialDamage(target, bamboo.owner.template.heartBambooDamage, bamboo.owner, "翠竹环心", {
         hitContact: { x: target.x, y: target.y },
         color: "#8ee17e",
         noEnergy: true,
@@ -7044,7 +7047,7 @@
         obstacle.hitCooldowns.set(unit, 1);
         const contact = { x: unit.x, y: unit.y };
         reflectHeartUnit(unit, obstacle.x, obstacle.y, "#75bfff");
-        applySpecialDamage(unit, obstacle.owner.template.heartBlueDamage, obstacle.owner, "心界障碍", {
+        applySpecialDamage(unit, obstacle.owner.template.heartBlueDamage, obstacle.owner, "机枢天降", {
           hitContact: contact,
           color: "#75bfff",
           noEnergy: true,
@@ -7076,7 +7079,7 @@
         if ((lantern.damageCooldowns.get(unit) || 0) > 0) return;
         lantern.damageCooldowns.set(unit, lantern.owner.template.heartLanternTick);
         const contact = { x: unit.x, y: unit.y };
-        applySpecialDamage(unit, lantern.owner.template.heartLanternDamage, lantern.owner, "赤灯灼心", {
+        applySpecialDamage(unit, lantern.owner.template.heartLanternDamage, lantern.owner, "踏月归心", {
           hitContact: contact,
           color: "#ff8d8d",
           noEnergy: true,
@@ -8118,7 +8121,7 @@
     let totalDamage = 0;
     for (const target of targets) {
       if (state !== "playing") break;
-      totalDamage += strikeDamage(target, damage, fighter, overclocked ? "共鸣横扫" : empowered ? "回旋斩" : "横扫", {
+      totalDamage += strikeDamage(target, damage, fighter, overclocked ? `${fighter.template.ability}·横扫` : empowered ? "回旋斩" : "横扫", {
         color: fighter.template.color,
         melee: true
       }) || 0;
@@ -8128,7 +8131,7 @@
       gainKakarotSpecialEnergy(fighter, opponent);
     }
     if (isAero && totalDamage > 0) addAeroWind(fighter, fighter.template.aeroWindOnHit);
-    addLog(`${fighter.template.name} ${overclocked ? "共鸣解放" : empowered ? "强化" : ""}横扫半径 ${rangeCells} 格区域！`, "ability");
+    addLog(`${fighter.template.name} ${overclocked ? fighter.template.ability : empowered ? "强化" : ""}横扫半径 ${rangeCells} 格区域！`, "ability");
     playSound("sword");
   }
 
@@ -9559,12 +9562,12 @@
     const pilot = fighter.aemeath;
     if (pilot.form === "down") return `复活倒计时 ${pilot.reviveRemaining.toFixed(1)}s`;
     if (pilot.form === "human") return "人形";
-    if (pilot.cast?.type === "finish") return "隧者大剑 · 蓄力";
-    if (aemeathGroundAttacks.some(zone => zone.owner === fighter && zone.kind === "centralSword" && !zone.landed)) return "隧者大剑 · 即将落地";
+    if (pilot.cast?.type === "finish") return "拉海洛大剑 · 蓄力";
+    if (aemeathGroundAttacks.some(zone => zone.owner === fighter && zone.kind === "centralSword" && !zone.landed)) return "拉海洛大剑 · 即将落地";
     if (pilot.cast?.type === "wings") return "机兵 · 施展光翼";
     if (pilot.brake > 0) return `机兵 · 靠墙停滞 ${pilot.brake.toFixed(1)}s`;
     if (pilot.finisherUsed) return "机兵 · 限定技已用";
-    return pilot.sync >= 100 ? "隧者大剑就绪" : "机兵";
+    return pilot.sync >= 100 ? "拉海洛大剑就绪" : "机兵";
   }
 
   function updateHudPortrait(element, template, image, down = false) {
@@ -9646,10 +9649,10 @@
     if (isCantarellaFeared(fighter)) return "恐惧";
     if (timeStopOwner === fighter && timeStopTimer > 0) return "时停";
     if (fighter.knockback) return "击飞";
-    if (fighter.charge) return "蓄力";
+    if (fighter.charge) return `${fighter.template.ability}蓄力`;
     if (fighter.stunned > 0) return "眩晕";
     if (fighter.aemeath) return aemeathActionText(fighter);
-    if (fighter.abyssForm) return "镰刀";
+    if (fighter.abyssForm) return "暗涌形态";
     if (fighter.template.id === "06" && hasVerinaVine(fighter)) return `藤 · Lv.${fighter.verinaHealLevel}`;
     if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return "落锚定身";
     if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) return "空中";
@@ -9665,8 +9668,8 @@
     if (fighter.template.id === "09" && fighter.heartBarrierPending) return `分界 ${fighter.heartBarrierWindup.toFixed(1)}s`;
     if (fighter.template.id === "09" && heartBarriers.some((item) => item.owner === fighter)) return "心界屏障";
     if (fighter.template.id === "09") return `随机技能 ${fighter.skillClock.toFixed(1)}s`;
-    if (fighter.overclock > 0) return "解放";
-    if (fighter.horned) return "羊角";
+    if (fighter.overclock > 0) return fighter.template.ability;
+    if (fighter.horned) return fighter.template.ability;
     return "";
   }
 
@@ -9854,7 +9857,7 @@
       } else if (isCantarellaFeared(player)) {
         status = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
       } else if (player.charge) {
-        status = `风障蓄力 ${player.charge.timer.toFixed(1)}s`;
+        status = `${player.template.ability}蓄力 ${player.charge.timer.toFixed(1)}s`;
       } else if (player.knockback) {
         status = "被风波击退";
       } else if (player.stunned > 0) {
@@ -9866,11 +9869,11 @@
       } else if (timeStopOwner === enemy && timeStopTimer > 0) {
         status = `对手时停 ${timeStopTimer.toFixed(1)}s`;
       } else if (player.overclock > 0) {
-        status = `共鸣解放 ${player.overclock.toFixed(1)}s`;
+        status = `${player.template.ability} ${player.overclock.toFixed(1)}s`;
       } else if (player.aemeath) {
         status = aemeathActionText(player);
       } else if (player.abyssForm) {
-        status = `恐怖镰刀人 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
+        status = `暗涌形态 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
       } else if (player.template.id === "06" && player.hp < 160) {
         status = "生命低于 160 · 生命庭院锁定";
       } else if (player.template.id === "06" && hasVerinaVine(player)) {
@@ -9914,17 +9917,17 @@
         const bambooCount = heartBamboos.filter((item) => item.owner === player).length;
         const blueCount = heartBlueLines.filter((item) => item.owner === player).length;
         const lanternCount = heartLanterns.filter((item) => item.owner === player).length;
-        status = `心阵竹${bambooCount} · 纵线${blueCount} · 赤灯${lanternCount} · 技能 ${player.skillClock.toFixed(1)}s`;
+        status = `细竹${bambooCount} · 纵线${blueCount} · 天灯${lanternCount} · 技能 ${player.skillClock.toFixed(1)}s`;
       } else if (player.template.id === "01") {
         status = `时序 ${Math.round(player.specialEnergy)}/3 · 普攻范围 +${player.wandererRangeBonus.toFixed(1)} · 伤害 +${player.wandererDamageBonus}`;
       } else if (player.timeForceTimer > 0) {
         status = `时序加速 ${player.timeForceTimer.toFixed(1)}s`;
       } else if (player.horned) {
-        status = "羊角形态 · 黑咩待命";
+        status = `${player.template.ability} · 黑咩待命`;
       } else if (player.paralyzed > 0) {
         status = `麻痹 ${player.paralyzed.toFixed(1)}s`;
       } else if (enemy.overclock > 0) {
-        status = `对手共鸣解放 ${enemy.overclock.toFixed(1)}s`;
+        status = `对手${enemy.template.ability} ${enemy.overclock.toFixed(1)}s`;
       } else if (enemy.paralyzed > 0) {
         status = `对手麻痹 ${enemy.paralyzed.toFixed(1)}s`;
       } else if (!player.inContact) {
@@ -10184,16 +10187,16 @@
       return `过载 ${pilot.tier}/4 · 同步率 ${Math.round(pilot.sync)}%`;
     }
     if (id === "kakarot-test") {
-      return `死告 ${Math.round(fighter.specialEnergy)}/3${fighter.overclock > 0 ? ` · 超频 ${fighter.overclock.toFixed(1)}s` : ""}`;
+      return `死告 ${Math.round(fighter.specialEnergy)}/3${fighter.overclock > 0 ? ` · ${fighter.template.ability} ${fighter.overclock.toFixed(1)}s` : ""}`;
     }
     if (id === "anko-test") return `形态 ${fighter.horned ? "羊角" : "常态"} · 黑咩${fighter.horned ? "就绪" : "待命"}`;
     if (id === "01") {
       return `时序 ${Math.round(fighter.specialEnergy)}/3 · 范围 +${fighter.wandererRangeBonus.toFixed(1)} · 伤害 +${fighter.wandererDamageBonus}`;
     }
-    if (id === "02") return `暗涌 ${Math.round(fighter.abyssEnergy)}/100${fighter.abyssForm ? " · 镰刀人" : ""}`;
+    if (id === "02") return `暗涌 ${Math.round(fighter.abyssEnergy)}/100${fighter.abyssForm ? " · 暗涌形态" : ""}`;
     if (id === "03") {
       const field = windFields.find((item) => item.owner === fighter);
-      const windText = fighter.charge ? `蓄力 ${fighter.charge.timer.toFixed(1)}s` : field ? `风场 ${field.life.toFixed(1)}s` : "风场待机";
+      const windText = fighter.charge ? `${fighter.template.ability}蓄力 ${fighter.charge.timer.toFixed(1)}s` : field ? `风场 ${field.life.toFixed(1)}s` : "风场待机";
       return `${windText} · 护盾 ${Math.round(fighter.shield)}`;
     }
     if (id === "04") {
@@ -10243,9 +10246,9 @@
     const states = [];
     if (fighter.aemeath) states.push(aemeathActionText(fighter));
     if (fighter.shield > 0) states.push("护盾");
-    if (fighter.overclock > 0) states.push("超频");
-    if (fighter.horned) states.push("羊角");
-    if (fighter.abyssForm) states.push("镰刀人");
+    if (fighter.overclock > 0) states.push(fighter.template.ability);
+    if (fighter.horned) states.push(fighter.template.ability);
+    if (fighter.abyssForm) states.push("暗涌形态");
     if (fighter.brantAirborneTimer > 0) states.push("空中");
     if (fighter.brantBigAnchorLock) states.push("落锚定身");
     if (fighter.cantarellaMirageTimer > 0) states.push("蜃境");
@@ -10262,7 +10265,7 @@
     if (fighter.aeroDashTimer > 0) states.push(fighter.aeroUltimateTimer > 0 ? "无相突进" : "风迹突进");
     if (fighter.heartBarrierPending) states.push("分界蓄势");
     if (heartBarriers.some((item) => item.owner === fighter)) states.push("心界屏障");
-    if (fighter.heartLanternSlowTimer > 0) states.push("赤灯减速");
+    if (fighter.heartLanternSlowTimer > 0) states.push("踏月归心减速");
     return states.join(" · ") || "战斗中";
   }
 
@@ -14020,10 +14023,10 @@
         if (u.y + y < BOUNDARY + 8) {
           y = r + 12 + (otherBadge && u.y - u.r - 26 < BOUNDARY ? 19 : 0);
         }
-        const x = clamp(u.x, BOUNDARY + 34, far - 34) - u.x;
-        replayRoundedRect(ctx,x-34,y-7,68,14,7);fill("#39101eee");line("#ff947f",0.85);
+        const x = clamp(u.x, BOUNDARY + 43, far - 43) - u.x;
+        replayRoundedRect(ctx,x-43,y-7,86,14,7);fill("#39101eee");line("#ff947f",0.85);
         ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="800 9px sans-serif";
-        ctx.fillStyle="#ffe7b3";ctx.fillText("赤灯减速 "+Math.round(100*u.heartLanternSlow)+"%",x,y);
+        ctx.fillStyle="#ffe7b3";ctx.fillText("踏月归心 减速"+Math.round(100*u.heartLanternSlow)+"%",x,y);
       }
       ctx.restore();
     }
@@ -19978,7 +19981,7 @@
       dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
       setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : "普攻");
       setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : "技能");
-      setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "隧者大剑" : "阵亡复活") : "共鸣解放");
+      setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "拉海洛大剑" : "阵亡复活") : liberationLabel(player.template));
     }
     const stateText = replayFighterStatus(player);
     dom.showcaseTrainingReadout.textContent = `木桩累计承伤 ${Math.round(showcaseTrainingDamage).toLocaleString("zh-CN")} · ${replaySpecialReadout(player)} · ${stateText}`;
@@ -20229,7 +20232,7 @@
       case "02":
         enterAbyssForm(player);
         player.abyssEnergy = 100;
-        description = "暗涌拉满，切换为恐怖镰刀人形态。";
+        description = "暗涌拉满，切换为暗涌形态。";
         break;
       case "03":
         spawnWindField(player);
@@ -20262,7 +20265,7 @@
         break;
       case "09":
         triggerHeartSkill(player);
-        description = "随机释放一种心阵场地效果：细竹、纵线或赤灯。";
+        description = "随机释放一种心阵场地效果：翠竹环心、机枢天降或踏月归心。";
         break;
       case "10":
         if (!player.conductive.hook) {
@@ -20301,7 +20304,7 @@
     player.vortexLockTimer = 0;
     player.abilityCooldown = 0;
     player.ultimateCooldown = 0;
-    let description = `正在演示${player.template.name}的共鸣解放。`;
+    let description = `正在演示${player.template.name}的${liberationLabel(player.template)}。`;
     if (player.aemeath) {
       const pilot = player.aemeath;
       if (pilot.form === "down") return;
@@ -20312,15 +20315,15 @@
         if (pilot.cast || pilot.finisherUsed) return;
         pilot.sync = 100;
         if (!beginAemeathUltimate(player)) return;
-        description = "训练场已补满同步率。2 秒后场地中央出现光圈，再过 0.7 秒隧者大剑落地。";
+        description = "训练场已补满同步率。2 秒后场地中央出现光圈，再过 0.7 秒拉海洛大剑落地。";
       }
     } else if (player.template.id === "kakarot-test") {
       player.overclock = 0;
       player.hp = Math.min(player.hp, player.template.ultimateThreshold - 1);
-      description = "生命压低至阈值，低血共鸣将在下一帧自动开启。";
+      description = `生命压低至阈值，${player.template.ability}将在下一帧自动开启。`;
     } else if (player.template.id === "anko-test") {
       player.hp = Math.min(player.hp, player.template.transformThreshold - 1);
-      description = "生命压低至阈值，安可正在触发羊角觉醒。";
+      description = `生命压低至阈值，安可正在开启${player.template.ability}。`;
     } else {
       if (player.template.id === "02") {
         positionShowcaseTrainingTarget(3.8);
@@ -21287,7 +21290,7 @@
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;
-    script.src = "assets/aemeath/fx.js?v=31f770f2ca27";
+    script.src = "assets/aemeath/fx.js?v=4e803777bfc2";
     script.onload = () => { if (manualPaused) draw(); };
     script.onerror = () => { script.remove(); aemeathVisualScript = null; };
     document.head.append(script);
