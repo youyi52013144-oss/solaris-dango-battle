@@ -10,7 +10,6 @@
   const DEFAULT_ROUND_SECONDS = 300;
   const WINNING_SCORE = 2;
   const PARALYSIS_DURATION = 10;
-  const CANTARELLA_POISON_DECAY_INTERVAL = 4;
   // 同一目标脱离时间乱流后的免疫时长。
   const VORTEX_IMMUNITY_SECONDS = 14;
   const DAMAGE_CATEGORIES = Object.freeze({
@@ -383,9 +382,6 @@
       cauldronReleaseRange: 4,
       jellyDeathsToUnlock: 5,
       mirageJellyCount: 3,
-      poisonThreshold: 15,
-      fearDuration: 10,
-      fearSelfHitChance: 0.25,
       ultimateType: "cantarellaMirage",
       ultimateDuration: 8,
       ultimateCooldown: 18,
@@ -1009,8 +1005,6 @@
         "心界分界会将炉移到左半场。左侧放不下的炉会暂时封锁，屏障解除后继续工作。",
         "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
-        "雨伞每段命中、水母普攻每次命中，各施加 1 层恐惧。层数每 4 秒自然减少 1 层，叠满 15 层时清空并触发恐惧。",
-        "恐惧持续 10 秒。期间目标会不规则移动，无法使用技能和共鸣解放，每次普攻有 25% 的概率打中自己。",
         "每只水母死亡时为坎特蕾拉恢复 10 点生命，并累计蜃境解锁进度。",
         "累计死亡 5 只己方水母后解锁蜃境迷梦。共鸣能量满时可以释放，开启时立即在身边召唤 3 只水母。",
         "蜃境持续 8 秒，使场上所有单位与期间后续召唤的水母移速降至 20%，敌方单位获得迷梦。",
@@ -1510,8 +1504,6 @@
       cantarellaMirageOwner: null,
       cantarellaSlowTimer: 0,
       cantarellaDreamed: false,
-      cantarellaPoisonStacks: 0,
-      cantarellaFear: null,
       jinhsiAttackCount: 0,
       jinhsiEmpowered: false,
       jinhsiUltimateUnlocked: false,
@@ -2783,7 +2775,7 @@
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp <= 0 || fighter.jinhsiAirborne) return;
       const opponent = nearestOpponent(fighter);
-      if (opponent || reviving.length || fighter.template.id === "08" || isCantarellaFeared(fighter)) updateFighter(fighter, opponent, dt, false);
+      if (opponent || reviving.length || fighter.template.id === "08") updateFighter(fighter, opponent, dt, false);
     });
     updateAemeathGroundAttacks(dt);
     getActiveFighters().forEach((fighter) => {
@@ -2952,35 +2944,14 @@
 
   function updateFighter(fighter, opponent, dt, isPlayer) {
     if (fighter.aemeath?.wallContacts) fighter.aemeath.wallContacts &= aemeathWallContacts(fighter);
-    if (fighter.aemeath && (fighter.aemeath.cast || fighter.aemeath.hold)
-      && (fighter.knockback || (isCantarellaFeared(fighter)
-        && (fighter.aemeath.hold || fighter.aemeath.cast?.type === "wings" || fighter.aemeath.cast?.type === "finish")))) {
+    if (fighter.knockback && fighter.aemeath && (fighter.aemeath.cast || fighter.aemeath.hold)) {
       const unit = fighter.aemeath;
       if (unit.cast) unit.cast.cancelled = true;
       if (unit.wingVolley) unit.wingVolley.cancelled = true;
       unit.wingVolley = null;
       unit.cast = null;
       unit.brake = 0;
-      if (unit.hold && fighter.cantarellaFear) {
-        fighter.cantarellaFear.resumeVx = unit.hold.vx;
-        fighter.cantarellaFear.resumeVy = unit.hold.vy;
-      }
       unit.hold = null;
-    }
-    if (isCantarellaFeared(fighter) && fighter.knockback && fighter.vortexLockTimer <= 0) {
-      updateCantarellaFear(fighter, dt);
-    } else if (isCantarellaFeared(fighter)) {
-      if (fighter.vortexLockTimer <= 0) {
-        updateCantarellaFear(fighter, dt, getEffectiveMoveSpeed(fighter));
-        fighter.attackClock = Math.max(0, fighter.attackClock - dt * getActionSpeed(fighter));
-        fighter.abilityCooldown = Math.max(0, fighter.abilityCooldown - dt);
-        fighter.weaponSwing = Math.max(0, fighter.weaponSwing - dt);
-        fighter.thrustTime = Math.max(0, fighter.thrustTime - dt);
-        fighter.abyssScytheSwing = Math.max(0, fighter.abyssScytheSwing - dt);
-        fighter.sigrikaPunchSwing = Math.max(0, fighter.sigrikaPunchSwing - dt);
-        fighter.flash = Math.max(0, fighter.flash - dt * 5.5);
-      }
-      return;
     }
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") {
       fighter.vx = 0;
@@ -3181,8 +3152,6 @@
 
   function updateStatuses(fighter, dt) {
     if (fighter.aemeath && fighter.hp > 0) updateAemeathState(fighter, dt);
-    updateCantarellaPoisonDecay(fighter, dt);
-    const canUseSkills = !isCantarellaFeared(fighter);
     fighter.freeze = Math.max(0, fighter.freeze - dt);
     fighter.stunned = Math.max(0, fighter.stunned - dt);
     fighter.frenzy = Math.max(0, fighter.frenzy - dt);
@@ -3222,7 +3191,6 @@
       fighter.template.id === "07"
       && fighter.hp > 0
       && fighter.jinhsiSkillUnlocked
-      && canUseSkills
       && fighter.jinhsiUltimatePhase === "idle"
       && fighter.stunned <= 0
       && fighter.freeze <= 0
@@ -3231,22 +3199,22 @@
       beginJinhsiSkill(fighter);
     }
     if (fighter.template.id === "08") updateWandererAeroState(fighter, dt);
-    if (fighter.conductive && canUseSkills) updateConductiveState(fighter, dt);
+    if (fighter.conductive) updateConductiveState(fighter, dt);
     fighter.ultimateCooldown = Math.max(0, fighter.ultimateCooldown - dt);
     if (fighter.template.id === "03" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (fighter.skillClock === 0 && canUseSkills) {
+      if (fighter.skillClock === 0) {
         spawnWindField(fighter);
         fighter.skillClock = fighter.template.skillCooldown;
       }
-      if (fighter.charge && canUseSkills) {
+      if (fighter.charge) {
         fighter.charge.timer = Math.max(0, fighter.charge.timer - dt);
         if (fighter.charge.timer === 0) resolveJianxinCharge(fighter);
       }
     }
     if (fighter.template.id === "06" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (fighter.skillClock === 0 && canUseSkills) {
+      if (fighter.skillClock === 0) {
         spawnVerinaPlant(fighter, fighter.x, fighter.y, false);
         fighter.skillClock = fighter.template.skillCooldown;
       }
@@ -3255,7 +3223,6 @@
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
       if (
         fighter.skillClock === 0
-        && canUseSkills
         && fighter.heartBarrierWindup <= 0
         && fighter.stunned <= 0
         && fighter.freeze <= 0
@@ -3269,15 +3236,12 @@
       if (fighter.abyssForm) {
         fighter.abyssEnergy = Math.max(0, fighter.abyssEnergy - fighter.template.abyssDrainPerSecond * dt);
         if (fighter.abyssEnergy <= 0) exitAbyssForm(fighter);
-      } else if (canUseSkills && fighter.abyssEnergy >= fighter.template.abyssThreshold) {
-        enterAbyssForm(fighter);
       }
     }
     if (fighter.template.id === "sigrika" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
       if (
         fighter.skillClock === 0
-        && canUseSkills
         && !fighter.sigrikaAirborne
         && fighter.stunned <= 0
         && fighter.freeze <= 0
@@ -3295,7 +3259,7 @@
         }
       }
     }
-    if (canUseSkills && fighter.template.id === "kakarot-test" && fighter.specialEnergy >= 3 && fighter.deathSentenceClock > 0) {
+    if (fighter.template.id === "kakarot-test" && fighter.specialEnergy >= 3 && fighter.deathSentenceClock > 0) {
       fighter.deathSentenceClock = Math.max(0, fighter.deathSentenceClock - dt);
       if (fighter.deathSentenceClock === 0 && fighter.hp > 0 && state === "playing") {
         triggerDeathSentence(fighter, nearestOpponent(fighter));
@@ -3303,7 +3267,6 @@
     }
     if (
       fighter.template.ultimateType === "autoThreshold"
-      && canUseSkills
       && fighter.overclock <= 0
       && fighter.hp > 0
       && fighter.hp < fighter.template.ultimateThreshold
@@ -3339,7 +3302,6 @@
     }
     if (
       fighter.template.transformThreshold
-      && canUseSkills
       && !fighter.horned
       && fighter.hp < fighter.template.transformThreshold
       && !fighter.voiceUltimatePending
@@ -3517,7 +3479,7 @@
 
   function pinBrantBigAnchorFighters() {
     getActiveFighters().forEach((fighter) => {
-      if (!fighter || fighter.template.id !== "04" || !fighter.brantBigAnchorLock || isCantarellaFeared(fighter)) return;
+      if (!fighter || fighter.template.id !== "04" || !fighter.brantBigAnchorLock) return;
       fighter.x = ARENA_SIZE / 2;
       fighter.y = ARENA_SIZE / 2;
       fighter.vx = 0;
@@ -3613,7 +3575,7 @@
   }
 
   function getEffectiveMoveSpeed(fighter) {
-    if (fighter.template.id === "04" && fighter.brantBigAnchorLock && !isCantarellaFeared(fighter)) return 0;
+    if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return 0;
     let baseSpeed = fighter.moveSpeed;
     if (fighter.template.id === "02" && fighter.abyssForm) baseSpeed = fighter.template.abyssFormSpeed * CELL_SIZE;
     let multiplier = fighter.frenzy > 0 ? 1.24 : 1;
@@ -3732,7 +3694,6 @@
     const range = getAttackRangeCells(fighter) * CELL_SIZE;
     if (distance(fighter, target) > range + target.r) return false;
     fighter.attackClock = mech ? fighter.template.aemeath.mechAttackCooldown : fighter.template.attackCooldown;
-    if (takeFearSelfHit(fighter, mech ? fighter.template.aemeath.slashDamage[fighter.aemeath.tier] : fighter.template.attackDamage)) return true;
     const cast = {
       type: mech ? "slash" : "thrust", x: fighter.x, y: fighter.y, age: 0,
       angle: Math.atan2(target.y - fighter.y, target.x - fighter.x), tier: fighter.aemeath.tier
@@ -3744,7 +3705,7 @@
 
   function beginAemeathSkill(fighter) {
     const unit = fighter.aemeath;
-    if (unit.skillClock > 0 || isCantarellaFeared(fighter) || !canBeginAemeathAction(fighter)) return false;
+    if (unit.skillClock > 0 || !canBeginAemeathAction(fighter)) return false;
     if (unit.form === "human") {
       if (unit.tier >= 4) return false;
       unit.tier += 1;
@@ -3767,7 +3728,7 @@
 
   function beginAemeathUltimate(fighter, replacingCast = null) {
     const unit = fighter.aemeath;
-    if (unit.form !== "mech" || unit.finisherUsed || unit.sync < 100 || isCantarellaFeared(fighter) || !canBeginAemeathAction(fighter, replacingCast)) return false;
+    if (unit.form !== "mech" || unit.finisherUsed || unit.sync < 100 || !canBeginAemeathAction(fighter, replacingCast)) return false;
     if (replacingCast?.type === "wings" && replacingCast.fired < replacingCast.ports.length) {
       unit.wingVolley = replacingCast;
     } else if (replacingCast?.type === "slash" && replacingCast.age < 0.24) {
@@ -3904,8 +3865,7 @@
     unit.skillClock = Math.max(0, unit.skillClock - dt);
     if (unit.skillClock < 1e-8) unit.skillClock = 0;
     if (fighter.freeze > 0 || fighter.stunned > 0 || fighter.vortexLockTimer > 0 || fighter.knockback) return;
-    if (isCantarellaFeared(fighter) && unit.cast?.type !== "thrust" && unit.cast?.type !== "slash") return;
-    if (unit.wingVolley && !isCantarellaFeared(fighter)) {
+    if (unit.wingVolley) {
       unit.wingVolley.age += dt;
       fireReadyAemeathWings(fighter, unit.wingVolley);
       if (unit.wingVolley && unit.wingVolley.fired === unit.wingVolley.ports.length) unit.wingVolley = null;
@@ -3929,7 +3889,7 @@
   }
 
   function updateWandererCombatState(fighter, opponent, dt) {
-    if (fighter.knifeCount <= 0 || isCantarellaFeared(fighter)) return;
+    if (fighter.knifeCount <= 0) return;
     fighter.knifeAngle = (fighter.knifeAngle + (Math.PI * 2 / 3) * dt) % (Math.PI * 2);
     fighter.knifeHitLocks = fighter.knifeHitLocks.map((remaining) => Math.max(0, remaining - dt));
     if (state !== "playing") return;
@@ -3989,7 +3949,7 @@
     if (fighter.aeroUltimateTimer > 0) {
       fighter.aeroUltimateTimer = Math.max(0, fighter.aeroUltimateTimer - dt);
       fighter.aeroStrikeClock = Math.max(0, fighter.aeroStrikeClock - dt);
-      if (!isCantarellaFeared(fighter) && fighter.aeroStrikeClock <= 0 && fighter.aeroDashTimer <= 0) {
+      if (fighter.aeroStrikeClock <= 0 && fighter.aeroDashTimer <= 0) {
         startAeroStrike(fighter);
       }
       if (fighter.aeroUltimateTimer <= 1e-8) {
@@ -4004,7 +3964,6 @@
 
     fighter.aeroDashClock = Math.max(0, fighter.aeroDashClock - dt);
     fighter.aeroWindUnlockTimer = Math.max(0, fighter.aeroWindUnlockTimer - dt);
-    if (isCantarellaFeared(fighter)) return;
     if (fighter.aeroAirTimer > 0) {
       fighter.aeroAirTimer = Math.max(0, fighter.aeroAirTimer - dt);
       if (fighter.aeroAirSecondClock > 0) {
@@ -4379,7 +4338,6 @@
     if (distance(fighter, target) <= fighter.template.attackRange * CELL_SIZE + targetHitRadius(target)) {
       combat.weapon = "shield";
       fighter.attackClock = fighter.template.attackCooldown;
-      if (takeFearSelfHit(fighter, fighter.template.attackDamage)) return;
       const dealt = applyDamage(target, fighter.template.attackDamage, fighter, "导电盾击", {
         color: fighter.template.color,
         melee: true
@@ -4394,7 +4352,6 @@
     } else {
       combat.weapon = "bow";
       fighter.attackClock = config.arrowCooldown;
-      if (takeFearSelfHit(fighter, config.arrowDamage)) return;
       fireConductiveArrows(fighter, angle, [-30, 0, 30], config.arrowSpeed);
     }
   }
@@ -5241,7 +5198,7 @@
   }
 
   function gainWandererSpecialEnergy(fighter, opponent) {
-    if (timeStopOwner === fighter || isCantarellaFeared(fighter)) return;
+    if (timeStopOwner === fighter) return;
     const previous = fighter.specialEnergy;
     fighter.specialEnergy = Math.min(3, fighter.specialEnergy + 1);
     const firstPipReached = previous < 1
@@ -5271,7 +5228,7 @@
   function gainAbyssEnergy(fighter, amount) {
     if (fighter.template.id !== "02" || fighter.hp <= 0) return;
     fighter.abyssEnergy = Math.min(fighter.template.abyssThreshold, fighter.abyssEnergy + amount);
-    if (!fighter.abyssForm && !isCantarellaFeared(fighter) && fighter.abyssEnergy >= fighter.template.abyssThreshold) {
+    if (!fighter.abyssForm && fighter.abyssEnergy >= fighter.template.abyssThreshold) {
       enterAbyssForm(fighter);
     }
   }
@@ -5316,10 +5273,6 @@
         fighter.knockback.resumeX = dx;
         fighter.knockback.resumeY = dy;
       }
-      if (fighter.cantarellaFear) {
-        fighter.cantarellaFear.resumeVx = fighter.vx;
-        fighter.cantarellaFear.resumeVy = fighter.vy;
-      }
     }
   }
 
@@ -5345,7 +5298,6 @@
     fighter.abyssScytheSwing = 0.34;
     fighter.thrustAngle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     const conductive = fighter.conductive?.phase === "surge";
-    if (takeFearSelfHit(fighter, fighter.template.abyssScytheDamage + (conductive ? fighter.template.conductive.surgeDamage : 0))) return;
     const havocSweep = fighter.template.id === "02"
       ? { havocFx: "sweep", hitX: opponent.x, hitY: opponent.y }
       : null;
@@ -5630,7 +5582,7 @@
     if (fighter.brantSpecialEnergy > previous) {
       spawnDamageText(fighter.x, fighter.y - fighter.r, `+${amount} 船锚`, "#d7749b", true, false, amount === fighter.template.brantAnchorEnergy ? "anchor" : true);
     }
-    if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax && !isCantarellaFeared(fighter)) {
+    if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax) {
       startBrantAirborne(fighter);
     }
   }
@@ -5703,10 +5655,6 @@
       const resumeSpeed = getEffectiveMoveSpeed(owner);
       owner.vx = (owner.brantBigAnchorResumeX / directionLength) * resumeSpeed;
       owner.vy = (owner.brantBigAnchorResumeY / directionLength) * resumeSpeed;
-      if (owner.cantarellaFear) {
-        owner.cantarellaFear.resumeVx = owner.vx;
-        owner.cantarellaFear.resumeVy = owner.vy;
-      }
     }
     if (!anchor.owner || anchor.owner.hp <= 0) return;
     const radiusX = (isBig ? anchor.owner.template.brantBigRadiusX : anchor.owner.template.brantSmallRadiusX) * CELL_SIZE;
@@ -5752,7 +5700,7 @@
     const brantAirborneDt = dt / Math.max(0.01, gameSpeed);
     const brants = getActiveFighters().filter((fighter) => fighter.template.id === "04" && fighter.hp > 0);
     brants.forEach((fighter) => {
-      if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax && !isCantarellaFeared(fighter)) {
+      if (fighter.brantSpecialEnergy >= fighter.template.brantSpecialMax) {
         startBrantAirborne(fighter);
       }
       if (fighter.brantUltimateTimer > 0) {
@@ -5762,11 +5710,11 @@
         }
       }
       fighter.brantChestClock -= dt;
-      if (fighter.brantChestClock <= 0 && !isCantarellaFeared(fighter)) {
+      if (fighter.brantChestClock <= 0) {
         spawnBrantChest(fighter);
         fighter.brantChestClock = getBrantChestInterval(fighter);
       }
-      if (fighter.brantAirborneTimer > 0 && !isCantarellaFeared(fighter)) {
+      if (fighter.brantAirborneTimer > 0) {
         fighter.brantAirborneTimer = Math.max(0, fighter.brantAirborneTimer - brantAirborneDt);
         if (fighter.brantAirborneTimer === 0) finishBrantAirborne(fighter);
       }
@@ -5778,7 +5726,6 @@
       const owner = chest.owner;
       const picked = owner
         && owner.hp > 0
-        && !isCantarellaFeared(owner)
         && distance(owner, chest) <= chest.r + owner.r * 0.25;
       if (picked && state === "playing") {
         playAttackVoice(owner, "brantChest");
@@ -5877,7 +5824,7 @@
   }
 
   function placeCantarellaCauldron(owner) {
-    if (state !== "playing" || owner.hp <= 0 || isCantarellaFeared(owner)) return;
+    if (state !== "playing" || owner.hp <= 0) return;
     const config = owner.template;
     const radius = config.cauldronRadius * CELL_SIZE;
     const position = findCauldronPosition(radius);
@@ -5954,8 +5901,6 @@
       cantarellaSlowTimer: activeMirage?.cantarellaMirageTimer || 0,
       cantarellaDreamed: Boolean(activeMirage && activeMirage.side !== owner.side),
       cantarellaMirageOwner: activeMirage || null,
-      cantarellaPoisonStacks: 0,
-      cantarellaFear: null,
       heartLanternSlow: 0,
       heartLanternSlowTimer: 0,
       defeated: false,
@@ -5983,81 +5928,10 @@
     spawnBurst(x, y, "#c79cff", 12, 110);
   }
 
-  function isCantarellaFeared(unit) {
-    return Boolean(unit?.cantarellaFear);
-  }
-
-  function fearTurnsAttackInward(unit) {
-    return isCantarellaFeared(unit) && Math.random() < unit.cantarellaFear.owner.template.fearSelfHitChance;
-  }
-
-  function takeFearSelfHit(unit, damage) {
-    if (!fearTurnsAttackInward(unit)) return false;
-    spawnDamageText(unit.x, unit.y - unit.r - 16, "恐惧 · 自击", "#ebafff", true);
-    applyDamage(unit, damage, unit, "恐惧自击", { color: "#de9df5", noEnergy: true });
-    return true;
-  }
-
-  function applyCantarellaPoison(target, owner, stacks) {
-    if (target.isCauldron || target.hp <= 0 || target.side === owner.side || state !== "playing") return;
-    if (!target.cantarellaPoisonStacks) target.cantarellaPoisonDecayIn = CANTARELLA_POISON_DECAY_INTERVAL;
-    target.cantarellaPoisonStacks = (target.cantarellaPoisonStacks || 0) + stacks;
-    if (target.cantarellaPoisonStacks < owner.template.poisonThreshold) return;
-    target.cantarellaPoisonStacks = 0;
-    target.cantarellaPoisonDecayIn = 0;
-    const previous = target.cantarellaFear;
-    target.cantarellaFear = {
-      owner, remaining: owner.template.fearDuration,
-      turnIn: 0,
-      resumeVx: previous?.resumeVx ?? target.vx,
-      resumeVy: previous?.resumeVy ?? target.vy
-    };
-    spawnDamageText(target.x, target.y - target.r, "恐惧", "#ebafff", true);
-    spawnBurst(target.x, target.y, "#ce8dff", 16, 150);
-  }
-
-  function updateCantarellaPoisonDecay(unit, dt) {
-    if (!unit.cantarellaPoisonStacks) return;
-    unit.cantarellaPoisonDecayIn -= dt;
-    while (unit.cantarellaPoisonDecayIn <= 1e-9 && unit.cantarellaPoisonStacks > 0) {
-      unit.cantarellaPoisonStacks -= 1;
-      unit.cantarellaPoisonDecayIn += CANTARELLA_POISON_DECAY_INTERVAL;
-    }
-  }
-
-  function updateCantarellaFear(unit, dt, speed = 0) {
-    const fear = unit.cantarellaFear;
-    if (!fear) return;
-    const elapsed = Math.min(dt, fear.remaining);
-    if (speed > 0 && !(unit.freeze > 0 || unit.stunned > 0)) {
-      fear.turnIn -= elapsed;
-      if (fear.turnIn <= 0) {
-        fear.heading = random(0, Math.PI * 2);
-        fear.turnIn = random(0.18, 0.7);
-      }
-      unit.vx = Math.cos(fear.heading) * speed;
-      unit.vy = Math.sin(fear.heading) * speed;
-      const bounds = timeStopTeleportBounds(unit.r);
-      const x = unit.x + unit.vx * elapsed, y = unit.y + unit.vy * elapsed;
-      unit.x = clamp(x, bounds.minX, bounds.maxX);
-      unit.y = clamp(y, bounds.minY, bounds.maxY);
-      if (unit.x !== x || unit.y !== y) {
-        fear.heading = Math.atan2(unit.y !== y ? -unit.vy : unit.vy, unit.x !== x ? -unit.vx : unit.vx);
-      }
-    }
-    fear.remaining -= elapsed;
-    if (fear.remaining <= 1e-8) {
-      unit.vx = fear.resumeVx;
-      unit.vy = fear.resumeVy;
-      unit.cantarellaFear = null;
-    }
-  }
-
   function performCantarellaJellyAttack(unit, target) {
     const owner = unit.owner;
     if (!owner || !target || target.hp <= 0) return;
     unit.attackClock = owner.template.jellyAttackCooldown;
-    if (takeFearSelfHit(unit, owner.template.jellyAttackDamage)) return;
     unit.attackAngle = Math.atan2(target.y - unit.y, target.x - unit.x);
     const range = owner.template.jellyAttackRange * CELL_SIZE;
     effects.push({
@@ -6091,9 +5965,6 @@
           melee: true,
           noEnergy: true
         });
-        if (dealt > 0 && candidate.hp > 0) {
-          applyCantarellaPoison(candidate, owner, 1);
-        }
         if (dealt > 0) spawnBurst(contact.x, contact.y, "#c38fff", 8, 120);
         else spawnBurst(unit.x, unit.y, "#b2efff", 8, 120);
       });
@@ -6140,7 +6011,6 @@
         continue;
       }
       if (unit.vortexLockTimer > 0) continue;
-      updateCantarellaPoisonDecay(unit, dt);
       unit.flash = Math.max(0, unit.flash - dt * 5);
       unit.stunned = Math.max(0, unit.stunned - dt);
       unit.freeze = Math.max(0, unit.freeze - dt);
@@ -6152,17 +6022,6 @@
       const speed = unit.owner.template.jellySpeed * CELL_SIZE
         * (unit.cantarellaSlowTimer > 0 ? unit.owner.template.mirageSlowMultiplier : 1)
         * (unit.heartLanternSlowTimer > 0 ? 1 - unit.heartLanternSlow : 1);
-      if (isCantarellaFeared(unit) && unit.knockback) {
-        updateCantarellaFear(unit, dt);
-      } else if (isCantarellaFeared(unit)) {
-        updateCantarellaFear(unit, dt, speed);
-        const target = nearestOpponent(unit);
-        if (target && unit.attackClock <= 0 && unit.freeze <= 0 && unit.stunned <= 0
-          && distance(unit, target) <= unit.owner.template.jellyAttackRange * CELL_SIZE) {
-          performCantarellaJellyAttack(unit, target);
-        }
-        continue;
-      }
       if (unit.knockback) {
         const travelTime = Math.min(dt, unit.knockback.timer);
         unit.x = clamp(unit.x + unit.knockback.vx * travelTime, BOUNDARY + unit.r, ARENA_SIZE - BOUNDARY - unit.r);
@@ -6239,7 +6098,6 @@
 
   function launchCantarellaUmbrella(fighter, opponent) {
     fighter.attackClock = fighter.template.attackCooldown;
-    if (takeFearSelfHit(fighter, fighter.template.attackDamage)) return;
     playAttackVoice(fighter);
     const angle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     const speed = fighter.template.umbrellaSpeed * CELL_SIZE;
@@ -6315,7 +6173,6 @@
           ranged: true
         });
         if (!dealt) return;
-        applyCantarellaPoison(target, owner, 1);
         if (target.hp > 0 && !target.isCauldron) {
           target.x = clamp(target.x + Math.cos(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
           target.y = clamp(target.y + Math.sin(umbrella.angle) * 7, BOUNDARY + target.r, ARENA_SIZE - BOUNDARY - target.r);
@@ -6413,7 +6270,6 @@
   function performJinhsiSlash(fighter, opponent) {
     playAttackVoice(fighter);
     const empowered = fighter.jinhsiEmpowered;
-    if (takeFearSelfHit(fighter, empowered ? fighter.template.jinhsiEmpoweredDamage : fighter.template.attackDamage)) return;
     const angle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     fighter.jinhsiAttackAngle = angle;
     fighter.jinhsiSwingMode = empowered ? "arc" : "vertical";
@@ -6575,13 +6431,8 @@
     for (let i = jinhsiSkills.length - 1; i >= 0; i -= 1) {
       const skill = jinhsiSkills[i];
       const owner = skill.owner;
-      if (!owner || owner.hp <= 0 || (skill.phase === "channel" && isCantarellaFeared(owner))) {
+      if (!owner || owner.hp <= 0) {
         if (owner?.jinhsiUltimatePhase === "skillChannel") owner.jinhsiUltimatePhase = "idle";
-        if (owner?.cantarellaFear) {
-          const speed = getEffectiveMoveSpeed(owner);
-          owner.cantarellaFear.resumeVx = skill.resumeX * speed;
-          owner.cantarellaFear.resumeVy = skill.resumeY * speed;
-        }
         jinhsiSkills.splice(i, 1);
         continue;
       }
@@ -6651,11 +6502,6 @@
           owner.jinhsiAirborne = false;
         }
         jinhsiUltimates.splice(i, 1);
-        continue;
-      }
-      if (isCantarellaFeared(owner)) {
-        ultimate.castX = owner.x;
-        ultimate.castY = owner.y;
         continue;
       }
       ultimate.timer = Math.max(0, ultimate.timer - dt);
@@ -6792,7 +6638,7 @@
 
   function launchHeartWheels(fighter, opponent) {
     if (!fighter || !opponent) return;
-    const target = fearTurnsAttackInward(fighter) ? fighter : nearestOpponent(fighter) || opponent;
+    const target = nearestOpponent(fighter) || opponent;
     if (!target) return;
     const baseAngle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
     const speed = fighter.template.heartWheelSpeed * CELL_SIZE;
@@ -7156,7 +7002,7 @@
     });
 
     getActiveFighters().forEach((fighter) => {
-      if (fighter.template.id !== "09" || !fighter.heartBarrierPending || isCantarellaFeared(fighter)) return;
+      if (fighter.template.id !== "09" || !fighter.heartBarrierPending) return;
       fighter.heartBarrierWindup = Math.max(0, fighter.heartBarrierWindup - dt);
       fighter.vx = 0;
       fighter.vy = 0;
@@ -7663,7 +7509,6 @@
   // 普攻：直线日轮拳
   function performSigrikaPunch(fighter, opponent) {
     const config = fighter.template;
-    if (takeFearSelfHit(fighter, config.attackDamage)) return;
     const angle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     fighter.thrustAngle = angle;
     fighter.sigrikaPunchSwing = 0.34;
@@ -7778,7 +7623,7 @@
             addLog(`${fighter.template.name} 未能在时限内踢出强化踢击，日灵辅助结束，恢复常规移动。`, "system");
           }
         }
-        if (fighter.sigrikaRunes < 6 || isCantarellaFeared(fighter)) return;
+        if (fighter.sigrikaRunes < 6) return;
         fighter.sigrikaSunClock -= dt;
         if (fighter.sigrikaSunClock > 0) return;
         fighter.sigrikaSunClock = fighter.template.sigrikaSunInterval;
@@ -7812,7 +7657,6 @@
   }
 
   function launchWhiteSheepFireball(unit, opponent) {
-    if (takeFearSelfHit(unit.owner, 30)) return;
     playAttackVoice(unit.owner, "whiteSheepAttack");
     const origin = { x: unit.x, y: unit.y };
     const speed = 4.2 * CELL_SIZE;
@@ -8007,7 +7851,6 @@
   }
 
   function performBrantMelee(fighter, opponent) {
-    if (takeFearSelfHit(fighter, fighter.template.meleeAttackDamage)) return;
     playAttackVoice(fighter, "brantMelee");
     const angle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
     fighter.thrustAngle = angle;
@@ -8042,7 +7885,6 @@
   }
 
   function fireBrantShot(fighter, opponent) {
-    if (takeFearSelfHit(fighter, fighter.template.rangedAttackDamage)) return;
     const speed = fighter.template.projectileSpeed * CELL_SIZE;
     const interceptTime = calculateInterceptTime(fighter, opponent, speed);
     const aimX = opponent.x + opponent.vx * interceptTime;
@@ -8086,7 +7928,6 @@
     const rangeCells = getAttackRangeCells(fighter);
     const damage = fighter.template.attackDamage
       + (fighter.template.id === "01" ? fighter.wandererDamageBonus : 0);
-    if (takeFearSelfHit(fighter, damage)) return;
     fighter.thrustTime = 0.34;
     fighter.thrustAngle = angle;
     effects.push({
@@ -8123,7 +7964,6 @@
   }
 
   function startBlackSheepSlam(fighter, opponent) {
-    if (takeFearSelfHit(fighter, fighter.template.hornedDamage)) return;
     playAttackVoice(fighter, "blackSheepAttack");
     blackSlams.push({
       attacker: fighter,
@@ -8203,7 +8043,6 @@
   }
 
   function fireProjectile(fighter, opponent, empowered) {
-    if (!empowered && takeFearSelfHit(fighter, fighter.template.attackDamage)) return;
     playAttackVoice(fighter);
     const speed = fighter.template.projectileSpeed * CELL_SIZE;
     const interceptTime = calculateInterceptTime(fighter, opponent, speed);
@@ -8268,7 +8107,6 @@
     const rangeCells = getAttackRangeCells(fighter);
     const range = rangeCells * CELL_SIZE;
     const damage = overclocked ? fighter.template.overclockDamage : empowered ? 80 : fighter.template.attackDamage;
-    if (!empowered && takeFearSelfHit(fighter, damage)) return;
     const isAero = fighter.template.id === "08";
     const isKakarot = fighter.template.id === "kakarot-test";
     if (isKakarot || isAero) {
@@ -8411,7 +8249,6 @@
   }
 
   function handleAbility(fighter, opponent, dt) {
-    if (isCantarellaFeared(fighter)) return;
     if (fighter.trainingDummy) return;
     if (fighter.template.transformThreshold) return;
     if (fighter.template.ultimateType === "autoThreshold") return;
@@ -8491,7 +8328,7 @@
   function useAbility(fighter = player, opponent = enemy, options = {}) {
     if (fighter?.hp <= 0) return;
     if (opponent?.aemeath?.form === "down" && fighter) opponent = nearestOpponent(fighter);
-    if (!fighter || !opponent || state !== "playing" || isCantarellaFeared(fighter)) return;
+    if (!fighter || !opponent || state !== "playing") return;
     if (fighter.aemeath) return beginAemeathUltimate(fighter);
     if (fighter.conductive) {
       if (!canConductiveUseUltimate(fighter)) return;
@@ -8933,7 +8770,7 @@
       mech.wingVolley = null;
       mech.cast = null;
     }
-    if (mech?.form !== "human" || isCantarellaFeared(fighter)) return false;
+    if (mech?.form !== "human") return false;
     mech.form = "down";
     mech.reviveRemaining = fighter.template.aemeath.reviveDelay;
     mech.restX = fighter.x;
@@ -8964,7 +8801,6 @@
     Object.assign(fighter, {
       knockback: null, charge: null, vortexLockId: null, vortexLockTimer: 0,
       freeze: 0, stunned: 0, paralyzed: 0, burn: 0, frenzy: 0, flash: 0,
-      cantarellaFear: null, cantarellaPoisonStacks: 0, cantarellaPoisonDecayIn: 0,
       cantarellaDreamed: false, cantarellaMirageOwner: null, cantarellaSlowTimer: 0, verinaSlowTimer: 0,
       heartLanternSlowTimer: 0, timeForceTimer: 0, timeSlowTimer: 0
     });
@@ -9246,10 +9082,6 @@
         projectile.delay = Math.max(0, projectile.delay - dt);
         projectile.life -= dt;
         if (!projectile.target || projectile.target.hp <= 0) {
-          if (projectile.target === projectile.owner) {
-            projectiles.splice(i, 1);
-            continue;
-          }
           projectile.target = nearestOpponent(projectile.owner);
         }
         if (projectile.life <= 0) {
@@ -9354,8 +9186,7 @@
           damageHandler(target, projectile.damage, projectile.owner, projectile.label || (projectile.kind === "brantShot" ? "船长手枪" : "弹丸"), {
             ...(projectile.kind === "heartWheel" ? { hitContact: { x: target.x, y: target.y } } : {}),
             color: projectile.color,
-            brantAttack: Boolean(projectile.brantAttack),
-            noEnergy: target === projectile.owner
+            brantAttack: Boolean(projectile.brantAttack)
           });
           spawnBurst(projectile.x, projectile.y, projectile.color, 10, 150, projectile.kind === "brantShot" ? "brSpark" : undefined);
         }
@@ -9867,7 +9698,6 @@
   function multiFighterStatus(fighter) {
     if (fighter.aemeath?.form === "down") return aemeathActionText(fighter);
     if (fighter.vortexLockTimer > 0) return "乱流";
-    if (isCantarellaFeared(fighter)) return "恐惧";
     if (timeStopOwner === fighter && timeStopTimer > 0) return "时停";
     if (fighter.knockback) return "击飞";
     if (fighter.charge) return `${fighter.template.ability}蓄力`;
@@ -10044,7 +9874,6 @@
     const conductiveUnlocked = !player.conductive || canConductiveUseUltimate(player);
     const verinaHealthReady = player.template.ultimateType !== "verinaBloom" || player.hp >= 160;
     const ultimateAvailable = !player.template.transformThreshold
-      && !isCantarellaFeared(player)
       && player.template.ultimateType !== "autoThreshold"
       && !player.charge
       && player.template.ultimateType !== "abyssBurst"
@@ -10075,8 +9904,6 @@
         status = aemeathActionText(player);
       } else if (player.vortexLockTimer > 0) {
         status = `时间乱流锁定 ${player.vortexLockTimer.toFixed(1)}s`;
-      } else if (isCantarellaFeared(player)) {
-        status = `恐惧 · ${player.cantarellaFear.remaining.toFixed(1)}s`;
       } else if (player.charge) {
         status = `${player.template.ability}蓄力 ${player.charge.timer.toFixed(1)}s`;
       } else if (player.knockback) {
@@ -10480,8 +10307,6 @@
     if (fighter.stunned > 0) states.push("眩晕");
     if (fighter.freeze > 0) states.push("冻结");
     if (fighter.cantarellaSlowTimer > 0) states.push("减速");
-    if (fighter.cantarellaPoisonStacks > 0) states.push(`恐惧积累 ${fighter.cantarellaPoisonStacks} 层`);
-    if (isCantarellaFeared(fighter)) states.push("恐惧");
     if (fighter.conductive && fighter.conductive.phase !== "normal") states.push(getConductiveStatus(fighter));
     if (fighter.aeroUltimateTimer > 0) states.push("飘渺无相");
     if (fighter.aeroAirTimer > 0) states.push("升空免疫");
@@ -12717,8 +12542,8 @@
     const blue = "#448aff", iris = "#8762fa", deep = "#170f3c", ink = "#0c1332";
     const tint = colorWithAlpha, unit = x => clamp(x, 0, 1), out = v => 1 - (1 - unit(v)) ** 3;
     const sides = [-1, 1];
-    const motes = new Set(["#9fe1f9","#c79cff","#ce8dff","#c38fff","#bda3ff","#c9a7ff","#c9a1ff"]);
-    const labels = new Set(["#ebafff","#c38fff","#d6c1ff","#c9a1ff","#e0b9ff"]);
+    const motes = new Set(["#9fe1f9","#c79cff","#c38fff","#bda3ff","#c9a7ff","#c9a1ff"]);
+    const labels = new Set(["#c38fff","#d6c1ff","#c9a1ff","#e0b9ff"]);
     let cauldronBody;
     function paint(c) { ctx.fillStyle = c; ctx.fill(); }
     function line(c,w) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(); }
@@ -12745,11 +12570,10 @@
       ctx.quadraticCurveTo(-r*0.08,-r*0.1,0,-r);
       paint(c); ctx.restore();
     }
-    function bubble(x,y,r,violet=false) {
-      const rim=violet?rose:ice;
-      oval(x,y,r); paint(violet?"#8329c466":"#489dff24"); line(tint(rim,0.74),Math.max(0.55,r*0.087));
+    function bubble(x,y,r) {
+      oval(x,y,r); paint("#489dff24"); line(tint(ice,0.74),Math.max(0.55,r*0.087));
       oval(x,y,r*0.79,r*0.79,0,3.42,4.63);line(white,Math.max(0.65,r*0.16));
-      oval(x,y,r*0.84,r*0.84,0,0.38,1.53);line(violet?lilac:rose,r*0.11);
+      oval(x,y,r*0.84,r*0.84,0,0.38,1.53);line(rose,r*0.11);
     }
     // Four translucent petals echo the flower in her hair and on the parasol.
     function flower(x,y,r,a,bright=false) {
@@ -13131,8 +12955,7 @@
       }
     }
     function status(u,r,t) {
-      const n=u.cantarellaPoisonStacks||0, fear=u.cantarellaFear, dream=u.cantarellaDreamed;
-      if(!n && !fear && !dream && !u.cantarellaSlowTimer) return;
+      if(!u.cantarellaDreamed && !u.cantarellaSlowTimer) return;
       ctx.save();
       ctx.lineCap="round"; ctx.lineJoin="round";
       const compact=u.isJellyfish || u.isCauldron;
@@ -13141,7 +12964,7 @@
         oval(0,r*0.66,d,d*0.32,0,0.1,pi-0.1);line("#8df3ffbc",1.5);
         oval(0,r*0.68,d+4,d*0.44,0,0.5,pi-0.5);line("#a292ffaf",1.1);
       }
-      if(dream) {
+      if(u.cantarellaDreamed) {
         const d=r+(compact?5:9)+1.05*sin(3.5*t);
         const rim=ramp(-d,-d,d,d,ice,white,lilac,rose,ice);
         oval(0,0,d);line("#473588a8",3.8);line(rim,1.35);
@@ -13150,35 +12973,14 @@
           band(d+3,a,2.3,2.3,rim);sparkle((d+2)*cos(a),(d+2)*sin(a),5,white,a);
         }
         flower(0,d,compact?4.6:7.4,t*0.5,true);
-      }
-      if(fear) {
-        const d=r+6, pulse=unit(fear.remaining/fear.owner.template.fearDuration);
-        oval(0,0,d,d,0,-pi/2,-pi/2+pulse*tau);line("#ff98e5ce",2);
-        for(let i=0;i<8;i++) {
-          const v=(t*0.81+i/8)%1,s=i%2?1:-1;
-          const x=s*(d+sin(pi*v)*8+3*cos(7*v+i)),y=r*(1.3-2.65*v);
-          ctx.save();ctx.globalAlpha*=sin(v*pi);
-          bubble(x,y,(compact?2.5:3.6)+(i%3)*1.6,true);ctx.restore();
-        }
-      }
-      const parts=[];
-      if(dream) parts.push("迷梦");
-      if(fear) parts.push(compact?"恐惧":"恐惧 "+fear.remaining.toFixed(1)+"s");
-      if(n) parts.push("恐惧×"+n);
-      if(parts.length) {
-        const txt=parts.join(" · "), h=compact?12:15;
+        const txt="迷梦", h=compact?12:15;
         const y=u.y-r-26<BOUNDARY?r+(compact?29:14):-r-(compact?15:20);
-        const col=fear?rose:dream?ice:"#e3c4ff";
         ctx.font="800 "+(compact?8:10.5)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
         const w=ctx.measureText(txt).width+13;
         const x=clamp(0,BOUNDARY-u.x+w*0.5,ARENA_SIZE-BOUNDARY-u.x-w*0.5);
         ctx.translate(x,y);
-        replayRoundedRect(ctx,-w/2,-h/2,w,h,h/2);paint("#110e32ec");line(tint(col,0.73),0.85);
-        ctx.fillStyle=col;ctx.fillText(txt,0,0);
-        if(n>0) {
-          const k=unit(u.cantarellaPoisonDecayIn/CANTARELLA_POISON_DECAY_INTERVAL);
-          begin(-w*0.33,h/2);ctx.lineTo(w*(-0.33+0.66*k),h/2);line(rose,1.35);
-        }
+        replayRoundedRect(ctx,-w/2,-h/2,w,h,h/2);paint("#110e32ec");line(tint(ice,0.73),0.85);
+        ctx.fillStyle=ice;ctx.fillText(txt,0,0);
       }
       ctx.restore();
     }
@@ -13275,12 +13077,12 @@
         sparkle(m.x,m.y,s*3.9,ice,Math.atan2(m.vy,m.vx));return;
       }
       if(n%4===0 && (m.color==="#c38fff" || m.color==="#c9a7ff")) sparkle(m.x,m.y,s*1.8,ice);
-      else if(n%4===0) bubble(m.x,m.y,s,m.color==="#ce8dff");
+      else if(n%4===0) bubble(m.x,m.y,s);
       else if(n%4===1) sparkle(m.x,m.y,s*2.55,n%3?white:rose,m.vx*0.02);
       else { oval(m.x,m.y,s*1.55,s*0.47,Math.atan2(m.vy,m.vx));paint(n%3?lilac:ice); }
     }
     function label(txt,k) {
-      const heal=txt.color==="#c9a1ff", bonus=txt.color==="#e0b9ff", title=bonus||txt.color==="#ebafff";
+      const heal=txt.color==="#c9a1ff", bonus=txt.color==="#e0b9ff";
       const off=1-k;
       // Split repeated contact numbers into short alternating lanes above the status plate.
       const hit=txt.color==="#d6c1ff" || txt.color==="#c38fff";
@@ -13290,11 +13092,11 @@
         if(other.color===txt.color && Math.abs(other.x-txt.x)<36 && Math.abs(other.y-txt.y)<40) lane++;
       }
       const x=clamp(txt.x+txt.drift*off+(hit?(lane%2?14:-12):0),26,ARENA_SIZE-26);
-      const y=Math.max(16,txt.y-(title?50:heal?21:36)-off*16);
+      const y=Math.max(16,txt.y-(bonus?50:heal?21:36)-off*16);
       ctx.save();ctx.lineJoin="round";ctx.shadowBlur=0;
-      ctx.font="900 "+(title?13:hit?15:18)+"px sans-serif";
+      ctx.font="900 "+(bonus?13:hit?15:18)+"px sans-serif";
       ctx.strokeStyle=ink;ctx.lineWidth=3.45;ctx.strokeText(txt.text,x,y);
-      ctx.fillStyle=heal?"#a0fff4":bonus?rose:title?"#ffcefa":hit?"#e4e6ff":"#f7d5ff";
+      ctx.fillStyle=heal?"#a0fff4":bonus?rose:hit?"#e4e6ff":"#f7d5ff";
       ctx.fillText(txt.text,x,y);
       if(heal) {
         sparkle(x-20,y,6,ice);
@@ -14269,7 +14071,7 @@
         band(r,a,1.64,2.7,"#ff765d");diamond(r*cos(a),r*sin(a),3.5,2,gold,a);
       }
       if(!tiny) {
-        const otherBadge = u.cantarellaPoisonStacks || u.cantarellaDreamed || u.cantarellaFear;
+        const otherBadge = u.cantarellaDreamed;
         let y = -r - 10 - (otherBadge ? 19 : 0);
         if (u.y + y < BOUNDARY + 8) {
           y = r + 12 + (otherBadge && u.y - u.r - 26 < BOUNDARY ? 19 : 0);
@@ -16647,10 +16449,6 @@
     });
   }
 
-  function drawCantarellaPoison(unit, radius, t) {
-    cantarellaVfx.status(unit, radius, t);
-  }
-
   function drawTrainingDummy(fighter, t) {
     const radius = fighter.r;
     const pulse = 1 + Math.sin(t * 2.8) * 0.025;
@@ -16758,7 +16556,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("无限生命木桩", 0, radius + 20);
-    drawCantarellaPoison(fighter, radius, t);
+    cantarellaVfx.status(fighter, radius, t);
     ctx.restore();
   }
 
@@ -16989,7 +16787,7 @@
     }
     if (fighter.template.id === "04") brantVfx.states(fighter, radius, t);
 
-    drawCantarellaPoison(fighter, radius, t);
+    cantarellaVfx.status(fighter, radius, t);
 
     if (fighter.paralyzed > 0) {
       drawElectricAura(radius + 3, t * 1.25, "#d0bcff", 0.8);
@@ -20404,7 +20202,6 @@
   }
 
   function triggerShowcaseTrainingSkill() {
-    if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相期间锁定技能。";
@@ -20510,7 +20307,6 @@
   }
 
   function triggerShowcaseTrainingUltimate() {
-    if (isCantarellaFeared(player)) return;
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相正在持续。";
