@@ -133,8 +133,8 @@
 .fighter-card.has-portrait .card-orb {
   position: relative;
   align-self: center;
-  width: min(100%, 56px);
-  height: 56px;
+  width: min(85%, 82px);
+  height: 46px;
   margin: 0 0 3px;
   overflow: visible;
   border: 0;

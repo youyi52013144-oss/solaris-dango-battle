@@ -37,7 +37,7 @@
       color: "#a88dff",
       dark: "#494078",
       symbol: "雷",
-      image: "assets/web/kakarot.webp?v=a05dd0768efd",
+      image: "assets/web/kakarot.webp?v=28cd4bead3d2",
       weaponImage: "assets/web/kakarot-weapon.webp",
       hp: 1000,
       power: 1,
@@ -71,8 +71,8 @@
       color: "#ff9fc8",
       dark: "#9b4567",
       symbol: "羊",
-      image: "assets/web/anko.webp?v=c7eef195716a",
-      altImage: "assets/web/anko-horned.webp?v=c7b8eb9a76e9",
+      image: "assets/web/anko.webp?v=efd2c1cf9dc7",
+      altImage: "assets/web/anko-horned.webp?v=7fbd75b7d0ca",
       hp: 1000,
       power: 1,
       speed: 6,
@@ -107,8 +107,8 @@
       color: "#ffd66b",
       dark: "#7e632d",
       symbol: "析",
-      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
-      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
+      image: "assets/web/wanderer.webp?v=c81ad1bfcc7c",
+      femaleImage: "assets/web/wanderer-female.webp?v=625a99688b4f",
       weaponImage: "assets/web/wanderer-weapon.webp",
       knifeImage: "assets/web/wanderer-knife.webp",
       hp: 1000,
@@ -141,10 +141,10 @@
       color: "#a868ff",
       dark: "#3d2258",
       symbol: "湮",
-      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
-      altImage: "assets/web/wanderer-abyss-form.webp?v=8b8ddd2ea3fa",
-      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
-      femaleAltImage: "assets/web/wanderer-abyss-female.webp?v=62f9e2f48493",
+      image: "assets/web/wanderer.webp?v=c81ad1bfcc7c",
+      altImage: "assets/web/wanderer-abyss-form.webp?v=408e883b65d3",
+      femaleImage: "assets/web/wanderer-female.webp?v=625a99688b4f",
+      femaleAltImage: "assets/web/wanderer-abyss-female.webp?v=a5a9e417e4e2",
       weaponImage: "assets/web/wanderer-weapon.webp",
       hp: 1000,
       power: 1,
@@ -184,8 +184,8 @@
       color: "#72efb5",
       dark: "#245c4b",
       symbol: "气",
-      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
-      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
+      image: "assets/web/wanderer.webp?v=c81ad1bfcc7c",
+      femaleImage: "assets/web/wanderer-female.webp?v=625a99688b4f",
       weaponImage: "assets/web/wanderer-aero-weapon.webp",
       hp: 1000,
       power: 1,
@@ -229,7 +229,7 @@
       color: "#9bdc82",
       dark: "#315b3a",
       symbol: "风",
-      image: "assets/web/jianxin.webp?v=12bb36f2768e",
+      image: "assets/web/jianxin.webp?v=10beba4146ef",
       hp: 1200,
       power: 1,
       speed: 5,
@@ -270,7 +270,7 @@
       color: "#d7e76d",
       dark: "#4e6b38",
       symbol: "芽",
-      image: "assets/web/verina-centered.webp?v=13d5cea83ad5",
+      image: "assets/web/verina-centered.webp?v=f9839814457e",
       hp: 500,
       power: 1,
       speed: 5,
@@ -303,7 +303,7 @@
       color: "#c481ad",
       dark: "#40233f",
       symbol: "锚",
-      image: "assets/web/brant.webp?v=030739bd62a5",
+      image: "assets/web/brant.webp?v=926ff3be3c7d",
       weaponImage: "assets/web/brant-sword.webp",
       rangedWeaponImage: "assets/web/brant-gun.webp",
       hp: 880,
@@ -353,7 +353,7 @@
       color: "#b18cff",
       dark: "#3b2868",
       symbol: "蜃",
-      image: "assets/web/cantarella.webp?v=9028bd8aadee",
+      image: "assets/web/cantarella.webp?v=f7947a14635c",
       weaponImage: "assets/web/cantarella-umbrella.webp",
       hp: 660,
       power: 1,
@@ -407,7 +407,7 @@
       color: "#f4c95d",
       dark: "#72511f",
       symbol: "汐",
-      image: "assets/web/jinhsi.webp?v=c65cfc818227",
+      image: "assets/web/jinhsi.webp?v=979dc83c7e33",
       weaponImage: "assets/web/jinhsi-weapon.webp",
       hp: 900,
       power: 1,
@@ -452,7 +452,7 @@
       color: "#ff697d",
       dark: "#5d2639",
       symbol: "心",
-      image: "assets/web/xin.webp?v=167477627915",
+      image: "assets/web/xin.webp?v=424e4848d862",
       hp: 1050,
       power: 1,
       speed: 6,
@@ -501,8 +501,8 @@
       color: "#bc83ff",
       dark: "#4b2871",
       symbol: "电",
-      image: "assets/web/wanderer.webp?v=7b6900a4e7d6",
-      femaleImage: "assets/web/wanderer-female.webp?v=8f7e90ce34ec",
+      image: "assets/web/wanderer.webp?v=c81ad1bfcc7c",
+      femaleImage: "assets/web/wanderer-female.webp?v=625a99688b4f",
       weaponImage: "assets/web/wanderer-conductive-shield.webp",
       rangedWeaponImage: "assets/web/wanderer-conductive-bow.webp",
       hp: 1000,
@@ -573,7 +573,7 @@
       color: "#ffc267",
       dark: "#7c4a1c",
       symbol: "符",
-      image: "assets/web/sigrika.webp?v=c22be830e385",
+      image: "assets/web/sigrika.webp?v=de107df5d9ec",
       hp: 900,
       power: 1,
       speed: 7,
@@ -631,8 +631,8 @@
       color: "#ec9dc6",
       dark: "#673e63",
       symbol: "翼",
-      image: "assets/web/aemeath.webp?v=79c3481432ae",
-      altImage: "assets/web/aemeath-mech-portrait.webp?v=52a9a7b87588",
+      image: "assets/web/aemeath.webp?v=50d0b3c4d1b6",
+      altImage: "assets/web/aemeath-mech-portrait.webp?v=d8cd60620600",
       weaponImage: "assets/web/aemeath-polestar.webp",
       hp: 350,
       power: 1,
@@ -14671,7 +14671,10 @@
         line(band, 1.8);
         ctx.restore();
         // 两只卷角从头顶向外舒展，亮边与原有羊角立绘衔接。
-        const x = 15 + k * 36, y = -7 - k * 29 - p * 11;
+        const hornX = s < 0 ? 28 : 22;
+        const hornY = s < 0 ? -10 : -8;
+        const x = hornX * (1 - k) + 51 * k;
+        const y = hornY * (1 - k) - 36 * k - p * 11;
         ctx.shadowColor = "#fa3265";
         ctx.shadowBlur = LOW_POWER_DEVICE ? 4 : 13;
         curl(x, y, -0.22 + p * 0.65, 5 + k * 20, coal, "#ff94af");
@@ -16829,10 +16832,10 @@
   }
 
   function drawCenteredPortrait(paint, portrait, x, y, radius) {
-    const scale = radius * 2 / Math.max(portrait.naturalWidth, portrait.naturalHeight);
-    const width = portrait.naturalWidth * scale;
-    const height = portrait.naturalHeight * scale;
-    paint.drawImage(portrait, x - width / 2, y - height / 2, width, height);
+    const side = Math.min(portrait.naturalWidth, portrait.naturalHeight);
+    const left = (portrait.naturalWidth - side) / 2;
+    const top = (portrait.naturalHeight - side) / 2;
+    paint.drawImage(portrait, left, top, side, side, x - radius, y - radius, radius * 2, radius * 2);
   }
 
   function drawFighterPortrait(portrait, radius, background = "#d8e4f0") {
@@ -17777,8 +17780,9 @@
       const strength = Math.sin(pi * (0.18 + 0.82 * p / 0.63));
       ctx.translate(f.x, f.y);
       ctx.rotate(clamp(f.tilt, -0.13, 0.13));
-      // Both portraits now place the eyes at 62% of the frame height.
-      ctx.translate(0, (r - 1.6) * 0.24);
+      // 双眼中心在立绘中部截取的战斗头像内略偏左下。
+      const inset = r - 1.6;
+      ctx.translate(-inset * 0.229, inset * 0.402);
       ctx.rotate(-0.106);
       ctx.globalAlpha = strength;
       light(0, 0, r * 0.67, "#0076ff", 0.94);
@@ -21284,7 +21288,7 @@
   let aemeathVisualScript;
   function loadAemeathArtwork() {
     loadCanvasImage(fighterPortraits, "aemeath:mech", "assets/web/aemeath-mech.webp");
-    loadCanvasImage(fighterPortraits, "aemeath:fallen", "assets/web/aemeath-fallen.webp?v=7f60b5ad978e");
+    loadCanvasImage(fighterPortraits, "aemeath:fallen", "assets/web/aemeath-fallen.webp?v=c5d6b506115a");
     if (window.AemeathVFX || aemeathVisualScript) return;
     const script = document.createElement("script");
     aemeathVisualScript = script;
