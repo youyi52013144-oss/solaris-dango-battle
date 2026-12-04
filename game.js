@@ -864,7 +864,7 @@
         "过载为 0 至 4 格时，机兵移速依次为 8、9、10.5、12.5、16 格/秒。每累计撞墙 10 次，靠墙停滞 2.5 秒，获得 5 点同步率。",
         "机兵在移动时每 2 秒可发动半径 5 格的弧斩，五档过载伤害为 30、35、45、60、90。命中获得 5 点同步率，满过载时获得 10 点。",
         "弧斩外缘留下印迹。2 秒后沿印迹升起光墙，五档过载伤害为 5、10、20、35、60。",
-        "机兵离墙时可施展光翼，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚，分别瞄准随机方向。全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
+        "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚，分别瞄准随机方向。全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
         "每束激光的五档过载伤害为 45、60、80、105、140。命中获得 15 点同步率，满过载时获得 25 点。",
         "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后，在场地中央生成半径 10 格的光圈。0.7 秒后隧者大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
       ]
@@ -3677,10 +3677,6 @@
       | (fighter.y <= edge ? 4 : fighter.y >= ARENA_SIZE - edge ? 8 : 0);
   }
 
-  function aemeathAtWall(fighter) {
-    return aemeathWallContacts(fighter) !== 0;
-  }
-
   function brakeAemeathAtWall(fighter) {
     const contacts = aemeathWallContacts(fighter);
     const unit = fighter.aemeath;
@@ -3741,7 +3737,6 @@
       spawnDamageText(fighter.x, fighter.y - fighter.r, `过载 ${unit.tier}/4`, "#91f8ee", true);
       return true;
     }
-    if (unit.brake > 0 || aemeathAtWall(fighter)) return false;
     const angles = Array.from({ length: 6 }, () => random(0, Math.PI * 2));
     const cast = {
       type: "wings", age: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
@@ -19979,7 +19974,7 @@
       const busy = Boolean(pilot?.cast);
       const skillFull = pilot?.form === "human" && pilot.tier >= 4;
       dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0);
-      dom.trainingSkill.disabled = down || busy || skillFull || (mech && aemeathAtWall(player));
+      dom.trainingSkill.disabled = down || busy || skillFull;
       dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
       setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : "普攻");
       setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : "技能");
