@@ -3864,6 +3864,7 @@
       field.age += dt;
       if (!field.landed && field.age + 1e-8 >= field.delay) {
         field.landed = true;
+        field.age = Math.max(field.age, field.delay);
         if (field.kind === "centralSword") playSound("aemeath-finish");
         if (field.damage > 0) {
           const lightSword = field.kind === "lightSword";
