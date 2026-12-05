@@ -858,7 +858,7 @@
         "过载为 0 至 4 格时，机兵移速依次为 8、9、10.5、12.5、16 格/秒。每累计撞墙 10 次，靠墙停滞 2.5 秒，获得 5 点同步率。",
         "机兵在移动时每 2 秒可发动半径 5 格的弧斩，五档过载伤害为 30、35、45、60、90。命中敌方团子获得 5 点同步率，满过载时获得 10 点。",
         "弧斩外缘留下印迹。2 秒后沿印迹升起光墙，五档过载伤害为 5、10、20、35、60。",
-        "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚。每枚光翼持续瞄准离自身最近的敌方单位，全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
+        "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。每隔 0.2 秒生成一枚光翼，共六枚。每枚在生成时朝最近的敌方单位锁定方向，蓄力 2 秒后沿预警线发射激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
         "每束激光的五档过载伤害为 45、60、80、105、140。命中敌方团子获得 15 点同步率，满过载时获得 25 点。",
         "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后召唤拉海洛，在场地中央生成半径 10 格的光圈。0.7 秒后大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
       ]
@@ -1435,10 +1435,10 @@
     ...cantarellaCauldrons.filter((unit) => unit.hp > 0 && !unit.sealed)
   ];
 
-  function nearestOpponent(fighter, origin = fighter, candidates = getDamageableUnits()) {
+  function nearestOpponent(fighter, origin = fighter) {
     let nearest = null;
     let bestDistance = Infinity;
-    for (const candidate of candidates) {
+    for (const candidate of getDamageableUnits()) {
       if (candidate === fighter || candidate.hp <= 0 || candidate.side === fighter.side) continue;
       const separation = distance(origin, candidate) - targetHitRadius(candidate);
       if (separation < bestDistance) {
@@ -3719,7 +3719,7 @@
       return true;
     }
     const cast = {
-      type: "wings", age: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
+      type: "wings", age: 0, aimed: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
       ports: buildAemeathPorts(fighter)
     };
     updateAemeathWings(fighter, cast);
@@ -3857,14 +3857,15 @@
   }
 
   function updateAemeathWings(fighter, cast) {
-    const candidates = getDamageableUnits();
-    for (let i = cast.fired; i < cast.ports.length; i++) {
-      if (cast.age + 1e-8 < 0.2 * i) break;
-      const port = cast.ports[i];
-      const target = aimAemeathPort(fighter, cast, port, candidates);
-      if (cast.age + 1e-8 < 2 + 0.2 * i) continue;
+    const age = cast.age + 1e-8;
+    while (cast.aimed < cast.ports.length && age >= 0.2 * cast.aimed) {
+      aimAemeathPort(fighter, cast, cast.ports[cast.aimed]);
+      cast.aimed++;
+    }
+    while (cast.fired < cast.aimed && age >= 2 + 0.2 * cast.fired) {
+      const port = cast.ports[cast.fired];
       cast.fired++;
-      if (target) resolveAemeathHit(fighter, cast, port);
+      if (port.length > 0) resolveAemeathHit(fighter, cast, port);
       if (fighter.hp <= 0 || state !== "playing" || cast.cancelled) break;
     }
   }
@@ -9269,20 +9270,16 @@
     });
   }
 
-  function aimAemeathPort(fighter, cast, port, candidates) {
+  function aimAemeathPort(fighter, cast, port) {
     const scale = CELL_SIZE / 64;
     const x = cast.x + port.x * scale;
     const y = cast.y + port.y * scale;
-    const target = nearestOpponent(fighter, { x, y }, candidates);
-    if (target) {
-      port.angle = Math.atan2(target.y - y, target.x - x);
-      const untilEdge = (v, direction) => Math.abs(direction) < 1e-9 ? Infinity
-        : ((direction > 0 ? ARENA_SIZE - BOUNDARY : BOUNDARY) - v) / direction;
-      port.length = Math.max(0, Math.min(untilEdge(x, Math.cos(port.angle)), untilEdge(y, Math.sin(port.angle)))) / scale;
-    } else {
-      port.length = 0;
-    }
-    return target;
+    const target = nearestOpponent(fighter, { x, y });
+    if (!target) return;
+    port.angle = Math.atan2(target.y - y, target.x - x);
+    const untilEdge = (v, direction) => Math.abs(direction) < 1e-9 ? Infinity
+      : ((direction > 0 ? ARENA_SIZE - BOUNDARY : BOUNDARY) - v) / direction;
+    port.length = Math.max(0, Math.min(untilEdge(x, Math.cos(port.angle)), untilEdge(y, Math.sin(port.angle)))) / scale;
   }
 
   const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.88, slash: 0.97, wings: 3.55, finish: 2, hit: 0.68 };
@@ -20244,7 +20241,7 @@
         if (pilot.form === "down" || pilot.cast || (pilot.form === "human" && pilot.tier >= 4)) return;
         pilot.skillClock = 0;
         if (!beginAemeathSkill(player)) return;
-        description = pilot.form === "mech" ? "六枚光翼分别瞄准最近的敌人，依次发射激光。" : `过载已积累 ${pilot.tier}/4 格。`;
+        description = pilot.form === "mech" ? "每枚光翼生成时锁定方向，蓄力 2 秒后沿预警线发射。" : `过载已积累 ${pilot.tier}/4 格。`;
         break;
       }
       case "kakarot-test":
