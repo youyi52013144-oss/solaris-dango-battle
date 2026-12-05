@@ -264,7 +264,7 @@
       voiceOrder: 6,
       name: "维里奈团子",
       element: "光 · 生长型",
-      tagline: "嫩芽生光，藤蔓护场。",
+      tagline: "星花吐蕊，步步生花。",
       color: "#d7e76d",
       dark: "#4e6b38",
       symbol: "芽",
@@ -274,23 +274,23 @@
       speed: 5,
       radius: 27,
       stats: { power: 30, speed: 63, hp: 42 },
-      display: { attack: "无普攻", speed: "5.0格/s", hp: "500" },
-      attackType: "none",
-      attackDamage: 0,
-      attackCooldown: 0,
-      attackRange: 0,
-      skillCooldown: 10,
+      display: { attack: "花粉 10×2", speed: "5.0格/s", hp: "500" },
+      attackType: "verinaPollen",
+      attackDamage: 10,
+      attackCooldown: 2,
+      skillCooldown: 8,
       verinaFieldRadius: 2.5,
       verinaTickInterval: 0.05,
-      verinaSproutsForVine: 5,
-      vineTickInterval: 0.05,
+      verinaGrowthInterval: 10,
+      verinaGrowthStep: 0.25,
+      verinaBudDelay: 1,
       ultimateType: "verinaBloom",
-      ultimateCooldown: 15,
-      verinaUltimateHealthCost: 100,
-      ability: "生命庭院",
+      ultimateCooldown: 18,
+      ultimateDuration: 7,
+      ability: "万物有灵",
       abilityIcon: "❧",
-      abilityDesc: "倒计时结束后自动释放一次；此后场上存在藤、生命不低于 160 且冷却就绪时可用。自身失去 100 生命，芽的回复等级提高 1。冷却 15 秒。",
-      cooldown: 15
+      abilityDesc: "持续 7 秒，移动时沿途铺下花田。每次受到治疗时，所有敌人受到等同于该次治疗量的特殊伤害，满血时也会触发。冷却 18 秒。",
+      cooldown: 18
     },
     {
       id: "04",
@@ -812,10 +812,6 @@
         "assets/voices/verina/plant-3.mp3",
         "assets/voices/verina/plant-4.mp3"
       ],
-      verinaVine: [
-        "assets/voices/verina/vine-1.mp3",
-        "assets/voices/verina/vine-2.mp3"
-      ],
       ultimate: [
         "assets/voices/verina/ultimate-1.mp3",
         "assets/voices/verina/ultimate-2.mp3"
@@ -900,7 +896,7 @@
         "普攻命中敌方团子积累 1 格时序能量；只有达到第 1 格时永久增加 0.5 格普攻半径与 5 点普攻伤害，第 2、3 格不再增加属性。",
         "达到 2 格时回到 1 秒前的位置，并将生命值恢复为 1 秒前的数值。",
         "达到 3 格时清空能量，并在随机位置生成一个直径 7 格、持续 15 秒的时间乱流。",
-        "其他团子与坎特蕾拉的水母进入时间乱流后停止行动，直到乱流结束或受到一次漂泊者攻击；离开乱流后 14 秒内不会再次受到任何乱流影响。白咩、芽/藤等其他召唤物不受时间乱流影响。",
+        "其他团子与坎特蕾拉的水母进入时间乱流后停止行动，直到乱流结束或受到一次漂泊者攻击；离开乱流后 14 秒内不会再次受到任何乱流影响。白咩、星星花苞等其他召唤物不受时间乱流影响。",
         "场上最多同时存在 3 个时间乱流。",
         "共鸣能量满后可释放时序停界，基础冻结 5 秒。若场上存在时间乱流则全部吸收，每个额外延长 3 秒。",
         "冻结期间只有漂泊者可以移动与攻击，普攻不会增加时序能量；自身每 1 秒随机瞬移并以随机方向移动，穿越其他单位时不会发生碰撞。",
@@ -959,19 +955,14 @@
       ]
     },
     "06": {
-      role: "光属性场地养成 / 生命控制",
-      range: "芽半径 2.5 格；藤作用于全场",
-      interval: "种芽 10 秒 / 共鸣解放 15 秒",
+      role: "花田治疗 / 追踪花粉",
+      range: "花田初始半径 2.5 格，万物有灵作用于全场敌人",
+      interval: "星星花苞 2 秒 / 草木生长 8 秒 / 万物有灵 18 秒",
       mechanics: [
-        "生命 500、移动速度 5 格/秒，自身没有普通攻击。",
-        "登场时在场地正中央种下第一颗芽；倒计时结束进入战斗时自动释放一次生命庭院：失去 100 生命，芽愈等级提升至 1。",
-        "此后每 10 秒在自身脚下种下一颗芽；芽只治疗维里奈，不再对敌人造成伤害。",
-        "芽没有实体、不可被索敌，也不会移动。",
-        "每颗芽以自身为中心形成半径 2.5 格领域，维里奈处于范围内时每 0.05 秒恢复等同于芽愈等级的数值。",
-        "芽愈等级初始为 0，每次释放生命庭院增加 1。",
-        "场上芽的数量达到 5 颗时，正中央的芽生长为藤。",
-        "藤本身不提供治疗；藤存续期间，维里奈每次受到治疗时，所有敌人承受等同于该次治疗量的特殊伤害，维里奈满血时同样响应治疗事件。",
-        "生命庭院在倒计时结束后自动释放一次；其后场上有藤、生命不低于 160 且冷却结束时自动释放。每次失去 100 生命并使芽愈等级 +1，冷却 15 秒。"
+        "生命 500，移速 5 格/秒。在自己的花田内，每 2 秒在身旁的花田中生成两朵星星花苞。1 秒后花苞开放，各发射一枚追踪花粉，命中造成 10 点伤害。",
+        "草木生长每 8 秒将脚下半径 2.5 格的区域变为花田。每片花田每 10 秒向外扩张 0.25 格，直至覆盖场地。",
+        "身处自己的花田时，每 0.05 秒恢复 1 点生命，花田重叠时按同一频率治疗。",
+        "万物有灵持续 7 秒。移动时沿途留下花田，每次受到治疗都会使全场敌人受到等同于该次治疗量的特殊伤害，满血时也生效。冷却 18 秒。"
       ]
     },
     "04": {
@@ -1320,8 +1311,8 @@
   let windWaves = [];
   const windPushVisuals = new Map();
   let windSequence = 0;
-  let verinaPlants = [];
-  let verinaPlantSequence = 0;
+  let verinaFields = [];
+  let verinaBuds = [];
   let brantChests = [];
   let brantAnchors = [];
   let brantSequence = 0;
@@ -1358,7 +1349,7 @@
     brantAnchor: "大船锚", death: "战败", victory: "胜利"
   };
   function liberationLabel(template) {
-    return ["kakarot-test", "anko-test", "03"].includes(template.id) ? template.ability : voiceSequenceLabels.ultimate;
+    return ["kakarot-test", "anko-test", "03", "06"].includes(template.id) ? template.ability : voiceSequenceLabels.ultimate;
   }
   const voiceTriggerTimes = new Map();
   const VOICE_REPEAT_COOLDOWN_MS = 3000;
@@ -1478,7 +1469,7 @@
       specialEnergy: 0,
       deathSentenceClock: 0,
       fullEnergyTime: 0,
-      abilityCooldown: template.id === "08" || template.conductive ? 0 : 1.6,
+      abilityCooldown: template.id === "06" ? template.ultimateCooldown : template.id === "08" || template.conductive ? 0 : 1.6,
       ultimateCooldown: 0,
       attackClock: random(0.55, 1.35),
       blackSlamClock: template.blackSlamClock || 0,
@@ -1489,9 +1480,8 @@
       shield: template.startingShield || 0,
       maxShield: Math.max(template.startingShield || 0, template.alternateShield || 0, 1),
       skillClock: template.skillCooldown || 0,
-      verinaSlowTimer: 0,
-      verinaHealLevel: 0,
-      verinaInitialUltimateUsed: false,
+      verinaBloomTimer: 0,
+      verinaHealElapsed: 0,
       brantSpecialEnergy: 0,
       brantUltimateTimer: 0,
       brantAirborneTimer: 0,
@@ -1869,8 +1859,8 @@
     }
     if (fighter.id === "06") {
       dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
-      dom.abilityLabel.textContent = "生命庭院";
-      dom.abilityButton.title = "场上存在藤且共鸣能量满后释放";
+      dom.abilityLabel.textContent = fighter.ability;
+      dom.abilityButton.title = "冷却就绪时开启万物有灵，持续 7 秒";
       return;
     }
     if (fighter.id === "04") {
@@ -2451,8 +2441,8 @@
     windWaves = [];
     windPushVisuals.clear();
     windSequence = 0;
-    verinaPlants = [];
-    verinaPlantSequence = 0;
+    verinaFields = [];
+    verinaBuds = [];
     verinaVfx.reset();
     brantChests = [];
     brantAnchors = [];
@@ -2503,7 +2493,6 @@
     enemy = multiFighters[1];
     [player, enemy].forEach(spawnWhiteSheep);
     multiFighters.slice(2).forEach(spawnWhiteSheep);
-    setupVerinaPlants();
     multiFighters.forEach((fighter) => {
       if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
@@ -2543,7 +2532,6 @@
     enemy.jinhsiRangeBonus = jinhsiMatchRangeBonuses.get(1) || 0;
     resetBattleTransient();
     [player, enemy].forEach(spawnWhiteSheep);
-    setupVerinaPlants();
     [player, enemy].forEach((fighter) => {
       if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
     });
@@ -2625,13 +2613,7 @@
       dom.statusDot.classList.add("live");
       playSound("fight");
       announce("开撞！", "#ffd84d");
-      getActiveFighters().forEach((fighter) => {
-        summonInitialCantarellaJellies(fighter);
-        if (fighter.template.id === "06" && !fighter.verinaInitialUltimateUsed) {
-          fighter.verinaInitialUltimateUsed = true;
-          executeVerinaBloom(fighter, true);
-        }
-      });
+      getActiveFighters().forEach(summonInitialCantarellaJellies);
     }
   }
 
@@ -2720,7 +2702,7 @@
     updateHeartSystem(dt);
     updateSigrikaSystem(dt);
     updateJinhsiSystem(dt);
-    updateVerinaPlants(dt);
+    updateVerinaFields(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
     resolveCauldronCollisions();
@@ -2803,7 +2785,7 @@
     updateHeartSystem(dt);
     updateSigrikaSystem(dt);
     updateJinhsiSystem(dt);
-    updateVerinaPlants(dt);
+    updateVerinaFields(dt);
     updateBrantSystem(dt);
     updateBlackSlams(dt);
     resolveCauldronCollisions();
@@ -2835,7 +2817,8 @@
       if (fighter.hp <= 0 || fighter.vortexLockTimer > 0) continue;
       const opponent = nearestOpponent(fighter);
       if (!opponent) {
-        if (fighter.aemeath) handleAbility(fighter, null, dt);
+        if (fighter.aemeath || fighter.template.id === "06") handleAbility(fighter, null, dt);
+        if (fighter.template.id === "06" && !voicePauseActive) tryBasicAttack(fighter, null);
         continue;
       }
       updateWandererCombatState(fighter, opponent, dt);
@@ -3161,7 +3144,6 @@
     fighter.frenzy = Math.max(0, fighter.frenzy - dt);
     fighter.timeForceTimer = Math.max(0, fighter.timeForceTimer - dt);
     fighter.timeSlowTimer = Math.max(0, fighter.timeSlowTimer - dt);
-    fighter.verinaSlowTimer = Math.max(0, fighter.verinaSlowTimer - dt);
     fighter.blackSlamClock = Math.max(0, fighter.blackSlamClock - dt);
     updateWandererHistory(fighter, dt);
     if (fighter.cantarellaMirageTimer > 0) {
@@ -3214,13 +3196,6 @@
       if (fighter.charge) {
         fighter.charge.timer = Math.max(0, fighter.charge.timer - dt);
         if (fighter.charge.timer === 0) resolveJianxinCharge(fighter);
-      }
-    }
-    if (fighter.template.id === "06" && fighter.hp > 0) {
-      if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (fighter.skillClock === 0) {
-        spawnVerinaPlant(fighter, fighter.x, fighter.y, false);
-        fighter.skillClock = fighter.template.skillCooldown;
       }
     }
     if (fighter.template.id === "09" && fighter.hp > 0) {
@@ -3586,7 +3561,6 @@
     if (fighter.template.ultimateType === "autoThreshold" && fighter.overclock > 0) multiplier *= 2;
     if (fighter.timeForceTimer > 0) multiplier *= 1.3;
     if (fighter.timeSlowTimer > 0) multiplier *= 0.7;
-    if (fighter.verinaSlowTimer > 0) multiplier *= 0.5;
     if (fighter.cantarellaSlowTimer > 0) multiplier *= fighter.template.mirageSlowMultiplier || 0.2;
     if (fighter.heartLanternSlowTimer > 0) multiplier *= 1 - fighter.heartLanternSlow;
     if (fighter.template.id === "04" && fighter.brantUltimateTimer > 0) multiplier *= 2;
@@ -3615,12 +3589,12 @@
     if (state !== "playing") return;
     if (enemy.hp > 0 && enemyTarget && enemy.vortexLockTimer <= 0) updateWandererCombatState(enemy, enemyTarget, dt);
     if (state !== "playing") return;
-    if (player.hp > 0 && (playerTarget?.hp > 0 || player.aemeath)) handleAbility(player, playerTarget, dt);
+    if (player.hp > 0 && (playerTarget?.hp > 0 || player.aemeath || player.template.id === "06")) handleAbility(player, playerTarget, dt);
     if (state !== "playing" || voicePauseActive) return;
-    if (enemy.hp > 0 && (enemyTarget?.hp > 0 || enemy.aemeath)) handleAbility(enemy, enemyTarget, dt);
+    if (enemy.hp > 0 && (enemyTarget?.hp > 0 || enemy.aemeath || enemy.template.id === "06")) handleAbility(enemy, enemyTarget, dt);
     if (state !== "playing" || voicePauseActive) return;
-    if (player.hp > 0 && playerTarget?.hp > 0) tryBasicAttack(player, playerTarget);
-    if (state === "playing" && !voicePauseActive && enemy.hp > 0 && enemyTarget?.hp > 0) tryBasicAttack(enemy, enemyTarget);
+    if (player.hp > 0 && (playerTarget?.hp > 0 || player.template.id === "06")) tryBasicAttack(player, playerTarget);
+    if (state === "playing" && !voicePauseActive && enemy.hp > 0 && (enemyTarget?.hp > 0 || enemy.template.id === "06")) tryBasicAttack(enemy, enemyTarget);
   }
 
   function updateCombatSingle(fighter, opponent, dt) {
@@ -4718,7 +4692,6 @@
 
   function getTimeVortexTargets() {
     // Time vortices affect combatants and Cantarella's independent jellyfish only.
-    // White Sheep, sprouts/vines, and other summons continue to act normally.
     return [
       ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
       ...cantarellaJellies.filter((unit) => unit.hp > 0)
@@ -4751,19 +4724,18 @@
     if (healed > 0 && !options.noText) {
       spawnDamageText(fighter.x, fighter.y - fighter.r, `+${Math.round(healed)}`, options.color || "#d9ef7d", true);
     }
-    if (fighter.template.id === "06" && healed > 0) verinaVfx.healed(fighter);
-    if (fighter.template.id === "06" && hasVerinaVine(fighter)) {
-      triggerVerinaVineReaction(fighter, amount);
+    if (fighter.template.id === "06") {
+      verinaVfx.healed(fighter);
+      if (fighter.verinaBloomTimer > 0) triggerVerinaBloomReaction(fighter, amount);
     }
     return healed;
   }
 
-  function triggerVerinaVineReaction(owner, healingAmount) {
-    if (!owner || owner.template.id !== "06" || healingAmount <= 0 || !hasVerinaVine(owner)) return;
+  function triggerVerinaBloomReaction(owner, healingAmount) {
     getDamageableUnits()
       .filter((target) => target.side !== owner.side && target.hp > 0)
       .forEach((target) => {
-        const dealt = applySpecialDamage(target, healingAmount, owner, "生命共鸣", {
+        const dealt = applySpecialDamage(target, healingAmount, owner, "万物有灵", {
           color: "#d7e76d",
           noEnergy: true,
           quiet: true,
@@ -5372,187 +5344,175 @@
     updateCraters(dt);
   }
 
-  function setupVerinaPlants() {
-    getActiveFighters().forEach((fighter) => {
-      if (fighter.template.id === "06") {
-        spawnVerinaPlant(fighter, ARENA_SIZE / 2, ARENA_SIZE / 2, true);
-      }
-    });
+  function isInVerinaField(owner, x = owner.x, y = owner.y) {
+    return verinaFields.some(field => field.owner === owner && (x - field.x) ** 2 + (y - field.y) ** 2 <= field.r ** 2);
   }
 
-  function executeVerinaBloom(fighter, initial = false) {
-    if (!fighter || fighter.template.id !== "06" || fighter.hp < 160) return;
-    const cost = fighter.template.verinaUltimateHealthCost;
-    fighter.hp = Math.max(1, fighter.hp - cost);
-    fighter.verinaHealLevel += 1;
-    fighter.abilityCooldown = fighter.template.ultimateCooldown;
-    fighter.flash = Math.max(fighter.flash, 0.8);
-    effects.push({
-      type: "lifeBloom",
-      vnFx: "garden", vnLevel: fighter.verinaHealLevel,
-      fighter,
-      x: fighter.x,
-      y: fighter.y,
-      radius: ARENA_SIZE * 0.72,
-      life: 1.65,
-      maxLife: 1.65,
-      color: "#e7f58a"
-    });
-    effects.push({
-      vnFx: "wake",
-      type: "ring",
-      x: fighter.x,
-      y: fighter.y,
-      radius: 10,
-      growth: 920,
-      life: 1.05,
-      maxLife: 1.05,
-      color: "#f3ffad",
-      width: 10
-    });
-    spawnBurst(fighter.x, fighter.y, "#eaff9d", 54, 360, "vnPetal");
-    screenShake = Math.max(screenShake, 8);
-    announce(`${fighter.template.name} · 生命庭院`, fighter.template.color, 1.25);
-    addLog(
-      `${fighter.template.name}${initial ? "开局" : ""}释放生命庭院，失去 ${cost} 生命，芽愈等级提升至 ${fighter.verinaHealLevel}。`,
-      "ability"
-    );
+  function addVerinaField(owner, x, y, trail) {
+    const r = trail ? owner.r : owner.template.verinaFieldRadius * CELL_SIZE;
+    if (verinaFields.some(field => field.owner === owner && (field.coversArena
+      || (field.r >= r && Math.hypot(x - field.x, y - field.y) + r <= field.r)))) return;
+    verinaFields.push({ owner, x, y, r, age: 0, growthAge: 0, previousRadius: null, trail });
+  }
+
+  function plantVerinaField(owner) {
+    addVerinaField(owner, owner.x, owner.y, false);
+    owner.skillClock = owner.template.skillCooldown;
+    playAttackVoice(owner, "verinaPlant");
+    addLog(`${owner.template.name}施放「草木生长」，脚下开出花田。`, "ability");
+  }
+
+  function executeVerinaBloom(owner) {
+    owner.verinaBloomTimer = owner.template.ultimateDuration;
+    owner.verinaBloomX = owner.x;
+    owner.verinaBloomY = owner.y;
+    owner.verinaTrailX = owner.x;
+    owner.verinaTrailY = owner.y;
+    owner.verinaTrailRemainder = 0;
+    owner.verinaTrailStarted = false;
     playSound("shield");
   }
 
-  function spawnVerinaPlant(owner, x, y, atCenter = false) {
-    if (!owner || owner.hp <= 0 || owner.template.id !== "06") return;
-    const plant = {
-      id: ++verinaPlantSequence,
-      owner,
-      x,
-      y,
-      radius: owner.template.verinaFieldRadius * CELL_SIZE,
-      tickClock: owner.template.verinaTickInterval,
-      displayClock: 0,
-      atCenter,
-      isVine: false,
-      phase: random(0, Math.PI * 2),
-      displayName: "芽",
-      vortexLockTimer: 0,
-      vortexLockId: null,
-      vortexImmunity: new Map(),
-      vortexImmunityTimer: 0
-    };
-    verinaPlants.push(plant);
-    effects.push({
-      vnFx: "seed", vnPlant: plant,
-      type: "ring",
-      x,
-      y,
-      radius: 5,
-      growth: 220,
-      life: 0.55,
-      maxLife: 0.55,
-      color: "#d9ef7d",
-      width: 4
-    });
-    spawnBurst(x, y, "#d9ef7d", 16, 120, "vnPetal");
-    addLog(`${owner.template.name} 种下一颗芽（${verinaPlants.filter((item) => item.owner === owner).length}/${owner.template.verinaSproutsForVine}）。`, "ability");
-    const ownerPlants = verinaPlants.filter((item) => item.owner === owner);
-    if (ownerPlants.length >= owner.template.verinaSproutsForVine) {
-      growVerinaVine(owner);
-    } else if (state === "playing") {
-      playAttackVoice(owner, "verinaPlant");
+  function paintVerinaPath(owner, dt) {
+    const dx = owner.x - owner.verinaTrailX;
+    const dy = owner.y - owner.verinaTrailY;
+    const length = Math.hypot(dx, dy);
+    if (!length) return;
+    const activeLength = length * Math.min(1, owner.verinaBloomTimer / dt);
+    const spacing = owner.r * 0.8;
+    if (!owner.verinaTrailStarted) {
+      addVerinaField(owner, owner.verinaTrailX, owner.verinaTrailY, true);
+      owner.verinaTrailStarted = true;
     }
+    for (let d = spacing - owner.verinaTrailRemainder; d <= activeLength; d += spacing) {
+      addVerinaField(owner, owner.verinaTrailX + dx * d / length, owner.verinaTrailY + dy * d / length, true);
+    }
+    owner.verinaTrailRemainder = (owner.verinaTrailRemainder + activeLength) % spacing;
+    owner.verinaTrailX = owner.x;
+    owner.verinaTrailY = owner.y;
   }
 
-  function growVerinaVine(owner) {
-    const centerPlant = verinaPlants.find((plant) => plant.owner === owner && plant.atCenter && !plant.isVine);
-    if (!centerPlant) return;
-    centerPlant.isVine = true;
-    centerPlant.displayName = "藤";
-    centerPlant.tickClock = owner.template.vineTickInterval;
-    effects.push({
-      type: "vineBloom",
-      vnFx: "grow", vnPlant: centerPlant,
-      x: centerPlant.x,
-      y: centerPlant.y,
-      radius: CELL_SIZE * 8,
-      life: 1.1,
-      maxLife: 1.1,
-      color: "#d7e76d"
+  function growVerinaFields(dt) {
+    const expanded = [];
+    for (let i = verinaFields.length - 1; i >= 0; i--) {
+      const field = verinaFields[i];
+      if (field.owner.hp <= 0) {
+        verinaFields.splice(i, 1);
+        continue;
+      }
+      field.age += dt;
+      field.growthAge += dt;
+      const interval = field.owner.template.verinaGrowthInterval;
+      const steps = Math.floor((field.growthAge + 1e-8) / interval);
+      if (!steps || field.coversArena) continue;
+      field.growthAge = Math.max(0, field.growthAge - steps * interval);
+      const farX = Math.max(field.x - BOUNDARY, ARENA_SIZE - BOUNDARY - field.x);
+      const farY = Math.max(field.y - BOUNDARY, ARENA_SIZE - BOUNDARY - field.y);
+      field.previousRadius = field.r;
+      const fullRadius = Math.hypot(farX, farY);
+      field.r = Math.min(fullRadius, field.r + steps * field.owner.template.verinaGrowthStep * CELL_SIZE);
+      field.coversArena = field.r >= fullRadius;
+      expanded.push(field);
+    }
+    if (!expanded.length) return;
+    // A whole-arena field supersedes its owner's other patches. For partial
+    // coverage allow a growth step of clearance between staggered expansions.
+    const fullFields = new Map(expanded.filter(field => field.coversArena).map(field => [field.owner, field]));
+    verinaFields = verinaFields.filter(field => {
+      if (fullFields.has(field.owner)) return fullFields.get(field.owner) === field;
+      const gap = field.owner.template.verinaGrowthStep * CELL_SIZE;
+      return !expanded.some(other => other.owner === field.owner && other.r > field.r
+        && Math.hypot(field.x - other.x, field.y - other.y) + field.r + gap <= other.r);
     });
-    spawnBurst(centerPlant.x, centerPlant.y, "#f1ff9f", 64, 390, "vnPetal");
-    playAttackVoice(owner, "verinaVine");
-    announce(`${owner.template.name} · 藤蔓复苏`, "#eaff9d", 1.4);
-    addLog(`${owner.template.name} 的第 ${owner.template.verinaSproutsForVine} 颗芽已出现，中场嫩芽成长为藤。`, "ability");
-    screenShake = Math.max(screenShake, 9);
-    playSound("lightning");
   }
 
-  function hasVerinaVine(owner) {
-    return verinaPlants.some((plant) => plant.owner === owner && plant.isVine);
+  function plantVerinaBuds(owner) {
+    if (!isInVerinaField(owner)) return;
+    for (let i = 0; i < 2; i++) {
+      let x = owner.x, y = owner.y;
+      for (let attempt = 0; attempt < 12; attempt++) {
+        const angle = random(0, Math.PI * 2);
+        const offset = CELL_SIZE * random(0.55, 1.65);
+        const px = clamp(owner.x + Math.cos(angle) * offset, BOUNDARY, ARENA_SIZE - BOUNDARY);
+        const py = clamp(owner.y + Math.sin(angle) * offset, BOUNDARY, ARENA_SIZE - BOUNDARY);
+        if (isInVerinaField(owner, px, py)) { x = px; y = py; break; }
+      }
+      verinaBuds.push({ owner, x, y, age: 0, delay: owner.template.verinaBudDelay, seed: random(0, 1000) });
+    }
+    owner.attackClock = owner.template.attackCooldown;
   }
 
-  function updateVerinaPlants(dt) {
-    for (let i = verinaPlants.length - 1; i >= 0; i -= 1) {
-      const plant = verinaPlants[i];
-      if (!plant.owner || plant.owner.hp <= 0) {
-        verinaPlants.splice(i, 1);
-        continue;
-      }
-      if (plant.vortexLockTimer > 0) continue;
-      plant.displayClock += dt;
-      plant.tickClock -= dt;
-      if (plant.tickClock > 0 || state !== "playing") continue;
-      plant.tickClock += plant.isVine
-        ? plant.owner.template.vineTickInterval
-        : plant.owner.template.verinaTickInterval;
+  function launchVerinaPollen(bud) {
+    const { owner, x, y } = bud;
+    const target = nearestOpponent({ x, y, side: owner.side });
+    const angle = target ? Math.atan2(target.y - y, target.x - x) : random(0, Math.PI * 2);
+    const speed = 12 * CELL_SIZE;
+    projectiles.push({ kind: "verinaPollen", owner, target, x, y, age: 0, trail: [], life: 5,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, maxSpeed: speed,
+      r: CELL_SIZE * 0.12, color: "#d9ef7d", damage: owner.template.attackDamage });
+  }
 
-      if (plant.isVine) {
-        if (plant.displayClock >= 0.5) {
-          plant.displayClock = 0;
-          effects.push({
-            vnFx: "vinePulse", vnNode: plant,
-            type: "ring",
-            x: plant.x,
-            y: plant.y,
-            radius: plant.radius * 1.25,
-            growth: 24,
-            life: 0.3,
-            maxLife: 0.3,
-            color: "#e9fa96",
-            width: 2
-          });
-        }
-        continue;
-      }
+  function updateVerinaPollen(shot, dt) {
+    shot.age += dt;
+    shot.life -= dt;
+    if (shot.life <= 0 || shot.owner.hp <= 0) return true;
+    if (!shot.target || shot.target.hp <= 0 || shot.target.sealed || shot.target.jinhsiAirborne || shot.target.sigrikaAirborne) {
+      shot.target = nearestOpponent({ x: shot.x, y: shot.y, side: shot.owner.side });
+    }
+    if (shot.target) {
+      const angle = Math.atan2(shot.target.y - shot.y, shot.target.x - shot.x);
+      shot.vx = Math.cos(angle) * shot.maxSpeed;
+      shot.vy = Math.sin(angle) * shot.maxSpeed;
+    }
+    const x = shot.x, y = shot.y;
+    shot.trail.push({ x, y });
+    if (shot.trail.length > 8) shot.trail.shift();
+    shot.x += shot.vx * dt;
+    shot.y += shot.vy * dt;
+    const hit = traceHostileUnits(shot.owner, shot.r, x, y, shot.x, shot.y)[0];
+    if (heartBarrierBlockingProjectile(x, y, hit?.x ?? shot.x, hit?.y ?? shot.y, shot.r)) return true;
+    if (hit) {
+      const dealt = applyDamage(hit.unit, shot.damage, shot.owner, "花粉", { color: shot.color });
+      if (dealt > 0) verinaVfx.pollenHit(shot.owner, hit.unit);
+      return true;
+    }
+    return shot.x < BOUNDARY || shot.x > ARENA_SIZE - BOUNDARY || shot.y < BOUNDARY || shot.y > ARENA_SIZE - BOUNDARY;
+  }
 
-      const feedbackDue = plant.displayClock >= 0.5;
-      if (feedbackDue) plant.displayClock = 0;
-      let ownerInside = false;
-      let ownerHealed = 0;
-      if (Math.hypot(plant.owner.x - plant.x, plant.owner.y - plant.y) <= plant.radius + plant.owner.r) {
-        ownerInside = true;
-        const healAmount = Math.max(0, plant.owner.verinaHealLevel);
-        ownerHealed += healFighter(plant.owner, healAmount, {
-          color: "#d9ef7d",
-          noText: true
-        });
+  function updateVerinaFields(dt) {
+    if (state !== "playing" || dt <= 0) return;
+    verinaVfx.update(dt);
+    growVerinaFields(dt);
+    for (let i = verinaBuds.length - 1; i >= 0; i--) {
+      const bud = verinaBuds[i];
+      bud.age += dt;
+      if (bud.owner.hp > 0 && bud.age + 1e-8 < bud.delay) continue;
+      verinaBuds.splice(i, 1);
+      if (bud.owner.hp > 0) {
+        verinaVfx.bloom(bud.owner, bud);
+        launchVerinaPollen(bud);
       }
-      if (feedbackDue) {
-        effects.push({
-          vnFx: "pulse", vnNode: plant,
-          type: "ring",
-          x: plant.x,
-          y: plant.y,
-          radius: plant.radius,
-          growth: 18,
-          life: 0.3,
-          maxLife: 0.3,
-          color: "#d9ef7d",
-          width: 2
-        });
-        if (ownerInside && ownerHealed > 0) {
-          spawnDamageText(plant.owner.x, plant.owner.y - plant.owner.r, `+${Math.ceil(ownerHealed)}`, "#d9ef7d", true, false, false, true);
+    }
+    for (const owner of getActiveFighters()) {
+      if (owner?.hp <= 0 || owner?.template.id !== "06") continue;
+      const active = owner.verinaBloomTimer;
+      if (active > 0) paintVerinaPath(owner, dt);
+      if (isInVerinaField(owner)) {
+        const interval = owner.template.verinaTickInterval;
+        let t = interval - owner.verinaHealElapsed;
+        for (; t <= dt + 1e-8 && owner.hp > 0 && state === "playing"; t += interval) {
+          if (t > active + 1e-8) owner.verinaBloomTimer = 0;
+          healFighter(owner, 1, { noText: true });
         }
+        owner.verinaHealElapsed = Math.max(0, dt + interval - t);
+      } else {
+        owner.verinaHealElapsed = 0;
       }
+      owner.verinaBloomTimer = Math.max(0, active - dt);
+      if (owner.verinaBloomTimer < 1e-8) owner.verinaBloomTimer = 0;
+      if (owner.vortexLockTimer > 0) continue;
+      owner.skillClock = Math.max(0, owner.skillClock - dt);
+      if (owner.skillClock < 1e-8 && owner.stunned <= 0 && owner.freeze <= 0) plantVerinaField(owner);
     }
   }
 
@@ -7808,7 +7768,9 @@
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") return;
     if (fighter.attackClock > 0 || fighter.template.attackType === "none") return;
     if (fighter.template.id === "sigrika" && !sigrikaUnlocked(fighter, 1)) return;
-    if (fighter.aemeath) {
+    if (fighter.template.attackType === "verinaPollen") {
+      plantVerinaBuds(fighter);
+    } else if (fighter.aemeath) {
       beginAemeathAttack(fighter, opponent);
     } else if (fighter.conductive) {
       performConductiveAttack(fighter, opponent);
@@ -8310,8 +8272,6 @@
     if (fighter.template.ultimateType === "verinaBloom") {
       if (
         canAutocast
-        && hasVerinaVine(fighter)
-        && fighter.hp >= 160
         && fighter.abilityCooldown <= 0
         && !fighter.voiceUltimatePending
       ) {
@@ -8354,7 +8314,7 @@
   function useAbility(fighter = player, opponent = enemy, options = {}) {
     if (fighter?.hp <= 0) return;
     if (opponent?.aemeath?.form === "down" && fighter) opponent = nearestOpponent(fighter);
-    if (!fighter || !opponent || state !== "playing") return;
+    if (!fighter || state !== "playing" || (!opponent && fighter.template.id !== "06")) return;
     if (fighter.aemeath) return beginAemeathUltimate(fighter);
     if (fighter.conductive) {
       if (!canConductiveUseUltimate(fighter)) return;
@@ -8369,7 +8329,6 @@
     const isJinhsiUltimate = fighter.template.ultimateType === "jinhsiDragon";
     const isVerinaUltimate = fighter.template.ultimateType === "verinaBloom";
     const isAeroUltimate = fighter.template.ultimateType === "aeroUnbound";
-    if (isVerinaUltimate && fighter.hp < 160) return;
     if (isJinhsiUltimate) {
       if (!fighter.jinhsiUltimateUnlocked || fighter.jinhsiUltimatePhase !== "idle") return;
     } else if (!isVerinaUltimate && fighter.energy < 100) {
@@ -8378,7 +8337,6 @@
     if (fighter.abilityCooldown > 0 || (isAeroUltimate && !canAeroUseUltimate(fighter))) return;
     if (fighter.template.ultimateType === "abyssBurst" && !canAbyssUseUltimate(fighter)) return;
     if (fighter.template.ultimateType === "sigrikaSun" && !sigrikaUnlocked(fighter, 4)) return;
-    if (fighter.template.ultimateType === "verinaBloom" && !hasVerinaVine(fighter)) return;
     if (
       fighter.template.ultimateType === "cantarellaMirage"
       && fighter.cantarellaJellyDeaths < fighter.template.jellyDeathsToUnlock
@@ -8400,7 +8358,7 @@
         return;
       }
     }
-    fighter.energy = 0;
+    if (!isVerinaUltimate) fighter.energy = 0;
     fighter.fullEnergyTime = 0;
     fighter.abilityCooldown = fighter.template.ultimateCooldown ?? fighter.template.cooldown;
     fighter.flash = 1;
@@ -8410,14 +8368,14 @@
       isJinhsiUltimate
         ? `${fighter.template.name} 释放已解锁的「${fighter.template.ability}」！`
         : isVerinaUltimate
-          ? `${fighter.template.name} 场上有藤，触发「${fighter.template.ability}」！`
+          ? `${fighter.template.name} 开启「${fighter.template.ability}」！`
         : `${fighter.template.name} 共鸣能量已满，触发「${fighter.template.ability}」！`,
       "ability"
     );
     dom.screenReaderStatus.textContent = isJinhsiUltimate
       ? `${fighter.template.name}释放${fighter.template.ability}`
       : isVerinaUltimate
-        ? `${fighter.template.name}场上有藤，触发${fighter.template.ability}`
+        ? `${fighter.template.name}开启${fighter.template.ability}`
       : `${fighter.template.name}共鸣能量已满，触发${fighter.template.ability}`;
 
     if (fighter.template.ultimateType === "windCharge") {
@@ -8827,7 +8785,7 @@
     Object.assign(fighter, {
       knockback: null, charge: null, vortexLockId: null, vortexLockTimer: 0,
       freeze: 0, stunned: 0, paralyzed: 0, burn: 0, frenzy: 0, flash: 0,
-      cantarellaDreamed: false, cantarellaMirageOwner: null, cantarellaSlowTimer: 0, verinaSlowTimer: 0,
+      cantarellaDreamed: false, cantarellaMirageOwner: null, cantarellaSlowTimer: 0,
       heartLanternSlowTimer: 0, timeForceTimer: 0, timeSlowTimer: 0
     });
     fighter.vx = Math.cos(mech.resumeAngle);
@@ -9098,6 +9056,10 @@
     for (let i = projectiles.length - 1; i >= 0; i -= 1) {
       const projectile = projectiles[i];
       if (!projectile.independent && projectile.owner?.vortexLockTimer > 0) continue;
+      if (projectile.kind === "verinaPollen") {
+        if (updateVerinaPollen(projectile, dt)) projectiles.splice(i, 1);
+        continue;
+      }
       if (projectile.kind === "conductiveArrow") {
         if (updateConductiveArrow(projectile, dt)) projectiles.splice(i, 1);
         continue;
@@ -9613,6 +9575,7 @@
   function fighterGaugePercent(fighter) {
     const pilot = fighter.aemeath;
     if (pilot) return pilot.form === "mech" ? pilot.sync : pilot.tier * 25;
+    if (fighter.template.id === "06") return 100 * (1 - clamp(fighter.abilityCooldown / fighter.template.ultimateCooldown, 0, 1));
     return clamp(fighter.energy, 0, 100);
   }
 
@@ -9622,7 +9585,8 @@
       if (pilot.form === "down") return `复活 ${pilot.reviveRemaining.toFixed(1)}s`;
       return pilot.form === "mech" ? `机兵 · 撞墙 ${pilot.wallHits || 0}/10` : "人形";
     }
-    return `共鸣 ${Math.round(fighterGaugePercent(fighter))}%${fighter.template.id === "06" ? ` · 芽愈 Lv.${fighter.verinaHealLevel}` : ""}`;
+    if (fighter.template.id === "06") return fighter.abilityCooldown > 0 ? `万物有灵 · ${fighter.abilityCooldown.toFixed(1)}s` : "万物有灵 · 就绪";
+    return `共鸣 ${Math.round(fighterGaugePercent(fighter))}%`;
   }
 
   function aemeathActionText(fighter) {
@@ -9719,7 +9683,7 @@
     if (fighter.stunned > 0) return "眩晕";
     if (fighter.aemeath) return aemeathActionText(fighter);
     if (fighter.abyssForm) return "暗涌形态";
-    if (fighter.template.id === "06" && hasVerinaVine(fighter)) return `藤 · Lv.${fighter.verinaHealLevel}`;
+    if (fighter.template.id === "06") return verinaFieldStatus(fighter);
     if (fighter.template.id === "04" && fighter.brantBigAnchorLock) return "落锚定身";
     if (fighter.template.id === "04" && fighter.brantAirborneTimer > 0) return "空中";
     if (fighter.template.id === "04" && fighter.brantUltimateTimer > 0) return "加速";
@@ -9880,21 +9844,17 @@
       dom.enemyBrantGauge.querySelector("i").style.width = `${clamp(enemy.brantSpecialEnergy, 0, 100)}%`;
       setHudText(dom.enemyBrantText, `${Math.round(enemy.brantSpecialEnergy)}`);
     }
-    const verinaUnlocked = player.template.ultimateType !== "verinaBloom" || hasVerinaVine(player);
     const cantarellaUnlocked = player.template.ultimateType !== "cantarellaMirage"
       || player.cantarellaJellyDeaths >= player.template.jellyDeathsToUnlock;
     const jinhsiUnlocked = player.template.ultimateType !== "jinhsiDragon"
       || (player.jinhsiUltimateUnlocked && player.jinhsiUltimatePhase === "idle");
     const aeroUnlocked = player.template.ultimateType !== "aeroUnbound" || canAeroUseUltimate(player);
     const conductiveUnlocked = !player.conductive || canConductiveUseUltimate(player);
-    const verinaHealthReady = player.template.ultimateType !== "verinaBloom" || player.hp >= 160;
     const ultimateAvailable = !player.template.transformThreshold
       && player.template.ultimateType !== "autoThreshold"
       && !player.charge
       && player.template.ultimateType !== "abyssBurst"
       && !(player.template.ultimateType === "sigrikaSun" && player.sigrikaRunes < 4)
-      && verinaUnlocked
-      && verinaHealthReady
       && cantarellaUnlocked
       && jinhsiUnlocked
       && aeroUnlocked
@@ -9906,9 +9866,7 @@
       ? conductiveUnlocked
       : player.template.ultimateType === "jinhsiDragon"
       ? jinhsiUnlocked
-      : player.template.ultimateType === "verinaBloom"
-        ? verinaUnlocked
-        : energy >= 100;
+      : player.template.ultimateType === "verinaBloom" || energy >= 100;
     const playerCooldownReady = player.abilityCooldown <= 0;
     const ready = mode === "play" && energyReady && playerCooldownReady && ultimateAvailable && state === "playing" && !manualPaused;
     if (dom.abilityButton.disabled === ready) dom.abilityButton.disabled = !ready;
@@ -9937,12 +9895,8 @@
         status = aemeathActionText(player);
       } else if (player.abyssForm) {
         status = `暗涌形态 · 暗涌 ${Math.ceil(player.abyssEnergy)} · 受击 ${player.abyssHitsTaken}/${player.template.ultimateHitsTaken}`;
-      } else if (player.template.id === "06" && player.hp < 160) {
-        status = "生命低于 160 · 生命庭院锁定";
-      } else if (player.template.id === "06" && hasVerinaVine(player)) {
-        status = `生命共鸣 · 芽愈 Lv.${player.verinaHealLevel}`;
-      } else if (player.template.id === "06" && player.verinaSlowTimer > 0) {
-        status = "藤蔓束缚 · 移速 -50%";
+      } else if (player.template.id === "06") {
+        status = verinaFieldStatus(player);
       } else if (player.template.id === "04" && player.brantBigAnchorLock) {
         status = "中场落锚 · 定身";
       } else if (player.template.id === "04" && player.brantAirborneTimer > 0) {
@@ -10083,20 +10037,19 @@
         life: random(0.24, 0.72),
         maxLife: 0.72,
         size: random(1.4, 4.4),
-        ...(style === "jhScale" || style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" || style === "vnPetal" ? { type: style } : {}),
+        ...(style === "jhScale" || style === "spectro" || style === "havoc" || style === "aero" || style === "volt" || style === "jxLeaf" || style === "jxPearl" || style === "brSpark" ? { type: style } : {}),
         color
       });
     }
   }
 
-  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false, brLabel = false, vnLabel = false) {
+  function spawnDamageText(x, y, value, color, positive = false, jxLabel = false, brLabel = false) {
     floatingTexts.push({
       x,
       y,
       text: `${positive ? "" : "−"}${value}`,
       ...(jxLabel ? { jxLabel } : {}),
       ...(brLabel ? { brLabel } : {}),
-      ...(vnLabel ? { vnLabel } : {}),
       color,
       life: 0.82,
       maxLife: 0.82,
@@ -10161,12 +10114,12 @@
     ctx.translate(shakeX, shakeY);
     ctx.drawImage(arenaLayer, 0, 0, ARENA_SIZE, ARENA_SIZE);
     drawRegionAmbience(ctx, ARENA_THEME, visualTime);
+    verinaVfx.groundLayer();
     spectroVfx.world();
     drawHeartSystem();
     jinhsiVfx.world();
     drawCantarellaMirage();
     brantVfx.world();
-    verinaVfx.world();
     drawWindFields();
     drawCraters();
     blackSlams.forEach(ankoVfx.warning);
@@ -10185,7 +10138,7 @@
     drawCantarellaUmbrellas();
     drawWindWaves();
     drawEffects(true);
-    verinaVfx.contacts();
+    verinaVfx.action();
     getActiveFighters().forEach((fighter, index) => {
       if (!fighter.jinhsiAirborne && (fighter.hp > 0 || fighter.aemeath?.form === "down" || (voicePauseActive && voiceFocusFighter === fighter))) {
         drawFighter(fighter, visualTime + index * 0.7);
@@ -10201,6 +10154,7 @@
     drawSigrikaImpact();
     jinhsiVfx.countdowns();
     heartVfx.foreground();
+    verinaVfx.foreground();
     drawFloatingTexts();
     drawAemeathCinematic();
     drawVoicePauseEffect();
@@ -10245,6 +10199,11 @@
     replayBar(paint, x + syncStart, y, width - syncStart, height, pilot.sync / 100, "#81e7e0", "#354554");
   }
 
+  function verinaFieldStatus(fighter) {
+    if (fighter.verinaBloomTimer > 0) return `万物有灵 ${fighter.verinaBloomTimer.toFixed(1)}s`;
+    return isInVerinaField(fighter) ? "花田内 · 治疗中" : "花田外";
+  }
+
   function replaySpecialReadout(fighter) {
     const id = fighter.template.id;
     if (fighter.aemeath) {
@@ -10276,8 +10235,7 @@
         : `水母死亡 ${fighter.cantarellaJellyDeaths}/${required}`;
     }
     if (id === "06") {
-      const plants = verinaPlants.filter((item) => item.owner === fighter).length;
-      return `芽 ${plants}/${fighter.template.verinaSproutsForVine} · 芽愈 Lv.${fighter.verinaHealLevel}${hasVerinaVine(fighter) ? " · 藤蔓复苏" : ""}`;
+      return `${verinaFieldStatus(fighter)} · 草木生长 ${fighter.skillClock.toFixed(1)}s`;
     }
     if (id === "07") {
       const modeText = fighter.jinhsiEmpowered ? "强化" : "初始";
@@ -10389,7 +10347,7 @@
     paint.textAlign = "left";
     paint.font = "700 8px 'Microsoft YaHei'";
     paint.fillStyle = "#aeb6c6";
-    const resources = fighter.aemeath ? replaySpecialReadout(fighter) : `共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`;
+    const resources = fighter.aemeath ? replaySpecialReadout(fighter) : `${fighterGaugeText(fighter)} · ${replaySpecialReadout(fighter)}`;
     paint.fillText(resources, contentX, hasSpecialBar ? 72 : 65);
     paint.fillStyle = colorWithAlpha(fighter.template.color, 0.94);
     paint.fillText(replayFighterStatus(fighter), contentX, hasSpecialBar ? 84 : 80);
@@ -10434,7 +10392,7 @@
       const prefix = compact ? `${aemeathActionText(fighter)} · ` : "";
       paint.fillText(prefix + replaySpecialReadout(fighter), x + padding, energyY + (compact ? 11 : 16), barWidth);
     } else {
-      paint.fillText(`共鸣 ${Math.round(fighter.energy)}% · ${replaySpecialReadout(fighter)}`, x + padding, energyY + (compact ? 11 : 16));
+      paint.fillText(`${fighterGaugeText(fighter)} · ${replaySpecialReadout(fighter)}`, x + padding, energyY + (compact ? 11 : 16));
     }
     if (!compact) {
       paint.fillStyle = colorWithAlpha(fighter.template.color, 0.92);
@@ -10525,7 +10483,7 @@
         paint.fillText(`同步率 ${Math.round(fighter.aemeath.sync)}%`, barX + barWidth * 0.38 + 6, 500);
         drawReplayAemeathMeters(paint, fighter.aemeath, barX, 516, barWidth, 7);
       } else {
-        paint.fillText("共鸣", barX, 500);
+        paint.fillText(fighter.template.id === "06" ? "万物有灵" : "共鸣", barX, 500);
         replayBar(paint, barX, 516, barWidth, 7, fighterGaugePercent(fighter) / 100, "#ffd84d");
       }
 
@@ -11982,572 +11940,105 @@
     return { world, states, guard, wake, shot, mote, draw, label };
   })();
 
-  // 06 · 维里奈。装饰用已有的帧时钟和特效寿命驱动，不取用战斗随机数。
+  // 花田、花苞和弹体的位置由战斗系统维护，装饰动画使用同一个战斗时钟。
   const verinaVfx = (() => {
-    const pi = Math.PI, tau = 2*pi, sin = Math.sin, cos = Math.cos;
-    const unit = u => clamp(u, 0, 1), out = u => 1 - (1 - unit(u)) ** 3;
-    const green = "#39d59a", mint = "#91ffdb", pearl = "#f8ffec", lime = "#ddfa83";
-    const gold = "#ffdc75", pink = "#ffbbd3", jade = "#168c68", deep = "#083c39";
-    const tint = colorWithAlpha;
-    const lastHeal = new WeakMap(), lastResponse = new WeakMap(), hits = new Map();
-    const growing = new Map();
-    // A cluster of 0.05 s ticks shares one animation. Full HP can still trigger a hit.
-    function touch(records, key) {
-      const old = records.get(key);
-      if (!old || visualTime - old.end > 0.32) records.set(key, { start: visualTime, end: visualTime });
-      else old.end = visualTime;
-    }
-    function healed(f) { touch(lastHeal, f); }
-    function reacted(owner, target) {
-      touch(lastResponse, owner);
-      touch(hits, target);
-    }
-    function reset() { hits.clear(); growing.clear(); }
-    function light(record) {
-      return record ? unit(1 - (visualTime - record.end) / 0.34) : 0;
-    }
-    function paint(c) { ctx.fillStyle = c; ctx.fill(); }
-    function stroke(c, w) {
-      ctx.lineWidth = w;
-      ctx.strokeStyle = c;
-      ctx.stroke();
-    }
-    function arc(x, y, rx, ry, angle = 0, a = 0, b = tau) {
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, angle, a, b);
-    }
-    function start(x, y) { ctx.beginPath(); ctx.moveTo(x, y); }
-    function ramp(x, y, u, v, ...colors) {
-      const g = ctx.createLinearGradient(x,y,u,v);
-      colors.forEach((c,i) => g.addColorStop(i/(colors.length-1), c));
-      return g;
-    }
-    function glow(x, y, r, c, a) {
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, tint(c, a));
-      g.addColorStop(0.38, tint(c, a*0.47));
-      g.addColorStop(1, tint(c, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(x-r, y-r, 2*r, 2*r);
-    }
-    const glint = new Path2D("M0 -1 Q.05 -.06 .79 0 Q.05 .06 0 1 Q-.05 .06 -.79 0 Q-.05 -.06 0 -1Z");
-    const blade = new Path2D("M0 0 Q-4 -10 4 -19 Q3 -9 0 0Z");
-    const leaflet = new Path2D("M0 0 C-2 -10 4 -16 16 -20 C15 -9 13 -1 0 0Z");
-    const facet = new Path2D("M0 0 Q6 -5 16 -20 Q14 -2 0 0Z");
-    const petal = new Path2D("M0 1 C-2.9 -.7 -4.5 -5.5 -2.6 -8.4 Q-.5 -10 0 -11 Q1.8 -9 3 -8.3 C4.5 -5.5 3 -.8 0 1Z");
-    const floret = new Path2D();
-    for (let i = 0; i < 5; i++) {
-      const a = i * tau / 5;
-      floret.addPath(petal, { a:cos(a), b:sin(a), c:-sin(a), d:cos(a), e:0, f:0 });
-    }
-    function mark(shape, x, y, a, w, h, c) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(a);
-      ctx.scale(w, h);
-      ctx.fillStyle = c;
-      ctx.fill(shape);
-      ctx.restore();
-    }
-    function star(x, y, r, c = pearl, a = 0) {
-      mark(glint, x, y, a, r, r, c);
-    }
-    function leaf(x, y, angle, size, base = jade, edge = mint) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.scale(size, size);
-      ctx.fillStyle = base;
-      ctx.fill(leaflet);
-      ctx.fillStyle = edge;
-      ctx.fill(facet);
-      if (size > 0.58) {
-        start(0, 0); ctx.quadraticCurveTo(9, -10, 15, -19);
-        stroke(tint(pearl, 0.82), 0.85);
-        start(6, -7); ctx.lineTo(6, -13);
-        ctx.moveTo(9,-11); ctx.lineTo(13,-12);
-        stroke(tint(pearl, 0.55), 0.69);
-      }
-      ctx.restore();
-    }
-    function flower(x, y, r, a, c = pearl) {
-      mark(floret, x, y, a, r/11, r/11, c);
-      arc(x, y, r*0.25, r*0.25);
-      paint(gold);
-    }
-    function motes(n, r, t, phase) {
-      for (let i = 0; i < n; i++) {
-        const age = (t*0.58 + i*0.618 + phase) % 1;
-        const a = phase + i*2.4 + age*0.55;
-        const d = r * (0.49 + 0.42*sin(i*7.3 + phase));
-        const x = cos(a)*d, y = sin(a)*d - r*0.42*age;
-        const v = sin(pi*age);
-        if (i%3 === 0) star(x,y, v*5.2, i%2 ? gold : pearl, a);
-        else {
-          arc(x, y, 1.45*v, 1.45*v);
-          paint(i%2 ? mint : lime);
-        }
-      }
-    }
-    function seedling(t, amount) {
-      ctx.save();
-      ctx.translate(0, 5);
-      ctx.scale(amount, amount);
-      const sway = 1.8*sin(t);
-      arc(0, 1, 12, 3); paint(tint(deep, 0.73));
-      start(0, 2); ctx.quadraticCurveTo(-2, -9, sway, -21);
-      stroke(deep, 4.3); stroke(lime, 2.2);
-      leaf(-1,-6,-1.85+0.08*sin(t),0.83,"#269b70","#b8ee65");
-      leaf(-1,-10,0.22+0.09*cos(t),0.9,"#5abf69","#e6ff8b");
-      leaf(0,0,-0.04,0.44,jade,green);
-      leaf(0,0,-2.14,0.47,jade,green);
-      glow(sway,-21,12,lime,0.66);
-      star(sway,-21,5.3+1.7*sin(t*1.6),pearl,0.16);
-      ctx.restore();
-    }
-    function title(text,y,c) {
-      ctx.save();
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.font = "800 9px sans-serif";
-      ctx.lineWidth = 2.7;
-      ctx.strokeStyle = deep;
-      ctx.strokeText(text,0,y);
-      ctx.fillStyle = c;
-      ctx.fillText(text,0,y);
-      ctx.restore();
-    }
-    function sprout(b, growth, sparse) {
-      const r = b.radius, t = visualTime, f = b.owner;
-      const inside = state === "playing" && f.verinaHealLevel > 0 && b.vortexLockTimer <= 0
-        && Math.hypot(f.x - b.x, f.y - b.y) <= r + f.r;
-      const clock = t*1.79 + b.phase;
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      // Keep the radius fixed. The existing contact check also includes the character's radius.
-      if (!sparse || inside) glow(0, 0, r, inside ? green : "#80f5ba", inside ? 0.28 : 0.105);
-      arc(0,0,r,r);
-      paint(tint("#175346", inside ? 0.22 : 0.1));
-      stroke(tint(deep, 0.58), 2.6);
-      stroke(tint(inside ? mint : "#a6ed9f", inside ? 0.97 : 0.54), inside ? 1.69 : 1.08);
-      const spin = b.phase + t * (inside ? 0.54 : 0.15);
-      if (!sparse || inside) {
-        for (let i = 0; i < 3; i++) {
-          const a = spin + i*tau/3;
-          arc(0, 0, r-3.6, r-3.6, 0, a+0.11, a+1.67);
-          stroke(tint(inside ? pearl : mint, inside ? 0.78 : 0.29), 0.93);
-          const x = (r-1.6)*cos(a), y = (r-1.6)*sin(a);
-          if (inside) flower(x, y, 4.7, a, i===1? pink:pearl);
-          else leaf(x,y,a-0.87,0.35,jade,lime);
-        }
-        motes(inside ? 9 : 4, r*0.92, t, b.phase);
-      }
-      seedling(clock, growth * Math.min(1, r/58));
-      title("芽", 15, inside ? pearl : "#cdffb3");
-      ctx.restore();
-    }
-    // Grow curved stems from the centre, with leaves following a travelling node.
-    function tendril(length, turn, h, q, energy, seed, sparse) {
-      ctx.save();
-      ctx.rotate(turn);
-      const point = u => [length*u, h*(sin(u*5.6) - u*0.38)];
-      const count = sparse ? 11 : 21;
-      start(0, 0);
-      for (let j = 1; j <= count; j++) ctx.lineTo(...point(q*j/count));
-      stroke(tint(deep,0.82), 5.3);
-      stroke(ramp(0,0,length,0, jade,green,energy>0.12?lime:mint), 2.65);
-      stroke(tint(pearl,0.5), 0.74);
-      for (let i = 0; i < (sparse ? 2 : 4); i++) {
-        const u = 0.28 + i*(sparse ? 0.36 : 0.18);
-        if (u > q) break;
-        const [x,y] = point(u);
-        const a = Math.atan2(h*(5.6*cos(u*5.6)-0.38),length);
-        const d = unit((q-u)*9) * (0.43 + 0.18*sin(i*2.4+seed));
-        leaf(x,y,a + (i%2 ? 1.72 : 0.03),d, jade, i%2 ? "#91e89b":mint);
-      }
-      if (q > 0.12) {
-        const [x,y] = point(q);
-        if (q < 1 || energy > 0.1) star(x,y,6.5 + 4*energy,pearl);
-        if (q > 0.85) flower(x,y,5.6*unit((q-0.85)*7),turn,seed%2 ? pearl : pink);
-      }
-      if (energy > 0 && !sparse) {
-        const [x,y] = point(((visualTime*1.48 + seed*0.29)%1)*q);
-        star(x,y,energy*9,gold,turn);
-      }
-      ctx.restore();
-    }
-    function vine(b, q, sparse) {
-      const t = visualTime, energy = light(lastResponse.get(b.owner));
-      const scale = Math.min(1, CELL_SIZE/27), n = sparse ? 5 : 7;
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      glow(0,0,165*scale,green,0.18+0.17*energy);
-      for (let j = 0; j < n; j++) {
-        const a = b.phase + tau*j/n + 0.07*sin(1.6*t+j);
-        const l = (128 + 43*sin(1.96*j) + 8*sin(t+j))*scale;
-        const h = (16 + 6*sin(1.37*t+j*2.4))*scale;
-        tendril(l, a, h, out(q*(1.35+0.23*cos(j))), energy,j,sparse);
-      }
-      const s = (0.37 + 0.63*out(q*1.96))*scale;
-      ctx.scale(s,s);
-      for (let i = 0; i < 5; ++i) {
-        const a = i*tau/5+t*0.092;
-        leaf(4*cos(a),4*sin(a),a+0.65,1.48,deep,"#2ab689");
-        arc(0,0,36,22,a,0.35,2.92); stroke(tint(mint,0.65),1.4);
-      }
-      glow(0,0,54,lime,0.42+energy*0.38);
-      flower(0,0,29+1.56*sin(t*2.3),t*0.092, "#dfffe4");
-      flower(0,0,17,t*0.092 + 0.61,"#98ed9e");
-      star(0,0,13+energy*9,pearl,0.25);
-      motes(sparse ? 5 : 13,78,t,b.phase);
-      title("藤",36,pearl);
-      ctx.restore();
+    const owners = new Map();
+    const bounds = { x: BOUNDARY, y: BOUNDARY, w: ARENA_SIZE - 2 * BOUNDARY, h: ARENA_SIZE - 2 * BOUNDARY };
+    let clock = 0;
+    let ground;
+    let refreshedAt = -Infinity;
+    let frames = [];
+
+    function createPainter() {
+      return window.VerinaFX.create({ quality: LOW_POWER_DEVICE ? "low" : "high" });
     }
 
-    // 星星花：五束交叠的透光叶脉，尖端合为一枚亮叶。
-    function starlily(x, y, size, angle, open, main) {
-      if (open <= 0) return;
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.rotate(angle);
-      ctx.scale(size, size);
-      const length = 0.34 + 0.66*open;
-      glow(0,0,86,main ? green : "#d6bf77",0.43);
-      const silk = ramp(0,0,0,-64,"#ecffce", mint, pearl);
-      for (let i = 0; i < 5; ++i) {
-        ctx.save();
-        ctx.scale(0.23+0.77*open,length);
-        start(0,0);
-        ctx.bezierCurveTo(-20,-18,-13,-41,0,-63);
-        ctx.bezierCurveTo(13,-41,20,-18,0,0);
-        paint(tint(main ? mint : lime,0.12));
-        stroke(main ? silk : pearl,1.45);
-        for (const s of [-1,1]) {
-          start(s*10,4);
-          ctx.bezierCurveTo(-s*18,-12,-s*2,-39,0,-56);
-          stroke(tint(pearl,0.89),0.79);
-          start(s*2,-2);
-          ctx.quadraticCurveTo(s*19,-15,s*6,-47);
-          stroke(tint(mint,0.66),0.94);
-        }
-        start(0,-38);
-        ctx.quadraticCurveTo(-8,-49,0,-64);
-        ctx.quadraticCurveTo(8,-49,0,-38);
-        paint(main ? pearl : "#fff5c6");
-        start(0,-42); ctx.lineTo(0,-59); stroke(main ? mint : gold,1);
-        if (main) {
-          star(0,-65,4.2,pearl);
-          star(7,-32,2.7,pearl,0.63);
-        }
-        ctx.restore();
-        ctx.rotate(tau/5);
+    function visual(owner) {
+      if (!owners.has(owner)) {
+        owners.set(owner, { painter: createPainter(), healAt: -Infinity, blooms: [], hits: [], responses: new Map() });
       }
-      ctx.globalCompositeOperation = "lighter";
-      glow(0,0,25,mint,0.68);
-      star(0,0,20,pearl,0.28);
-      star(0,0,16,gold,-0.39);
-      ctx.restore();
+      return owners.get(owner);
     }
 
-    // A planted skirt of grasses at the cast position. Blossoms follow, then lift away.
-    function meadow(p, radius) {
-      const unfold = out(p*3.6), fade = unit((1-p)*3.2);
-      const r = radius*(0.4 + 0.6*unfold);
-      const n = LOW_POWER_DEVICE ? 38 : 72;
-      ctx.save();
-      ctx.globalAlpha *= fade*0.92;
-      const g = ramp(-r,0,r,0,tint(mint,0.16),green,pearl,mint,tint(mint,0.12));
-      arc(0, 13, r, r*0.39);
-      paint(tint("#1b8566",0.19)); stroke(g,1.7);
-      arc(0, 13, r*1.04,r*0.414,0,p*2.3,p*2.3+4.25);
-      stroke(tint(pearl,0.74),1.25);
-      for (let i = 0; i < n; ++i) {
-        const a = i*2.4, v = 0.5+0.5*sin(3.72*i);
-        const d = r*(0.69+0.31*v), x = cos(a)*d, y = 13+sin(a)*d*0.39;
-        if (Math.abs(x) < 40 && y < 43) continue;
-        const u = out((p-v*0.085)*4.8);
-        const h = u*(0.39+1.65*(0.5+0.5*cos(4.3*i)));
-        const turn = 0.39*cos(a)+0.12*sin(i+p*9);
-        mark(blade,x,y,turn,1.03,h,i%4 ? "#39dc9f":mint);
-        mark(blade,x-3,y,turn-0.56,0.63,h*0.76,i%3 ? "#8dfdcc":lime);
-        if (i%2 === 0 || (LOW_POWER_DEVICE && i%3 === 0)) {
-          const f = unit((p - 0.06 - v*0.08)*7);
-          const cx = x+18*h*sin(turn+0.15), cy = y-17*h*cos(turn);
-          flower(cx,cy, f*(3.4 + v*3.7),a + p, [pearl, gold, pink, pearl, lime][i%5]);
+    function update(dt) {
+      clock += dt;
+      for (const record of owners.values()) {
+        record.blooms = record.blooms.filter(bud => clock - bud.openedAt < 0.69);
+        record.hits = record.hits.filter(hit => clock - hit.at < 0.42);
+        for (const [target, at] of record.responses) {
+          if (clock - at >= 0.29) record.responses.delete(target);
         }
       }
-      ctx.restore();
-    }
-    function garden(e,p) {
-      const turn = e.y < 170 ? 1 : -1;
-      const reach = unit((p-0.026)*5.2), open = out((p-0.11)*3.9);
-      const base = clamp(e.x,136,ARENA_SIZE-136)-e.x;
-      const x = base * out(reach), y = turn*(20 + 93*out(reach) + 13*p);
-      const fade = unit((1-p)*3.4), fan = out((p-0.175)*4);
-      ctx.save();
-      ctx.globalAlpha *= fade;
-      glow(0,0,185+41*open,"#37eaa5",0.32);
-      meadow(p,154);
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const ray = ramp(0,0,x,y, tint(green,0.12), mint,pearl);
-      start(0,0); ctx.quadraticCurveTo(0,y*0.7,x,y);
-      stroke(tint(mint,0.13),11); stroke(tint(mint,0.34),4); stroke(ray,1.55);
-      for (let i = 0; i < 4; i++) {
-        const v = (p*2.6 + i*0.25)%1;
-        star(x*v*v,y*(1.4*v-0.4*v*v),7*sin(pi*v),pearl,p);
-      }
-      if (reach > 0.1) {
-        glow(x,y,45,mint,0.36);
-        star(x,y,14 + 8*sin(pi*p),pearl);
-      }
-      ctx.restore();
-      const w = 86*fan, h = -turn*32*fan;
-      for (const s of [-1,1]) {
-        ctx.save();
-        ctx.translate(x,y);
-        ctx.scale(s,1);
-        start(0,0); ctx.bezierCurveTo(41*fan,h*1.29,62*fan,h*0.32,w,h);
-        stroke(tint(mint,0.69*fan),1.1);
-        const dust = LOW_POWER_DEVICE ? 26 : 54;
-        for (let i=0; i<dust; ++i) {
-          const v = (p*0.87 + i*0.618)%1, d = 145*v*fan;
-          const py = -turn*(35*v+sin(v*pi)*12)+sin(i*7.9+p*11)*(4+v*12);
-          const m = sin(pi*v)*fan;
-          arc(d,py,m*(i%3?0.74:1.21),m*(i%3?0.74:1.21));
-          paint(i%2?pearl:gold);
-        }
-        ctx.restore();
-        starlily(x+s*w,y+h,0.51*fan, pi + s*(0.51-0.18*p),fan,false);
-      }
-      starlily(x,y,0.83 + open*0.26,pi + 0.1*sin(p*6),open,true);
-      for (let i=0; i<(LOW_POWER_DEVICE?10:19); ++i) {
-        const v = unit((p-0.05-0.16*sin(i*8.41))*1.19), k = sin(pi*v);
-        const dx = (63+83*cos(i*3.9))*(i%2?1:-1) + 24*sin(v*5+i);
-        const dy = 31-(82+77*(1+sin(i*5.9)))*v;
-        if (i%3) star(dx,dy,5.6*k,pearl,i+p);
-        else flower(dx,dy,6.3*k,i+p*3,i%2?pink:gold);
-      }
-      ctx.restore();
-    }
-    function wake(e,p) {
-      // Project light across the ground, without drawing a damage boundary.
-      const r = 45+215*out(p), intensity = sin(pi*p);
-      ctx.save();
-      ctx.globalAlpha *= intensity;
-      for (let i=0; i<(LOW_POWER_DEVICE ? 8 : 16); ++i) {
-        ctx.save();
-        ctx.rotate(i*2.4 + 0.09*p);
-        const x = r*(0.5 + 0.45*sin(i*17.5));
-        start(x,0); ctx.quadraticCurveTo(x*0.46,11,14,0);
-        stroke(ramp(14,0,x,0,tint(green,0.06),tint(mint,0.56),tint(pearl,0.06)),1.16);
-        star(x,0,3.7+2*sin(i*3.62),i%2?pearl:gold,0.45);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    function bloomLabel(e,p) {
-      const a = unit((p-0.025)*11)*unit((0.93-p)*5);
-      if (a <= 0) return;
-      const y = e.y < 170 || e.y > ARENA_SIZE-101 ? Math.max(18-e.y, -75) : 94;
-      const x = clamp(e.x,89,ARENA_SIZE-89)-e.x;
-      ctx.save();
-      ctx.globalAlpha *= a;
-      ctx.translate(x,y-5*p);
-      const fade = ramp(-89,0,89,0,tint(deep,0),tint("#082c2c",0.92),tint(deep,0));
-      ctx.fillStyle = fade;
-      ctx.fillRect(-90,-11,180,22);
-      ctx.font = "800 12px 'Trebuchet MS', sans-serif";
-      ctx.textBaseline = "middle"; ctx.textAlign = "center";
-      ctx.lineJoin = "round"; ctx.lineWidth = 3;
-      ctx.strokeStyle = "#162e32";
-      const cost = "−"+e.fighter.template.verinaUltimateHealthCost+" 生命";
-      const level = "芽愈 Lv."+e.vnLevel;
-      ctx.strokeText(cost,-36,0); ctx.strokeText(level,38,0);
-      ctx.fillStyle = "#ffc5a6"; ctx.fillText(cost,-36,0);
-      star(0,0,5,gold);
-      ctx.fillStyle = lime; ctx.fillText(level,38,0);
-      ctx.restore();
-    }
-    function awaken(e,p) {
-      const q = out(p*1.73), k = unit((1-p)*2.15);
-      ctx.save();
-      ctx.globalAlpha *= k*0.84;
-      const r = e.radius*(0.18+0.66*q);
-      glow(0,0,r,mint,0.35);
-      const n = LOW_POWER_DEVICE ? 5 : 8;
-      for (let i=0; i<n; ++i) {
-        ctx.save();
-        ctx.rotate(i*tau/n+p*0.13);
-        const l = r*(0.84+0.14*sin(i*1.88));
-        const s = 0.43*sin(5*i+1.1);
-        start(0,0);
-        ctx.bezierCurveTo(l*0.54,-s*l,l*0.74,s*l,l,0);
-        ctx.bezierCurveTo(l*0.71,s*l+14,l*0.57,-s*l+18,0,0);
-        paint(ramp(0,0,l,0,tint(jade,0.16),tint(green,0.8),tint(mint,0.29)));
-        stroke(tint(mint,0.76),1.33);
-        leaf(l,0,-0.61,0.91*k,green,lime);
-        star(l,0,13*k,pearl,0.62);
-        ctx.restore();
-      }
-      motes(LOW_POWER_DEVICE ? 12 : 26,r,visualTime,0.62);
-      ctx.restore();
     }
 
-    function healHalo(f,record,a) {
-      const r = f.r, t = visualTime - record.start;
-      ctx.save();
-      ctx.translate(f.x,f.y);
-      ctx.globalAlpha *= a;
-      glow(0,0,r*2.35,green,0.52);
-      for (let i=0; i<2; ++i) {
-        const p = (t*1.53+i*0.5)%1;
-        const y = r*(1.2-2.35*p), w = r*(1.08+0.55*sin(pi*p));
-        arc(0,y,w,0.32*w,-0.19,t*4+i*pi,t*4+i*pi+4.79);
-        stroke(tint(mint,0.7*sin(p*pi)),3.9);
-        stroke(tint(pearl,sin(p*pi)),1.31);
-      }
-      for (let i=0; i<9; ++i) {
-        const p = (t*0.95+i*0.618)%1, s = i%2?1:-1;
-        const x = s*(r+5+i*1.65)+4*cos(i+5*p), y = r*(1.27-2.71*p);
-        const k = sin(pi*p);
-        if (i%3) mark(blade,x,y,0.19*s,0.48*k,1.05*k,i%2 ? mint : lime);
-        else flower(x,y,5.5*k,i+p*2.1,i%2 ? pink : pearl);
-        star(x,y-8,4.7*k,pearl,0.11);
-      }
-      ctx.restore();
+    function reset() {
+      owners.clear();
+      frames = [];
+      ground = null;
+      refreshedAt = -Infinity;
+      clock = 0;
     }
-    function response(f, record, a) {
-      const t = visualTime-record.start, r = (f.r || 21)+9;
-      ctx.save();
-      ctx.translate(f.x,f.y);
-      ctx.globalAlpha *= a;
-      glow(0,r*0.42,r*1.64,green,0.4);
-      arc(0,r*0.71,r*1.27,r*0.43);
-      stroke(tint(mint,0.55),1.3);
-      for (const s of [-1,1]) {
-        ctx.save();
-        ctx.scale(s,1);
-        const bend = 1.42+0.18*sin(t*7+s), y = 0.7*r;
-        const tip = -r*(0.8+0.17*cos(t*8+s));
-        start(-r*0.51,y);
-        ctx.bezierCurveTo(r*0.82,y*1.77,r*bend,-r*0.46,r*0.77,tip);
-        ctx.bezierCurveTo(r*1.67,-r*0.41, r*0.88,y*2.12,-r*0.51,y);
-        paint(ramp(0,y,r,tip, deep, jade, green, lime));
-        stroke(mint,1.16);
-        leaf(r*1.11,r*0.03,-0.21+0.17*sin(t*4),0.48,jade,lime);
-        star(r*0.77,tip,9+4*sin(t*9+s),gold,0.67);
-        shardTrail(r,t,s);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-    function shardTrail(r,t,s) {
-      for (let j=0;j<4;j++) {
-        const u = (t*1.65+j*0.25+(s+1)*0.07)%1;
-        const x = (0.9+0.52*sin(pi*u))*r, y = (0.91-u*1.95)*r;
-        star(x,y,sin(pi*u)*(j%2?4.5:6),j%2 ? pearl : gold,0.36);
-      }
-    }
-    function activePlantEntry(effect) {
-      const plant = effect.vnPlant;
-      return plant?.owner?.hp > 0 && plant.isVine === (effect.vnFx === "grow");
-    }
-    function world() {
-      if (!verinaPlants.length) return;
-      const sparse = LOW_POWER_DEVICE || verinaPlants.length > 12;
-      growing.clear();
-      for (const e of effects) {
-        if (activePlantEntry(e)) growing.set(e.vnPlant,1 - unit(e.life / e.maxLife));
-      }
-      for (const b of verinaPlants) {
-        if (!b.owner || b.owner.hp <= 0) continue;
-        const q = growing.get(b) ?? 1;
-        if (b.isVine) vine(b,q,sparse);
-        else sprout(b,0.17+0.83*out(q*1.5),sparse);
-      }
-      growing.clear();
-    }
-    function contacts() {
-      if (!verinaPlants.length && !hits.size) return;
-      for (const f of getActiveFighters()) {
-        if (f?.template.id !== "06" || f.hp<=0) continue;
-        const record = lastHeal.get(f), a = light(record);
-        if (a>0) healHalo(f,record,a);
-      }
-      for (const [target,record] of hits) {
-        const a = light(record);
-        if (a<=0 || target.hp<=0) { hits.delete(target); continue; }
-        if (!target.jinhsiAirborne && !target.sigrikaAirborne && !(target.aeroAirTimer>0)) {
-          response(target,record,a);
-        }
-      }
-    }
-    function seed(e,p) {
-      const r = e.vnPlant.radius;
-      const q = out(p);
-      ctx.globalAlpha *= 1-p;
-      glow(0,0,r*q+1,lime,0.42);
-      for (let i=0;i<6;i++) {
-        const a = e.vnPlant.phase+i*tau/6;
-        leaf(0.61*r*q*cos(a),0.61*r*q*sin(a),a+0.83,0.64*(1-p),green,lime);
-        star(r*q*cos(a),r*q*sin(a),7*(1-p),pearl);
-      }
-    }
-    function draw(e,p,behind) {
-      if (e.vnPlant && !activePlantEntry(e)) return;
-      if (e.vnFx === "pulse" || e.vnFx === "vinePulse") {
-        if (!behind || e.vnNode.isVine !== (e.vnFx === "vinePulse") || e.vnNode.owner.hp<=0) return;
-        const b = e.vnNode, a = b.phase + p*0.7 + visualTime*0.2;
-        const r = b.isVine ? 31+p*10 : b.radius;
-        ctx.save();
-        ctx.globalAlpha *= 0.67*sin(pi*p);
-        for (let i=0;i<3;i++) {
-          const ang = a+i*tau/3;
-          star(b.x+r*cos(ang),b.y+r*sin(ang),5.5,pearl,ang);
-        }
-        ctx.restore();
+
+    function groundLayer() {
+      if (!verinaFields.length) {
+        refreshedAt = -Infinity;
         return;
       }
-      if (!behind && e.vnFx !== "garden") return;
-      ctx.save();
-      ctx.translate(e.x,e.y);
-      if (e.vnFx === "garden") {
-        if (behind) garden(e,p);
-        else bloomLabel(e,p);
-      } else if (e.vnFx === "wake") wake(e,p);
-      else if (e.vnFx === "seed") seed(e,p);
-      else if (e.vnFx === "grow") awaken(e,p);
-      ctx.restore();
-    }
-    function mote(m) {
-      const t = m.life / m.maxLife, n = Math.floor(m.size*10);
-      const a = Math.atan2(m.vy,m.vx)+2*(1-t);
-      if (n%5 === 1) flower(m.x,m.y,m.size*1.54,a,n%2?pink:pearl);
-      else if (n%3 === 1) mark(leaflet,m.x,m.y,a,0.076*m.size,0.095*m.size,n%2?green:lime);
-      else star(m.x,m.y,m.size*(0.97+1.2*t),n%2?gold:pearl,a);
-    }
-    function label(t,alpha) {
-      // Separate simultaneous sprouts without changing their healing values or timing.
-      let lane = 0;
-      for (const other of floatingTexts) {
-        if (other === t) break;
-        if (other.vnLabel && Math.abs(other.x-t.x) < 25 && Math.abs(other.y-t.y) < 12) lane++;
+      if (!ground) {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = LOW_POWER_DEVICE ? ARENA_SIZE / 2 : ARENA_SIZE;
+        ground = { canvas, paint: canvas.getContext("2d"), painter: createPainter() };
       }
-      const shift = Math.ceil(lane/2) * (lane%2 ? 28 : -28);
-      const x = clamp(t.x + shift + t.drift*(1-alpha)*0.65,18,ARENA_SIZE-18);
-      const y = Math.max(15,t.y-15);
-      ctx.save();
-      ctx.font = "900 17px 'Trebuchet MS', sans-serif";
-      ctx.strokeStyle = "#123c34"; ctx.lineWidth = 3;
-      ctx.strokeText(t.text,x,y);
-      ctx.fillStyle = "#ccff9b";
-      ctx.fillText(t.text,x,y);
-      ctx.restore();
+      const rate = LOW_POWER_DEVICE ? 6 : 10;
+      if (clock - refreshedAt >= 1 / rate) {
+        const visible = [];
+        // Older circles hidden inside other fields add no visible ground or outline.
+        for (const field of [...verinaFields].sort((a, b) => b.r - a.r)) {
+          if (field.age > 1.2 && visible.some(other => other.age > 1.2 && Math.hypot(other.x - field.x, other.y - field.y) + field.r <= other.r)) continue;
+          visible.push(field);
+        }
+        const scale = ground.canvas.width / ARENA_SIZE;
+        ground.paint.setTransform(scale, 0, 0, scale, 0, 0);
+        ground.paint.clearRect(0, 0, ARENA_SIZE, ARENA_SIZE);
+        ground.painter.draw(ground.paint, { t: clock, cell: CELL_SIZE, bounds, fields: visible }, "ground");
+        refreshedAt = clock;
+      }
+      ctx.drawImage(ground.canvas, 0, 0, ARENA_SIZE, ARENA_SIZE);
     }
-    return { world, draw, mote, label, healed, reacted, contacts, reset };
+
+    function action() {
+      frames.length = 0;
+      for (const owner of getActiveFighters()) {
+        if (owner.template.id !== "06" || owner.hp <= 0) continue;
+        const record = visual(owner);
+        const buds = verinaBuds.filter(bud => bud.owner === owner);
+        for (const bud of record.blooms) buds.push({ ...bud, age: bud.delay + clock - bud.openedAt });
+        const duration = owner.template.ultimateDuration;
+        const ultimate = owner.verinaBloomTimer > 0 ? {
+          age: duration - owner.verinaBloomTimer, duration, castX: owner.verinaBloomX, castY: owner.verinaBloomY
+        } : null;
+        const frame = {
+          t: clock, cell: CELL_SIZE, bounds, owner, buds, ultimate,
+          shots: projectiles.filter(shot => shot.kind === "verinaPollen" && shot.owner === owner),
+          hits: record.hits.map(hit => ({ x: hit.x, y: hit.y, age: clock - hit.at })),
+          heal: { since: clock - record.healAt, full: owner.hp >= owner.maxHp },
+          responses: Array.from(record.responses, ([target, at]) => ({ x: target.x, y: target.y, r: target.r, since: clock - at }))
+        };
+        record.painter.draw(ctx, frame, "action");
+        frames.push({ painter: record.painter, frame });
+      }
+    }
+
+    function foreground() {
+      for (const { painter, frame } of frames) painter.draw(ctx, frame, "front");
+    }
+
+    function healed(owner) { visual(owner).healAt = clock; }
+    function reacted(owner, target) { visual(owner).responses.set(target, clock); }
+    function pollenHit(owner, target) { visual(owner).hits.push({ x: target.x, y: target.y, at: clock }); }
+    function bloom(owner, bud) { visual(owner).blooms.push({ ...bud, openedAt: clock }); }
+
+    return { groundLayer, action, foreground, update, reset, healed, reacted, pollenHit, bloom };
   })();
 
   // 05 · 坎特蕾拉。下面所有动画只读取现有实体、计时器、粒子和特效。
@@ -18354,10 +17845,6 @@
         heartVfx.mote(particle, alpha);
         return;
       }
-      if (particle.type === "vnPetal") {
-        verinaVfx.mote(particle);
-        return;
-      }
       if (particle.type === "jhScale") {
         jinhsiVfx.mote(particle);
         return;
@@ -19051,6 +18538,7 @@
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     projectiles.forEach((projectile) => {
+      if (projectile.kind === "verinaPollen") return;
       if (projectile.kind === "brantShot") {
         brantVfx.shot(projectile);
         return;
@@ -19103,10 +18591,6 @@
       // The current charge owns its visuals. A cancelled charge must not leave a stray ring.
       if (effect.type === "windCharge") return;
       if (cantarellaVfx.ring(effect, 1 - alpha, front)) return;
-      if (effect.vnFx) {
-        verinaVfx.draw(effect, 1 - alpha, front);
-        return;
-      }
       if (effect.jhFx) {
         if (front && effect.jhFx !== "guide") jinhsiVfx.draw(effect, 1 - alpha);
         return;
@@ -19490,8 +18974,6 @@
         ctx.fillStyle = "#fff2b8";
         ctx.fillText(text.text, x, y);
         ctx.restore();
-      } else if (text.vnLabel) {
-        verinaVfx.label(text, alpha);
       } else if (text.brLabel) {
         brantVfx.label(text, alpha);
       } else if (text.jxLabel) {
@@ -20016,8 +19498,9 @@
       dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0);
       dom.trainingSkill.disabled = down || busy || skillFull;
       dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
-      setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : "普攻");
-      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : "技能");
+      const herbalist = player.template.id === "06";
+      setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : herbalist ? "星星花苞" : "普攻");
+      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : herbalist ? "草木生长" : "技能");
       setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "拉海洛大剑" : "阵亡复活") : liberationLabel(player.template));
     }
     const stateText = replayFighterStatus(player);
@@ -20050,7 +19533,6 @@
       attackClock: Number.POSITIVE_INFINITY
     });
     [player, enemy].forEach(spawnWhiteSheep);
-    setupVerinaPlants();
     if (player.template.id === "sigrika") {
       // 演示模式直接给满符文，便于展示完整技能组。
       player.sigrikaRunes = player.template.sigrikaRuneTotal;
@@ -20182,6 +19664,10 @@
     player.stunned = 0;
     player.freeze = 0;
     player.vortexLockTimer = 0;
+    if (player.template.attackType === "verinaPollen" && !isInVerinaField(player)) {
+      dom.showcaseTrainingHint.textContent = "先在脚下施放「草木生长」，进入花田后即可生成星星花苞。";
+      return;
+    }
     if (player.template.attackType === "none") {
       dom.showcaseTrainingHint.textContent = `${player.template.name}没有普通攻击，已改用技能演示。`;
       triggerShowcaseTrainingSkill();
@@ -20202,19 +19688,6 @@
     tryBasicAttack(player, enemy);
     dom.showcaseTrainingHint.textContent = `正在演示${player.template.name}的普通攻击。`;
     updateShowcaseTrainingReadout(true);
-  }
-
-  function ensureShowcaseTrainingVine() {
-    if (!player || player.template.id !== "06") return;
-    while (verinaPlants.filter((plant) => plant.owner === player).length < player.template.verinaSproutsForVine) {
-      const index = verinaPlants.filter((plant) => plant.owner === player).length;
-      spawnVerinaPlant(
-        player,
-        ARENA_SIZE / 2 + Math.cos(index * 1.7) * CELL_SIZE * 3.4,
-        ARENA_SIZE / 2 + Math.sin(index * 1.7) * CELL_SIZE * 3.4,
-        false
-      );
-    }
   }
 
   function triggerShowcaseTrainingSkill() {
@@ -20283,8 +19756,8 @@
         description = "炼药炉升温 10 秒后开始沸腾，每 3 秒在周围生成一只水母。";
         break;
       case "06":
-        spawnVerinaPlant(player, player.x, player.y, false);
-        description = "在演示团子脚下种下一颗治疗芽。";
+        plantVerinaField(player);
+        description = "脚下生成半径 2.5 格的花田，站在田内可回血并生成星星花苞。";
         break;
       case "07":
         player.jinhsiSkillUnlocked = true;
@@ -20375,10 +19848,6 @@
           player.template.jellyDeathsToUnlock
         );
       }
-      if (player.template.id === "06") {
-        player.hp = Math.max(player.hp, player.maxHp * 0.55);
-        ensureShowcaseTrainingVine();
-      }
       if (player.template.id === "07") {
         player.jinhsiUltimateUnlocked = true;
         player.jinhsiUltimatePhase = "idle";
@@ -20426,10 +19895,16 @@
     if (showcaseTrainingAuto) {
       if (showcaseTrainingAutoStep === 0 && showcaseTrainingClock >= 1.2) {
         showcaseTrainingAutoStep = 1;
+        if (player.template.id === "06") plantVerinaField(player);
         triggerShowcaseTrainingBasic();
       } else if (showcaseTrainingAutoStep === 1 && showcaseTrainingClock >= 4.6) {
+        if (player.template.id === "06") {
+          if (!isInVerinaField(player)) plantVerinaField(player);
+          triggerShowcaseTrainingBasic();
+        } else {
+          triggerShowcaseTrainingSkill();
+        }
         showcaseTrainingAutoStep = 2;
-        triggerShowcaseTrainingSkill();
       } else if (showcaseTrainingAutoStep === 2 && showcaseTrainingClock >= 8.2) {
         showcaseTrainingAutoStep = 3;
         triggerShowcaseTrainingUltimate();
