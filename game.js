@@ -87,9 +87,9 @@
       fireCraterRadius: 5,
       ability: "黑咩大暴走",
       abilityIcon: "♈",
-      abilityDesc: "生命低于 400 时自动长出羊角；敌人进入半径 2 格后召唤黑咩，前摇 0.3 秒，对半径 4 格内所有敌人造成 260 点伤害，冷却 1 秒。",
+      abilityDesc: "生命低于 400 时自动长出羊角；敌人进入半径 2 格后召唤黑咩，前摇 0.3 秒，对半径 4 格内所有敌人造成 300 点伤害，冷却 1 秒。",
       transformThreshold: 400,
-      hornedDamage: 260,
+      hornedDamage: 300,
       hornedSeekRange: 2,
       hornedHitRange: 4,
       hornedCooldown: 1,
@@ -230,10 +230,10 @@
       image: "assets/web/jianxin.webp?v=10beba4146ef",
       hp: 1200,
       power: 1,
-      speed: 5,
+      speed: 8,
       radius: 27,
-      stats: { power: 42, speed: 63, hp: 100 },
-      display: { attack: "无普攻", speed: "5.0格/s", hp: "1200" },
+      stats: { power: 42, speed: 100, hp: 100 },
+      display: { attack: "无普攻", speed: "8.0格/s", hp: "1200" },
       attackType: "none",
       attackDamage: 0,
       attackCooldown: 0,
@@ -377,7 +377,7 @@
       cauldronCooldown: 8,
       cauldronHp: 200,
       cauldronRadius: 1,
-      cauldronBoilTime: 10,
+      cauldronBoilTime: 7,
       cauldronReleaseInterval: 3,
       cauldronReleaseRange: 4,
       jellyDeathsToUnlock: 3,
@@ -405,10 +405,10 @@
       weaponImage: "assets/web/jinhsi-weapon.webp",
       hp: 900,
       power: 1,
-      speed: 6,
+      speed: 8,
       radius: 27,
-      stats: { power: 90, speed: 75, hp: 90 },
-      display: { attack: "30 / 强化65", speed: "6.0格/s", hp: "900" },
+      stats: { power: 90, speed: 100, hp: 90 },
+      display: { attack: "30 / 强化65", speed: "8.0格/s", hp: "900" },
       attackType: "jinhsiSlash",
       attackDamage: 30,
       attackCooldown: 2,
@@ -447,12 +447,12 @@
       dark: "#5d2639",
       symbol: "心",
       image: "assets/web/xin.webp?v=424e4848d862",
-      hp: 1050,
+      hp: 1100,
       power: 1,
       speed: 6,
       radius: 27,
       stats: { power: 72, speed: 75, hp: 100 },
-      display: { attack: "5×6", speed: "6.0格/s", hp: "1050" },
+      display: { attack: "5×6", speed: "6.0格/s", hp: "1100" },
       attackType: "heartWheel",
       attackDamage: 5,
       attackCooldown: 2,
@@ -636,7 +636,7 @@
       display: { attack: "直刺 30 · 落剑 30", speed: "8～16 格/s", hp: "300 → 850" },
       attackType: "aemeath",
       attackDamage: 30,
-      attackCooldown: 1,
+      attackCooldown: 2,
       attackRange: 4,
       skillCooldown: 9,
       aemeath: {
@@ -851,15 +851,15 @@
     aemeath: {
       role: "过载积累 / 阵亡复活 / 机兵爆发",
       range: "人形直刺前方 4 格，机兵弧斩半径 5 格，大剑落点半径 10 格",
-      interval: "人形普攻 1 秒 / 机兵普攻 2 秒",
+      interval: "人形普攻 2 秒 / 机兵普攻 2 秒",
       mechanics: [
         "人形生命 300，移速 8 格/秒。向前方 4 格刺击造成 30 点伤害，随后在刺击末端生成半径 2.5 格的光圈。0.6 秒后光剑落下，对圈内敌人造成 30 点伤害。",
         "人形技能每 9 秒获得 1 格过载，上限 4 格。人形阵亡 5 秒后在原地复活为机兵，恢复至 850 生命并继承过载，每回合限一次。",
         "过载为 0 至 4 格时，机兵移速依次为 8、9、10.5、12.5、16 格/秒。每累计撞墙 10 次，靠墙停滞 2.5 秒，获得 5 点同步率。",
-        "机兵在移动时每 2 秒可发动半径 5 格的弧斩，五档过载伤害为 30、35、45、60、90。命中获得 5 点同步率，满过载时获得 10 点。",
+        "机兵在移动时每 2 秒可发动半径 5 格的弧斩，五档过载伤害为 30、35、45、60、90。命中敌方团子获得 5 点同步率，满过载时获得 10 点。",
         "弧斩外缘留下印迹。2 秒后沿印迹升起光墙，五档过载伤害为 5、10、20、35、60。",
-        "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚，分别瞄准随机方向。全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
-        "每束激光的五档过载伤害为 45、60、80、105、140。命中获得 15 点同步率，满过载时获得 25 点。",
+        "机兵可在场内任意位置施展光翼，贴墙停滞期间也可施放，冷却 13 秒。原地每隔 0.2 秒生成一枚光翼，共六枚。每枚光翼持续瞄准离自身最近的敌方单位，全部生成 1 秒后，每隔 0.2 秒发射一束激光。若期间蓄满同步率，机兵立即开始限定技蓄力，剩余光束照常发射。",
+        "每束激光的五档过载伤害为 45、60、80、105、140。命中敌方团子获得 15 点同步率，满过载时获得 25 点。",
         "同步率达到 100 点时锁定获取。机兵原地蓄力 2 秒后召唤拉海洛，在场地中央生成半径 10 格的光圈。0.7 秒后大剑落地，五档过载伤害为 0、150、350、600、9999。每回合限一次。"
       ]
     },
@@ -869,7 +869,7 @@
       interval: "2 秒",
       mechanics: [
         "普攻为 360° 弧形横扫，使用专属乐器武器，造成 30 点伤害。",
-        "普攻命中积累 1 格死告能量；杀戮武装期间积累 2 格。",
+        "普攻命中敌方团子积累 1 格死告能量；杀戮武装期间积累 2 格。",
         "死告能量满 3 格后倒计时 2 秒，瞬身至敌人附近并造成 150 点特殊伤害。",
         "生命低于 600 且冷却就绪时自动开启杀戮武装，持续 6 秒。",
         "杀戮武装期间移速从 8 格/秒提升至 16 格/秒，能量获取效率翻倍，期间横扫伤害属于特殊伤害。",
@@ -887,7 +887,7 @@
         "爆炸留下半径 5 格的圆形爆炎弹坑，持续 4 秒，每 0.5 秒造成 10 点伤害。",
         "安可生命低于 400 时自动开启黑咩大暴走，永久切换为羊角形态。",
         "羊角形态下，敌人进入半径 2 格索敌范围后召唤黑咩；前摇 0.3 秒，可移动躲避。",
-        "黑咩砸地会对半径 4 格内的所有敌人造成 260 点伤害，冷却 1 秒。",
+        "黑咩砸地会对半径 4 格内的所有敌人造成 300 点伤害，冷却 1 秒。",
         "白咩火球、爆炎弹坑与黑咩砸击均属于特殊伤害。"
       ]
     },
@@ -897,7 +897,7 @@
       interval: "1 秒",
       mechanics: [
         "前刺造成 20 点基础伤害，近战命中恢复 20% 共鸣能量。",
-        "普攻命中积累 1 格时序能量；只有达到第 1 格时永久增加 0.5 格普攻半径与 5 点普攻伤害，第 2、3 格不再增加属性。",
+        "普攻命中敌方团子积累 1 格时序能量；只有达到第 1 格时永久增加 0.5 格普攻半径与 5 点普攻伤害，第 2、3 格不再增加属性。",
         "达到 2 格时回到 1 秒前的位置，并将生命值恢复为 1 秒前的数值。",
         "达到 3 格时清空能量，并在随机位置生成一个直径 7 格、持续 15 秒的时间乱流。",
         "其他团子与坎特蕾拉的水母进入时间乱流后停止行动，直到乱流结束或受到一次漂泊者攻击；离开乱流后 14 秒内不会再次受到任何乱流影响。白咩、芽/藤等其他召唤物不受时间乱流影响。",
@@ -916,7 +916,7 @@
         "普通形态下受击额外获得 20 点暗涌；暗涌上限 100，满时自动进入暗涌形态。",
         "只有暗涌形态会在碰墙后持续追击最近的敌方单位。攻击命中后恢复碰墙反弹时的方向，追击进入 0.3 秒冷却。退出形态也会结束追击。",
         "暗涌形态每秒消耗 10 点暗涌，暗涌归零时退出形态。",
-        "镰刃使移速提升至 10 格/秒。普攻替换为半径 3 格的镰刀横扫，命中造成 70 点伤害并恢复 10 点暗涌，冷却 1 秒。",
+        "镰刃使移速提升至 10 格/秒。镰刀普攻横扫半径 3 格，造成 70 点伤害，冷却 1 秒。命中敌方团子时恢复 10 点暗涌。",
         "在同一次暗涌形态下受击 5 次后解锁湮灭万律，共鸣能量满且冷却就绪时立即自动释放。退出形态时清空受击次数。",
         "以最近敌人为中心引爆半径 5 格的暗能量，对范围内每个敌人造成固定 300 点特殊伤害。",
         "湮灭万律冷却 16 秒。"
@@ -928,7 +928,7 @@
       interval: "普攻 1.2 秒 / 突进 3 秒 / 双斩间隔 1 秒 / 共鸣解放 33 秒",
       mechanics: [
         "生命 1000、移动速度 8 格/秒。",
-        "普攻为半径 2 格的圆形斩击，对范围内敌人造成 30 点普通近战伤害。每次斩击实际命中时恢复 50 风息。",
+        "普攻为半径 2 格的圆形斩击，对范围内敌人造成 30 点普通近战伤害。斩击命中敌方团子时恢复 50 风息。",
         "每 3 秒朝最近敌人以 30 格/秒突进 5 格。",
         "风息上限 100，初始为 0。风息达到上限时锁定普攻，2 秒后解锁技能。",
         "技能默认锁定；解锁后依次释放地图左上至右下、右上至左下的全场直线斩击，两刀间隔 1 秒。",
@@ -984,7 +984,7 @@
         "近战时隐藏手枪，远程时隐藏剑。",
         "每 10 秒在场地随机位置生成宝箱，存在 30 秒，场上最多同时存在 3 个；宝箱拾取范围为半径 1 格。",
         "拾取宝箱获得 45 护盾和 25 点船锚能量，并在宝箱位置召唤船锚，前摇 0.4 秒后造成 180 点椭圆范围特殊伤害，覆盖面积约 60 格。",
-        "普通攻击命中获得 5 点船锚能量；小宝箱船锚命中获得 50 点，大船锚不会增加能量。",
+        "命中敌方团子时，普通攻击获得 5 点船锚能量，小宝箱船锚获得 50 点。大船锚不会增加能量。",
         "船锚能量达到 100 后消耗并登上绳索，持续 8 秒；期间受到任何伤害时有 20% 概率完全闪避，仍可攻击。",
         "空中状态结束时瞬移到地图中心并保持定身，大船锚落地后恢复移动。",
         "大船锚造成 180 点椭圆范围特殊伤害，不增加船锚能量，覆盖面积约 100 格。",
@@ -1001,7 +1001,7 @@
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
         "每 8 秒在场上随机放置一座炼药炉。炉身直径 2 格，拥有 200 点生命，可以阻挡移动，也可以被攻击。",
-        "每座炉独立加热 10 秒。沸腾后每 3 秒在炉心半径 4 格内的随机位置召唤 1 只水母，持续到炉被击破。",
+        "每座炉独立加热 7 秒。沸腾后每 3 秒在炉心半径 4 格内的随机位置召唤 1 只水母，持续到炉被击破。",
         "心界分界会将炉移到左半场。左侧放不下的炉会暂时封锁，屏障解除后继续工作。",
         "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
@@ -1016,9 +1016,9 @@
       range: "初始普攻全圆 2.5 格 / 强化普攻前方半圆 6 格 / 技能半径 6 格 / 大招初始半径 10 格",
       interval: "初始普攻 2 秒 / 强化普攻 1.45 秒 / 技能切换形态时解锁 / 大招解锁后可用",
       mechanics: [
-        "生命 900、移动速度 6 格/秒。",
+        "生命 900、移动速度 8 格/秒。",
         "初始普攻冷却 2 秒，以自身为中心对半径 2.5 格内所有敌人进行 360° 圆形横扫，造成 30 点伤害。",
-        "普攻每次成功命中获得 1 格龙刃层数，最多显示 4 格；逐光定界释放时清空层数。",
+        "普攻命中敌方团子获得 1 格龙刃层数，最多显示 4 格；逐光定界释放时清空层数。",
         "成功命中 4 次后切换为强化普攻，身边出现三条错速环绕金龙。前摇 0.8 秒后，朝目标挥出半径 6 格的 180° 半圆斩击，对范围内每个敌人造成 65 点伤害。",
         "强化普攻成功命中 4 次后解锁大招，并直接进入可使用状态。",
         "每次切换普攻形态时解锁技能；自身停滞 1 秒，在最近敌人脚下生成半径 6 格光圈，恢复移动。",
@@ -1035,7 +1035,7 @@
       range: "飞轮全图追踪；固定细竹环半径 3.4 格；蓝色障碍半径 2 格；天灯影响半径 8 格",
       interval: "普攻 2 秒 / 随机技能 7 秒 / 共鸣解放 60 秒",
       mechanics: [
-        "生命 1050、移动速度 6 格/秒。",
+        "生命 1100、移动速度 6 格/秒。",
         "每 2 秒召唤 6 枚红色环形飞轮，原地悬停 0.2 秒后以 20 格/秒追踪最近敌人；每枚命中造成 5 点伤害，且最多在场 2 秒。",
         "每 7 秒从绿、蓝、红三种场地效果中随机释放一种。",
         "绿色·翠竹环心：5 柄细竹作为固定障碍生成在施放位置，不跟随心团子移动；敌方单位撞到后改变移动方向并受到 15 点特殊伤害，该细竹随后损毁。",
@@ -1426,18 +1426,21 @@
   const formatNumber = (value) => Math.max(0, Math.round(value)).toLocaleString("zh-CN");
   const getConfigId = () => mode === "multi" || configSide === "left" ? selectedId : enemyId;
   const getActiveFighters = () => mode === "multi" ? multiFighters : [player, enemy].filter(Boolean);
+  const isSpecialEnergyTarget = (target) => mode === "multi"
+    ? multiFighters.includes(target)
+    : target === player || target === enemy;
   const getDamageableUnits = () => [
     ...getActiveFighters().filter((fighter) => fighter && fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
     ...cantarellaJellies.filter((unit) => unit.hp > 0),
     ...cantarellaCauldrons.filter((unit) => unit.hp > 0 && !unit.sealed)
   ];
 
-  function nearestOpponent(fighter) {
+  function nearestOpponent(fighter, origin = fighter, candidates = getDamageableUnits()) {
     let nearest = null;
     let bestDistance = Infinity;
-    for (const candidate of getDamageableUnits()) {
+    for (const candidate of candidates) {
       if (candidate === fighter || candidate.hp <= 0 || candidate.side === fighter.side) continue;
-      const separation = distance(fighter, candidate) - targetHitRadius(candidate);
+      const separation = distance(origin, candidate) - targetHitRadius(candidate);
       if (separation < bestDistance) {
         nearest = candidate;
         bestDistance = separation;
@@ -3715,11 +3718,11 @@
       spawnDamageText(fighter.x, fighter.y - fighter.r, `过载 ${unit.tier}/4`, "#91f8ee", true);
       return true;
     }
-    const angles = Array.from({ length: 6 }, () => random(0, Math.PI * 2));
     const cast = {
       type: "wings", age: 0, fired: 0, x: fighter.x, y: fighter.y, tier: unit.tier,
-      ports: buildAemeathPorts(fighter, angles)
+      ports: buildAemeathPorts(fighter)
     };
+    updateAemeathWings(fighter, cast);
     unit.skillClock = fighter.template.aemeath.wingCooldown;
     unit.cast = cast;
     holdAemeathMovement(fighter);
@@ -3793,17 +3796,17 @@
     }
     const melee = cast.type === "thrust" || cast.type === "slash";
     const deal = melee ? applyDamage : applySpecialDamage;
-    let landed = false;
+    let hitFighter = false;
     for (const target of targets) {
       if (state !== "playing" || fighter.hp <= 0) break;
       const hit = { x: target.x, y: target.y };
       if (deal(target, damage, fighter, label, { color: "#adfff2", melee, noEnergy: true }) > 0) {
-        landed = true;
+        if (isSpecialEnergyTarget(target)) hitFighter = true;
         addAemeathFx(fighter, "hit", hit);
       }
     }
     const unit = fighter.aemeath;
-    if (landed && unit.form === "mech") {
+    if (hitFighter && unit.form === "mech") {
       const gain = port ? (cast.tier === 4 ? 25 : 15) : (cast.tier === 4 ? 10 : 5);
       gainAemeathSync(fighter, gain);
     }
@@ -3853,9 +3856,15 @@
     }
   }
 
-  function fireReadyAemeathWings(fighter, cast) {
-    while (cast.fired < cast.ports.length && cast.age + 1e-8 >= 2 + 0.2 * cast.fired) {
-      resolveAemeathHit(fighter, cast, cast.ports[cast.fired++]);
+  function updateAemeathWings(fighter, cast) {
+    const candidates = getDamageableUnits();
+    for (let i = cast.fired; i < cast.ports.length; i++) {
+      if (cast.age + 1e-8 < 0.2 * i) break;
+      const port = cast.ports[i];
+      const target = aimAemeathPort(fighter, cast, port, candidates);
+      if (cast.age + 1e-8 < 2 + 0.2 * i) continue;
+      cast.fired++;
+      if (target) resolveAemeathHit(fighter, cast, port);
       if (fighter.hp <= 0 || state !== "playing" || cast.cancelled) break;
     }
   }
@@ -3868,7 +3877,7 @@
     if (fighter.freeze > 0 || fighter.stunned > 0 || fighter.vortexLockTimer > 0 || fighter.knockback) return;
     if (unit.wingVolley) {
       unit.wingVolley.age += dt;
-      fireReadyAemeathWings(fighter, unit.wingVolley);
+      updateAemeathWings(fighter, unit.wingVolley);
       if (unit.wingVolley && unit.wingVolley.fired === unit.wingVolley.ports.length) unit.wingVolley = null;
       if (fighter.hp <= 0 || state !== "playing") return;
     }
@@ -3876,7 +3885,7 @@
     if (!cast) return;
     cast.age += dt;
     if (cast.type === "wings") {
-      fireReadyAemeathWings(fighter, cast);
+      updateAemeathWings(fighter, cast);
       if (cast.fired < cast.ports.length) return;
     } else {
       const impactAt = cast.type === "finish" ? 2 : cast.type === "slash" ? 0.24 : 0.18;
@@ -5307,8 +5316,9 @@
       melee: conductive,
       conductiveStrike: conductive
     }) || 0;
+    const gainsEnergy = dealt > 0 && fighter.abyssForm && isSpecialEnergyTarget(opponent);
+    if (gainsEnergy) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
     if (dealt > 0) {
-      if (fighter.abyssForm) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
       releaseVortexLock(opponent, true);
       restoreAbyssTrajectory(fighter);
     }
@@ -5327,7 +5337,7 @@
     addLog(
       conductive
         ? `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害。`
-        : `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害${dealt > 0 ? `，回复 ${fighter.template.abyssScytheEnergyGain} 点暗涌` : ""}。`,
+        : `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害${gainsEnergy ? `，回复 ${fighter.template.abyssScytheEnergyGain} 点暗涌` : ""}。`,
       "ability"
     );
     playSound("sword");
@@ -5663,6 +5673,7 @@
     const cos = Math.cos(anchor.angle);
     const sin = Math.sin(anchor.angle);
     let hitAny = false;
+    let hitFighter = false;
     getDamageableUnits()
       .filter((target) => target.side !== anchor.owner.side && target.hp > 0)
       .forEach((target) => {
@@ -5677,9 +5688,10 @@
         });
         if (!dealt) return;
         hitAny = true;
+        if (isSpecialEnergyTarget(target)) hitFighter = true;
         spawnBurst(target.x, target.y, "#df6f96", isBig ? 34 : 22, isBig ? 300 : 220, "brSpark");
       });
-    if (!isBig && hitAny) gainBrantSpecialEnergy(anchor.owner, anchor.owner.template.brantAnchorEnergy);
+    if (!isBig && hitFighter) gainBrantSpecialEnergy(anchor.owner, anchor.owner.template.brantAnchorEnergy);
     effects.push({
       type: "brantAnchorImpact",
       brFx: "impact", brBig: isBig,
@@ -6291,6 +6303,7 @@
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
     let dealtAny = false;
+    let hitFighter = false;
 
     effects.push({
       type: empowered ? "jinhsiArcSlash" : "jinhsiCircleSlash",
@@ -6327,12 +6340,15 @@
           empowered ? "龙刃回旋" : "横断",
           { color: "#ffe39a", melee: true }
         ) || 0;
-        if (dealt > 0 || target.hp < hpBefore || target.shield < shieldBefore) dealtAny = true;
+        if (dealt > 0 || target.hp < hpBefore || target.shield < shieldBefore) {
+          dealtAny = true;
+          if (isSpecialEnergyTarget(target)) hitFighter = true;
+        }
         spawnBurst(hitX, hitY, "#ffe39a", empowered ? 24 : 13, empowered ? 240 : 160, "jhScale");
       });
 
     if (dealtAny && state === "playing") {
-      fighter.specialEnergy = Math.min(4, fighter.specialEnergy + 1);
+      if (hitFighter) fighter.specialEnergy = Math.min(4, fighter.specialEnergy + 1);
       fighter.jinhsiAttackCount += 1;
       if (!empowered && fighter.jinhsiAttackCount >= fighter.template.jinhsiHitsToEmpower) {
         fighter.jinhsiEmpowered = true;
@@ -7955,7 +7971,9 @@
     if (dealt > 0) {
       restoreAbyssTrajectory(fighter);
       releaseVortexLock(opponent, true);
-      if (fighter.template.id === "01" && state === "playing") gainWandererSpecialEnergy(fighter, opponent);
+      if (fighter.template.id === "01" && state === "playing" && isSpecialEnergyTarget(opponent)) {
+        gainWandererSpecialEnergy(fighter, opponent);
+      }
     }
     spawnBurst(
       fighter.x + Math.cos(angle) * fighter.r * 1.4,
@@ -8139,19 +8157,20 @@
     const targets = isAero
       ? getDamageableUnits().filter((target) => target.side !== fighter.side && target.hp > 0 && distance(fighter, target) <= range + targetHitRadius(target))
       : [opponent];
-    let totalDamage = 0;
+    let hitFighter = false;
     for (const target of targets) {
       if (state !== "playing") break;
-      totalDamage += strikeDamage(target, damage, fighter, overclocked ? `${fighter.template.ability}·横扫` : empowered ? "回旋斩" : "横扫", {
+      const dealt = strikeDamage(target, damage, fighter, overclocked ? `${fighter.template.ability}·横扫` : empowered ? "回旋斩" : "横扫", {
         color: fighter.template.color,
         melee: true
-      }) || 0;
+      });
+      if (dealt > 0 && isSpecialEnergyTarget(target)) hitFighter = true;
       spawnBurst(target.x, target.y, fighter.template.color, empowered ? 30 : 16, empowered ? 280 : 180, isAero ? "aero" : undefined);
     }
-    if (isKakarot && totalDamage > 0 && state === "playing") {
+    if (isKakarot && hitFighter && state === "playing") {
       gainKakarotSpecialEnergy(fighter, opponent);
     }
-    if (isAero && totalDamage > 0) addAeroWind(fighter, fighter.template.aeroWindOnHit);
+    if (isAero && hitFighter) addAeroWind(fighter, fighter.template.aeroWindOnHit);
     addLog(`${fighter.template.name} ${overclocked ? fighter.template.ability : empowered ? "强化" : ""}横扫半径 ${rangeCells} 格区域！`, "ability");
     playSound("sword");
   }
@@ -8613,7 +8632,7 @@
     }
     if (totalEffectiveDamage > 0) rewindConductiveHit(target, source);
     target.flash = options.noText ? Math.max(target.flash, 0.16) : (finalAmount > 0 ? 1 : 0.45);
-    if (source?.template.id === "04" && options.brantAttack) {
+    if (source?.template.id === "04" && options.brantAttack && isSpecialEnergyTarget(target)) {
       gainBrantSpecialEnergy(source, source.template.brantHitEnergy);
     }
     if (source && !options.noEnergy) {
@@ -9239,36 +9258,31 @@
   }
 
   // The kit uses 64 drawing units per cell. Combat and rendering share these clipped rays.
-  function buildAemeathPorts(fighter, angles) {
+  function buildAemeathPorts(fighter) {
     const scale = CELL_SIZE / 64;
     const far = ARENA_SIZE - BOUNDARY;
-    const circle = Math.PI * 2;
-    const order = angles.map((angle, index) => ({ angle: (angle % circle + circle) % circle, index }))
-      .sort((a, b) => a.angle - b.angle);
-    const socket = (index) => (index - 0.33) * circle / 6;
-    let bestOffset = 0;
-    let bestCost = Infinity;
-    for (let offset = 0; offset < 6; offset++) {
-      const cost = order.reduce((sum, { angle }, i) => sum + 1 - Math.cos(angle - socket(i + offset)), 0);
-      if (cost < bestCost) {
-        bestCost = cost;
-        bestOffset = offset;
-      }
-    }
-    const ports = [];
-    order.forEach(({ index }, i) => {
-      const position = socket(i + bestOffset);
+    return Array.from({ length: 6 }, (_, i) => {
+      const position = (i - 0.33) * Math.PI / 3;
       const x = clamp(fighter.x + 151 * scale * Math.cos(position), BOUNDARY, far);
       const y = clamp(fighter.y + 151 * scale * Math.sin(position), BOUNDARY, far);
-      const angle = angles[index];
-      const dx = Math.cos(angle);
-      const dy = Math.sin(angle);
-      const untilEdge = (v, direction) => Math.abs(direction) < 1e-9 ? Infinity
-        : ((direction > 0 ? far : BOUNDARY) - v) / direction;
-      ports[index] = { x: (x - fighter.x) / scale, y: (y - fighter.y) / scale, angle,
-        length: Math.max(0, Math.min(untilEdge(x, dx), untilEdge(y, dy))) / scale };
+      return { x: (x - fighter.x) / scale, y: (y - fighter.y) / scale, angle: position, length: 0 };
     });
-    return ports;
+  }
+
+  function aimAemeathPort(fighter, cast, port, candidates) {
+    const scale = CELL_SIZE / 64;
+    const x = cast.x + port.x * scale;
+    const y = cast.y + port.y * scale;
+    const target = nearestOpponent(fighter, { x, y }, candidates);
+    if (target) {
+      port.angle = Math.atan2(target.y - y, target.x - x);
+      const untilEdge = (v, direction) => Math.abs(direction) < 1e-9 ? Infinity
+        : ((direction > 0 ? ARENA_SIZE - BOUNDARY : BOUNDARY) - v) / direction;
+      port.length = Math.max(0, Math.min(untilEdge(x, Math.cos(port.angle)), untilEdge(y, Math.sin(port.angle)))) / scale;
+    } else {
+      port.length = 0;
+    }
+    return target;
   }
 
   const aemeathFxDurations = { thrust: 0.84, attune: 1.4, rebirth: 6.25, brake: 2.88, slash: 0.97, wings: 3.55, finish: 2, hit: 0.68 };
@@ -20230,7 +20244,7 @@
         if (pilot.form === "down" || pilot.cast || (pilot.form === "human" && pilot.tier >= 4)) return;
         pilot.skillClock = 0;
         if (!beginAemeathSkill(player)) return;
-        description = pilot.form === "mech" ? "六枚光翼依次瞄准并发射激光。" : `过载已积累 ${pilot.tier}/4 格。`;
+        description = pilot.form === "mech" ? "六枚光翼分别瞄准最近的敌人，依次发射激光。" : `过载已积累 ${pilot.tier}/4 格。`;
         break;
       }
       case "kakarot-test":
@@ -20271,7 +20285,7 @@
         break;
       case "05":
         placeCantarellaCauldron(player);
-        description = "炼药炉升温 10 秒后开始沸腾，每 3 秒在周围生成一只水母。";
+        description = "炼药炉升温 7 秒后开始沸腾，每 3 秒在周围生成一只水母。";
         break;
       case "06":
         spawnVerinaPlant(player, player.x, player.y, false);
