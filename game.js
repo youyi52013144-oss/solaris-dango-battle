@@ -11946,7 +11946,6 @@
     const bounds = { x: BOUNDARY, y: BOUNDARY, w: ARENA_SIZE - 2 * BOUNDARY, h: ARENA_SIZE - 2 * BOUNDARY };
     let clock = 0;
     let ground;
-    let refreshedAt = -Infinity;
     let frames = [];
 
     function createPainter() {
@@ -11975,35 +11974,17 @@
       owners.clear();
       frames = [];
       ground = null;
-      refreshedAt = -Infinity;
       clock = 0;
     }
 
     function groundLayer() {
       if (!verinaFields.length) {
-        refreshedAt = -Infinity;
+        ground = null;
         return;
       }
-      if (!ground) {
-        const canvas = document.createElement("canvas");
-        canvas.width = canvas.height = LOW_POWER_DEVICE ? ARENA_SIZE / 2 : ARENA_SIZE;
-        ground = { canvas, paint: canvas.getContext("2d"), painter: createPainter() };
-      }
-      const rate = LOW_POWER_DEVICE ? 6 : 10;
-      if (clock - refreshedAt >= 1 / rate) {
-        const visible = [];
-        // Older circles hidden inside other fields add no visible ground or outline.
-        for (const field of [...verinaFields].sort((a, b) => b.r - a.r)) {
-          if (field.age > 1.2 && visible.some(other => other.age > 1.2 && Math.hypot(other.x - field.x, other.y - field.y) + field.r <= other.r)) continue;
-          visible.push(field);
-        }
-        const scale = ground.canvas.width / ARENA_SIZE;
-        ground.paint.setTransform(scale, 0, 0, scale, 0, 0);
-        ground.paint.clearRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-        ground.painter.draw(ground.paint, { t: clock, cell: CELL_SIZE, bounds, fields: visible }, "ground");
-        refreshedAt = clock;
-      }
-      ctx.drawImage(ground.canvas, 0, 0, ARENA_SIZE, ARENA_SIZE);
+      if (!ground) ground = createPainter();
+      // Stable flowers are cached inside the painter. Animate fresh growth on every game frame.
+      ground.draw(ctx, { t: clock, cell: CELL_SIZE, bounds, fields: verinaFields }, "ground");
     }
 
     function action() {

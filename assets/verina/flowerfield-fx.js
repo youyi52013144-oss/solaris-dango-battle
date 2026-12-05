@@ -67,12 +67,15 @@ function starFlower(c,x,y,r,angle,open=1){
  spark(c,0,0,4.1,white,open);c.restore()
 }
 // Sweep the exposed arcs of every disk. Overlapping footprints get one outline.
-function outline(cs){
+function outline(cs,near){
  const out=[];
  for(let i=0;i<cs.length;i++){
-  const a=cs[i], cuts=[];let all=false;
+  const a=cs[i];if(near&&!near(a))continue;const cuts=[];let all=false;
   for(let j=0;j<cs.length;j++){
-   if(i===j)continue;const b=cs[j],dx=b.x-a.x,dy=b.y-a.y,d=hypot(dx,dy);
+   if(i===j)continue;const b=cs[j],dx=b.x-a.x,dy=b.y-a.y;
+   const rr=a.r+b.r, dd=dx*dx+dy*dy;
+   if(dd>=rr*rr)continue;
+   const d=sqrt(dd);
    if(d<.0001&&abs(a.r-b.r)<.0001){if(j<i){all=true;break}continue}
    if(d+a.r<=b.r+.00001){all=true;break}
    if(d>=a.r+b.r-.00001||d+b.r<=a.r||d<.0001)continue;
@@ -388,72 +391,172 @@ function create(config={}){
   if(b){at(c,x,y,angle,r);c.drawImage(b,-12.5,-12.5,25,25);c.restore()}
   else blossom(c,x,y,3*r,angle,id%3)
  }
- function field(c,f){
-  const t=f.t,B=f.bounds,k=f.cell/31.5;
-  const cs=(f.fields||[]).filter(o=>o.r>0&&o.age>=0).map(o=>({...o,r:o.trail?o.r*(.81+.19*ease(o.age/.18)):o.r*(.10+.90*ease(o.age/.43))}));
-  if(!cs.length)return;
-  const key=cs.map(o=>[o.x,o.y,o.r].join(',')).join('|');
-  if(!last||last.key!==key)last={key,arcs:outline(cs)};
-  const arcs=last.arcs;
-  function edge(w,col){c.beginPath();for(const [a,lo,hi]of arcs){c.moveTo(a.x+a.r*cos(lo),a.y+a.r*sin(lo));c.arc(a.x,a.y,a.r,lo,hi)}stroke(c,col,w*k)}
-  edge(9,'#3cf7971e');edge(4.6,'#3cec943a');
-  c.save();c.beginPath();for(const o of cs){c.moveTo(o.x+o.r,o.y);c.arc(o.x,o.y,o.r,0,T);c.closePath()}
-  c.clip();c.fillStyle=ramp(c,B.x,B.y,B.x+B.w*.4,B.y+B.h,['#136850cb','#1b684bd9','#104c45dc','#134c3bd8']);c.fillRect(B.x,B.y,B.w,B.h);
-  for(const o of cs){
-   if(!o.trail)glow(c,o.x,o.y,o.r*1.3,'#8bcc36',.40);
-   if(o.trail&&o.age<.45)glow(c,o.x,o.y,o.r*1.13,'#90ff62',.45*(1-sm(o.age/.45)))
+ // Separate the stable terrain from its animated overlays. A changed footprint
+ // invalidates only its old and new extent, independent of the battle clock.
+ function newBed(B,k){
+  const scale=low?1:Math.min(3,Math.max(1,config.groundScale||1));
+  const w=Math.ceil(B.w*scale),h=Math.ceil(B.h*scale);
+  const canvas=make(w,h);
+  const bed={...B,k,scale,canvas,cs:[],lights:new Map(),alpha:1,lo:B.x+B.w,top:B.y+B.h,hi:B.x,bottom:B.y};
+  if(canvas){
+   const d=bed.d=canvas.getContext('2d');
+   bed.texture=make(w,h);
+   bed.drawn=new Set();
+   bed.art=bed.texture.getContext('2d');
+   bed.art.setTransform(scale,0,0,scale,-B.x*scale,-B.y*scale);
+   d.setTransform(scale,0,0,scale,-B.x*scale,-B.y*scale);d.lineJoin=d.lineCap='round';
+   bed.fill=ramp(d,B.x,B.y,B.x+B.w*.4,B.y+B.h,['#136850cb','#1b684bd9','#104c45dc','#134c3bd8']);
   }
+  return bed
+ }
+ function repaint(c,bed,x0,y0,x1,y1){
+  const {cs,k,scale}=bed,B=bed,margin=12*k,pitch=(low?25:17.6)*k;
+  const l=B.x+Math.floor((Math.max(B.x,x0)-B.x)*scale)/scale;
+  const t=B.y+Math.floor((Math.max(B.y,y0)-B.y)*scale)/scale;
+  const r=B.x+Math.ceil((Math.min(B.x+B.w,x1)-B.x)*scale)/scale;
+  const b=B.y+Math.ceil((Math.min(B.y+B.h,y1)-B.y)*scale)/scale;
+  if(l>=r||t>=b)return;
+  const near=o=>o.x+o.r>=l-margin&&o.x-o.r<=r+margin&&o.y+o.r>=t-margin&&o.y-o.r<=b+margin;
+  const local=cs.filter(near);
+  c.save();c.beginPath();c.rect(l,t,r-l,b-t);c.clip();
+  if(bed.canvas)c.clearRect(l,t,r-l,b-t);
+  // Omit covered circumferences and compute each exposed arc only once.
+  const arcs=outline(cs,near);
+  const path=new Path2D();
+  for(const [o,a,z]of arcs){
+   path.moveTo(o.x+o.r*cos(a),o.y+o.r*sin(a));path.arc(o.x,o.y,o.r,a,z);
+  }
+  function edge(w,col){if(arcs.length){c.lineWidth=w*k;c.strokeStyle=col;c.stroke(path)}}
+  edge(9,'#3cf7971e');edge(4.6,'#3cec943a');
+  c.save();c.beginPath();
+  for(const o of local){c.moveTo(o.x+o.r,o.y);c.arc(o.x,o.y,o.r,0,T);c.closePath()}
+  c.clip();
+  c.fillStyle=bed.fill||ramp(c,B.x,B.y,B.x+B.w*.4,B.y+B.h,['#136850cb','#1b684bd9','#104c45dc','#134c3bd8']);
+  c.fillRect(l,t,r-l,b-t);
+  for(const o of cs)if(!o.trail&&o.x+o.r*1.3>=l&&o.x-o.r*1.3<=r&&o.y+o.r*1.3>=t&&o.y-o.r*1.3<=b)
+   glow(c,o.x,o.y,o.r*1.3,'#8bcc36',.40);
   edge(17,'#83fd7645');edge(7,'#c9ff972f');
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  for(const {x,y,r} of cs){minX=Math.min(minX,x-r);minY=Math.min(minY,y-r);maxX=Math.max(maxX,x+r);maxY=Math.max(maxY,y+r)}
-  const pitch=(low?25:17.6)*k;
-  // Reduce background contrast as an entire board becomes meadow.
-  const gardenAlpha=1-.53*sm((Math.max(...cs.map(o=>o.r))/k-105)/157);
-  c.save();c.globalAlpha*=gardenAlpha;
+  c.globalAlpha*=bed.alpha;
   for(let i=0;i<8;i++){
    const x=B.x+rand(39+i)*B.w,y=B.y+rand(108+i)*B.h;
-   glow(c,x,y,92*k,i%2?'#75c742':'#178f73',.3+.1*sin(t+i),.71)
+   if(x+92*k>=l&&x-92*k<=r&&y+68*k>=t&&y-68*k<=b)
+    glow(c,x,y,92*k,i%2?'#75c742':'#178f73',.3,.71)
   }
-  const left=Math.floor((Math.max(B.x,minX)-B.x)/pitch)-1,right=Math.ceil((Math.min(B.x+B.w,maxX)-B.x)/pitch)+1;
-  const top=Math.floor((Math.max(B.y,minY)-B.y)/pitch)-1,bottom=Math.ceil((Math.min(B.y+B.h,maxY)-B.y)/pitch)+1;
+  // Lazily stamp flowers into one texture. Moving borders reveal the same
+  // artwork without re-rotating and re-sampling the whole field.
+  const left=Math.floor((l-B.x)/pitch)-1,right=Math.ceil((r-B.x)/pitch)+1;
+  const top=Math.floor((t-B.y)/pitch)-1,bottom=Math.ceil((b-B.y)/pitch)+1;
+  const lights=bed.lights;
   for(let j=top;j<=bottom;j++)for(let i=left;i<=right;i++){
-   const n=i+133*j+9931,rnd=rand(n),x=B.x+(i+.22+.57*rnd)*pitch,y=B.y+(j+.19+.65*rand(n+431))*pitch;
-   let inside=false;
-   for(const o of cs){if((x-o.x)**2+(y-o.y)**2<(o.r+8*k)**2){inside=true;break}}
-   if(!inside)continue;
-   const th=rnd*T+.13*sin(1.84*t+x*.088+y*.03);
-   stamp(c,x,y,n,k*(.54+.53*rand(n+275)),th);
-   if((i+j*4)%5===0)spark(c,x-3*k,y-6*k,3.8*k,white,.5+.5*sin(4*t+11*rnd),th)
+   const n=i+133*j+9931,highlight=(i+j*4)%5===0;
+   const painted=bed.drawn&&bed.drawn.has(n);
+   if(painted&&!highlight)continue;
+   const rnd=rand(n),x=B.x+(i+.22+.57*rnd)*pitch,y=B.y+(j+.19+.65*rand(n+431))*pitch;
+   const th=rnd*T+.13*sin(x*.088+y*.03);
+   if(!painted){
+    stamp(bed.art||c,x,y,n,k*(.54+.53*rand(n+275)),th);
+    if(bed.drawn)bed.drawn.add(n);
+   }
+   const sx=x-3*k,sy=y-6*k;
+   if(highlight&&sx>=l&&sx<r&&sy>=t&&sy<b){
+    if(local.some(o=>(sx-o.x)**2+(sy-o.y)**2<o.r*o.r))
+     lights.set(n,{x:sx,y:sy,th,phase:11*rnd});
+    else lights.delete(n);
+   }
   }
-  c.restore();c.restore();
+  if(bed.texture)c.drawImage(bed.texture,(l-B.x)*scale,(t-B.y)*scale,(r-l)*scale,(b-t)*scale,l,t,r-l,b-t);
+  c.restore();
   edge(2.7,'#205f45');edge(1.54,'#a4ef71');edge(.52,'#f3ffbc');
+  const rClip=r;
   for(const [o,lo,hi]of arcs){
-   const {x,y,r}=o,span=hi-lo,steps=Math.max(1,Math.round(span*r/(33*k)));
-   if(span*r<8*k)continue;
-   for(let n=0;n<steps;n++){
-    const a=lo+(n+.42)*span/steps,xx=x+r*cos(a),yy=y+r*sin(a);
+   // Anchor each leaf to its disk, not to the length of a changing arc.
+   const {x,y,r}=o,steps=Math.max(1,Math.round(T*r/(33*k))),step=T/steps;
+   for(let n=Math.max(0,Math.ceil(lo/step-.42));n<steps;n++){
+    const a=(n+.42)*step;if(a>=hi)break;
+    const xx=x+r*cos(a),yy=y+r*sin(a);
+    if(xx<l-margin||xx>rClip+margin||yy<t-margin||yy>b+margin)continue;
     at(c,xx,yy,a,k);
     if(!o.trail||rand(o.x*4)>.46){leaf(c,0,0,-.49,8.5,0);leaf(c,0,0,-2.18,7.6,1)}
     if(!o.trail&&n%3===1)blossom(c,0,0,4.1,-a);else dot(c,0,0,1.16,pale);
     c.restore()
    }
-   if(!o.trail){
-    const g=(t*.53+.28)%T;if(g>=lo&&g<hi)spark(c,x+r*cos(g),y+r*sin(g),7*k,pale,.95,g)
+  }
+  c.restore()
+ }
+ function field(c,f){
+  const t=f.t,B=f.bounds,k=f.cell/31.5,fields=f.fields;
+  if(!fields||!fields.length){last=null;return}
+  if(!last||last.k!==k||last.x!==B.x||last.y!==B.y||last.w!==B.w||last.h!==B.h)
+   last=newBed(B,k);
+  const bed=last,cs=bed.cs;
+  let l=Infinity,top=Infinity,r=-Infinity,b=-Infinity,big=0,count=0;
+  function dirty(o){
+   const pad=(o.trail?o.r:o.r*1.3)+14*k;
+   l=Math.min(l,o.x-pad);top=Math.min(top,o.y-pad);r=Math.max(r,o.x+pad);b=Math.max(b,o.y+pad)
+  }
+  for(const src of fields){
+   if(!(src.r>0&&src.age>=0))continue;
+   // At normal spacing start the fresh disk tangent to the previous disk.
+   const radius=src.r*(src.trail ? .20+.80*sm(src.age/.15) : .10+.90*ease(src.age/.43));
+   const old=cs[count];
+   if(!old||old.x!==src.x||old.y!==src.y||old.r!==radius||old.trail!==src.trail){
+    if(old)dirty(old);
+    const o=cs[count]={x:src.x,y:src.y,r:radius,trail:src.trail};
+    dirty(o)
    }
+   cs[count++].src=src;
+   big=Math.max(big,radius)
+  }
+  for(let i=count;i<cs.length;i++)dirty(cs[i]);
+  cs.length=count;
+  if(!count){last=null;return}
+  const alpha=1-.53*sm((big/k-105)/157);
+  if(!bed.canvas||alpha!==bed.alpha){l=B.x;top=B.y;r=B.x+B.w;b=B.y+B.h;bed.alpha=alpha}
+  if(l<r){
+   // Blit just the occupied portion of the terrain into the arena.
+   bed.lo=B.x+B.w;bed.top=B.y+B.h;bed.hi=B.x;bed.bottom=B.y;
+   for(const o of cs){
+    const m=o.r+13*k;
+    bed.lo=Math.min(bed.lo,o.x-m);bed.top=Math.min(bed.top,o.y-m);
+    bed.hi=Math.max(bed.hi,o.x+m);bed.bottom=Math.max(bed.bottom,o.y+m)
+   }
+   repaint(bed.d||c,bed,l,top,r,b);
+  }
+  if(bed.canvas){
+   const sc=bed.scale,x=Math.max(0,Math.floor((bed.lo-B.x)*sc)),y=Math.max(0,Math.floor((bed.top-B.y)*sc));
+   const w=Math.min(bed.canvas.width,Math.ceil((bed.hi-B.x)*sc))-x;
+   const h=Math.min(bed.canvas.height,Math.ceil((bed.bottom-B.y)*sc))-y;
+   if(w>0&&h>0)c.drawImage(bed.canvas,x,y,w,h,B.x+x/sc,B.y+y/sc,w/sc,h/sc)
+  }
+  // Only light and growth move each frame. No gameplay state is sampled by timeouts.
+  const g=(t*.53+.28)%T;
+  for(const [id,p] of bed.lights){
+   if((id%7)>=(low?3:5))continue;
+   spark(c,p.x,p.y,3.8*k,white,alpha*(.5+.5*sin(4*t+p.phase)),p.th+.13*sin(t*1.84+p.phase))
   }
   for(const o of cs){
+   const s=o.src;
+   if(!o.trail){
+    const x=o.x+o.r*cos(g),y=o.y+o.r*sin(g);
+    if(!cs.some(q=>q!==o&&(x-q.x)**2+(y-q.y)**2<q.r*q.r))spark(c,x,y,7*k,pale,.95,g)
+   }
+   const fresh=o.trail?s.age<.51:s.age<1.18;
+   const growing=s.growthAge>=0&&s.growthAge<.94&&s.previousRadius!=null;
+   if(!fresh&&!growing)continue;
    at(c,o.x,o.y,0,k);
-   if(o.trail&&o.age<.51){
-    const u=sat(o.age/.51);at(c,0,0,0,1,1-sm(u));
+   if(o.trail&&fresh){
+    const u=sat(s.age/.51);
+    glow(c,0,0,o.r/k*1.1,'#90ff62',.43*(1-sm(s.age/.45)));
+    at(c,0,0,0,1,1-sm(u));
     leaf(c,2,-3*u,.9,11*ease(u*3),1);leaf(c,0,-3*u,-.8,12*ease(u*3),0);spark(c,0,-19*u,5,white);c.restore()
    }
-   if(!o.trail&&o.age<1.18)grow(c,o.age,o.r/k);
-   if(o.growthAge>=0&&o.growthAge<.94&&o.previousRadius!=null){
-    let u=sat(o.growthAge/.94),a=1-sm(u),r=o.r/k;
-    arc(c,0,0,o.previousRadius/k,pale,1.05,a*.7);
-    arc(c,0,0,o.previousRadius/k+(r-o.previousRadius/k)*ease(u*1.35),lime,3.75,a*.7);
+   if(!o.trail&&fresh)grow(c,s.age,o.r/k);
+   if(growing){
+    const u=sat(s.growthAge/.94),a=1-sm(u),r=o.r/k;
+    arc(c,0,0,s.previousRadius/k,pale,1.05,a*.7);
+    arc(c,0,0,s.previousRadius/k+(r-s.previousRadius/k)*ease(u*1.35),lime,3.75,a*.7);
     for(let j=0;j<16;j++){
-     const an=T*j/16+.02*t;const x=(r-3)*cos(an),y=(r-3)*sin(an);
+     const an=T*j/16+.02*t,x=(r-3)*cos(an),y=(r-3)*sin(an);
      leaf(c,x,y,an+1.88,12*sin(PI*u),1);spark(c,x,y,5.6*sin(PI*u),pale)
     }
    }
