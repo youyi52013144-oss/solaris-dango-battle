@@ -504,59 +504,57 @@
       speed: 8,
       radius: 27,
       stats: { power: 88, speed: 100, hp: 100 },
-      display: { attack: "盾击 50 / 箭矢 30×3", speed: "8.0格/s", hp: "1000" },
+      display: { attack: "盾击 50 / 箭矢 25", speed: "8.0格/s", hp: "1000" },
       attackType: "conductive",
       attackDamage: 50,
-      attackCooldown: 1,
+      attackCooldown: 2,
       attackRange: 2.5,
-      abyssScytheDamage: 50,
+      abyssScytheDamage: 60,
       abyssScytheRange: 3,
       abyssScytheCooldown: 1,
       conductive: {
-        pushDistance: 10,
-        pushSpeed: 5,
-        arrowDamage: 30,
-        arrowSpeed: 15,
+        shieldStun: 0.5,
+        pushDistance: 8,
+        pushSpeed: 30,
+        arrowDamage: 25,
+        arrowSpeed: 18,
         arrowCooldown: 1.5,
-        hookSpeed: 10,
-        hookCooldown: 4,
+        magazineSize: 10,
+        reloadDuration: 3,
+        blastRadius: 3,
+        blastDamage: 30,
+        blastParalysis: 1,
+        hookSpeed: 30,
+        hookCooldown: 15,
+        hookRecovery: 4,
         hookWallDelay: 0.5,
-        hookEnemyDelay: 5,
-        hookTickDamage: 25,
-        pullSpeed: 12,
-        wallArrowSpeed: 20,
-        hookLandingDamage: 80,
-        hookLandingRange: 4,
+        pullSpeed: 25,
         ultimateLoad: 1.5,
-        ultimateArrowDamage: 280,
+        ultimateArrowDamage: 240,
         ultimateArrowSpeed: 50,
-        ultimateHookSpeed: 20,
-        ultimateHookDelay: 0.35,
         ultimatePullSpeed: 20,
-        ultimateLandingDamage: 120,
-        ultimateLandingRange: 8,
-        ultimateParalysis: 0.8,
+        ultimatePullRadius: 8,
         surgeDamage: 10,
-        chaseInterval: 2,
+        chaseCooldown: 0.3,
         freezeInterval: 9,
         freezeDuration: 1,
         rewindAgo: 0.5,
         rewindCooldown: 4.5,
         dashInterval: 1.5,
-        dashRange: 2,
-        dashSpeed: 30,
+        dashRange: 5,
+        dashSpeed: 55,
         finishWindup: 0.5,
         finishSlashInterval: 1,
         finishSlashDamage: 140
       },
       ultimateType: "conductiveSurge",
-      ultimateThreshold: 190,
+      ultimateThreshold: 300,
       ultimateDuration: 18,
-      ultimateCooldown: 60,
+      ultimateCooldown: 0,
       ability: "千声翻涌",
       abilityIcon: "雷",
-      abilityDesc: "生命低于 190 时解锁，冷却 60 秒。装填雷箭、沿钩锁突袭并震击落点后，进入 18 秒千声翻涌。期间以附雷镰刀追击，并可短暂停时和受击回溯。结束时释放两段全场斩击。",
-      cooldown: 60
+      abilityDesc: "生命低于 300 时解锁，每局限用一次。装填 1.5 秒后朝最近敌人射出雷箭，引爆后造成 240 点伤害并聚敌。瞬移至落点后进入 18 秒千声翻涌，以附雷镰刀追击，期间可停时、突进和受击回溯，结束时沿两条对角线终斩。",
+      cooldown: 0
     },
     {
       id: "sigrika",
@@ -1042,17 +1040,17 @@
     },
     "10": {
       role: "盾弓切换 / 钩锁牵引 / 雷电追击",
-      range: "盾击半径 2.5 格；钩锁落击半径 4 格；千声震击半径 8 格",
-      interval: "盾击 1 秒 / 弓箭 1.5 秒 / 钩锁完成后 4 秒 / 共鸣解放 60 秒",
+      range: "盾击半径 2.5 格 / 强化箭爆炸半径 3 格 / 雷箭聚敌半径 8 格",
+      interval: "盾击 2 秒 / 箭矢 1.5 秒 / 空弹夹装填 3 秒 / 钩锁 15 秒，收钩后至少 4 秒",
       mechanics: [
         "1000 生命，8 格/秒移速，可独立切换男、女外观。",
-        "最近敌人进入 2.5 格时造成 50 点盾击伤害，以 5 格/秒击退 10 格。否则朝目标及两侧各偏 30°发射三箭，弹速 15 格/秒，每箭 30 点伤害。",
-        "钩锁以 10 格/秒飞向最近敌人，出钩时可继续移动。完成后进入 4 秒冷却。",
-        "钩爪触边后等待 0.5 秒，以 12 格/秒牵引自身，到位时发射五枚 20 格/秒、各 30 点伤害的箭。钩中敌人后跟随目标 5 秒，每秒造成 25 点伤害，然后以 12 格/秒牵引，到位时对半径 4 格造成 80 点伤害。",
-        "生命低于 190 时开启千声翻涌，无需共鸣能量。装填 1.5 秒后发射 50 格/秒、280 点伤害的雷箭，随后朝同一方向以 20 格/秒出钩。",
-        "大招钩爪附着 0.35 秒后以 20 格/秒牵引自身，着地时对半径 8 格造成 120 点伤害，并令命中敌人停止行动 0.8 秒。",
-        "着地后进入 18 秒千声翻涌，镰刀沿用湮灭团子的半径 3 格、50 点伤害与 1 秒冷却。每次攻击命中附加 10 点落雷伤害。",
-        "每 2 秒重新朝最近敌人追击，成功命中后恢复之前的方向。每 1.5 秒朝最近敌人突进 2 格。",
+        "近身举盾横扫前方半径 2.5 格的半圆，造成 50 点伤害，眩晕 0.5 秒，并以 30 格/秒击退 8 格。远处朝最近敌人射出一箭，弹速 18 格/秒，伤害 25 点。",
+        "弹夹容量 10 发。打空后装填 3 秒，装填期间仍可盾击。",
+        "朝远离最近敌人的方向以 30 格/秒出钩，飞行中可自由移动。钩爪锚定边界 0.5 秒后，以 25 格/秒牵引自身至锚点，强化下一次远程普攻。",
+        "强化射击打空弹夹。第一箭对准目标，其余向左右交替展开，相邻射线相隔 10°。每箭命中另在半径 3 格内造成 30 点爆炸伤害，使敌人停止移动 1 秒。",
+        "生命首次低于 300 时解锁限定技，每局一次。装填 1.5 秒后朝最近敌人射出 50 格/秒的雷箭，引爆后在半径 8 格内造成 240 点伤害，并以 20 格/秒将敌人拉向中心。随后自身瞬移至落点。",
+        "落点开启 18 秒千声翻涌，普攻替换为暗涌镰刀，半径 3 格，冷却 1 秒，基础伤害 60。期间每次攻击命中附加 10 点落雷伤害。",
+        "触墙后追击最近敌人，命中一次即恢复原移动方向，可在 0.3 秒后再次触发。每 1.5 秒以 55 格/秒向最近敌人突进 5 格。",
         "每 9 秒冻结时间 1 秒并随机瞬移一次。受击时回到 0.5 秒前的位置和生命值，冷却 4.5 秒。",
         "千声翻涌结束 0.5 秒后停止移动，间隔 1 秒释放两道相反方向的全场斜斩，每道 140 点伤害。第二斩结束后恢复常规普攻、钩锁和移动。"
       ]
@@ -1349,7 +1347,7 @@
     brantAnchor: "大船锚", death: "战败", victory: "胜利"
   };
   function liberationLabel(template) {
-    return ["kakarot-test", "anko-test", "03", "06"].includes(template.id) ? template.ability : voiceSequenceLabels.ultimate;
+    return ["kakarot-test", "anko-test", "03", "06", "10"].includes(template.id) ? template.ability : voiceSequenceLabels.ultimate;
   }
   const voiceTriggerTimes = new Map();
   const VOICE_REPEAT_COOLDOWN_MS = 3000;
@@ -1579,6 +1577,11 @@
         timer: 0,
         hook: null,
         hookCooldown: 0,
+        ammo: template.conductive.magazineSize,
+        reloadTimer: 0,
+        enhanced: false,
+        ultimateUsed: false,
+        ultimateUnlocked: false,
         aim: angle,
         weapon: "bow",
         rewindCooldown: 0,
@@ -1890,7 +1893,7 @@
     if (fighter.conductive) {
       dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
       dom.abilityLabel.textContent = fighter.ability;
-      dom.abilityButton.title = "生命低于 190 且冷却就绪时开启";
+      dom.abilityButton.title = "生命首次低于 300 时解锁，每局限用一次";
       return;
     }
     if (fighter.ultimateType === "autoThreshold") {
@@ -2900,9 +2903,13 @@
     caster.vx = Math.cos(angle) * speed;
     caster.vy = Math.sin(angle) * speed;
     caster.timeStopTeleportClock = 1;
-    effects.push({ type: "ring", x: previousX, y: previousY, radius: 8, growth: 520, ...(caster.conductive ? { voltFx: "echo", voltIn: false, voltR: caster.r, voltPortrait: caster.template.portraitKey || "10" } : {}), ...(caster.template.id === "01" ? { spectroFx: "out", portrait: caster.template.portraitKey || "01", r: caster.r } : {}), life: 0.45, maxLife: 0.45, color, width: 6 });
-    effects.push({ type: "ring", x: caster.x, y: caster.y, radius: 8, growth: 520, ...(caster.conductive ? { voltFx: "echo", voltIn: true, voltR: caster.r, voltPortrait: caster.template.portraitKey || "10" } : {}), ...(caster.template.id === "01" ? { spectroFx: "in" } : {}), life: 0.45, maxLife: 0.45, color: caster.conductive ? color : "#fff5c0", width: 6 });
-    spawnBurst(caster.x, caster.y, color, 22, 220, caster.template.id === "01" ? "spectro" : caster.conductive ? "volt" : undefined);
+    if (caster.conductive) {
+      emitVoltFx(caster, "freeze", caster.template.conductive.freezeDuration, { x: previousX, y: previousY, tx: caster.x, ty: caster.y });
+      return;
+    }
+    effects.push({ type: "ring", x: previousX, y: previousY, radius: 8, growth: 520, ...(caster.template.id === "01" ? { spectroFx: "out", portrait: caster.template.portraitKey || "01", r: caster.r } : {}), life: 0.45, maxLife: 0.45, color, width: 6 });
+    effects.push({ type: "ring", x: caster.x, y: caster.y, radius: 8, growth: 520, ...(caster.template.id === "01" ? { spectroFx: "in" } : {}), life: 0.45, maxLife: 0.45, color: "#fff5c0", width: 6 });
+    spawnBurst(caster.x, caster.y, color, 22, 220, caster.template.id === "01" ? "spectro" : undefined);
   }
 
   function keepCasterOutsideFrozenTarget(caster, frozen) {
@@ -2994,10 +3001,11 @@
         fighter.vx = resumeX * resumeSpeed;
         fighter.vy = resumeY * resumeSpeed;
         fighter.knockback = null;
-        if (fighter.template.id === "02") {
+        if (fighter.template.id === "02" || fighter.conductive?.phase === "surge") {
           const edge = BOUNDARY + fighter.r;
           if (Math.min(fighter.x, fighter.y, ARENA_SIZE - fighter.x, ARENA_SIZE - fighter.y) <= edge + 1e-6) {
-            activateAbyssHoming(fighter);
+            if (fighter.conductive) startConductiveChase(fighter);
+            else activateAbyssHoming(fighter);
           }
         }
         if (fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
@@ -3021,6 +3029,10 @@
       return;
     }
     if (fighter.freeze > 0 || fighter.stunned > 0) return;
+    if (fighter.voltRoot > 0) {
+      fighter.attackClock -= dt * getActionSpeed(fighter);
+      return;
+    }
     if (fighter.conductive && moveConductiveOverride(fighter, dt)) {
       fighter.attackClock -= dt * getActionSpeed(fighter);
       return;
@@ -3041,7 +3053,7 @@
     }
     if (fighter.template.id === "sigrika") steerSigrikaMovement(fighter, dt);
     const dashing = fighter.aeroDashTimer > 0;
-    if (fighter.abyssHoming) {
+    if (fighter.abyssHoming || fighter.conductive?.chaseHeading) {
       steerAbyssHoming(fighter);
     } else if (!orbiting && !dashing && !fighter.sigrikaAirborne && !fighter.conductive?.chaseHeading && isPlayer && (mode === "play" || showcaseTrainingActive)) {
       const inputX = (keys.ArrowRight || keys.KeyD || touchDirection.right ? 1 : 0)
@@ -3106,6 +3118,7 @@
       hitWall = true;
     }
     if (hitWall && fighter.template.id === "02") activateAbyssHoming(fighter);
+    if (hitWall && fighter.conductive?.phase === "surge") startConductiveChase(fighter);
     if (hitWall && fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
     if (orbiting) {
       if (hitWall && !fighter.aeroOrbitWallContact) fighter.aeroOrbitDirection *= -1;
@@ -3141,6 +3154,7 @@
     if (fighter.aemeath && fighter.hp > 0) updateAemeathState(fighter, dt);
     fighter.freeze = Math.max(0, fighter.freeze - dt);
     fighter.stunned = Math.max(0, fighter.stunned - dt);
+    if (fighter.voltRoot > 0) fighter.voltRoot = Math.max(0, fighter.voltRoot - dt);
     fighter.frenzy = Math.max(0, fighter.frenzy - dt);
     fighter.timeForceTimer = Math.max(0, fighter.timeForceTimer - dt);
     fighter.timeSlowTimer = Math.max(0, fighter.timeSlowTimer - dt);
@@ -4079,19 +4093,22 @@
     const slashX = ARENA_SIZE / 2;
     const slashY = ARENA_SIZE / 2;
     const color = fighter.template.color;
-    effects.push({
-      type: "aeroSlash",
-      ...(fighter.conductive ? { voltFx: "finish" } : {}),
-      ...(fighter.template.id === "08" ? { aeroFx: "slash" } : {}),
-      fighter,
-      x: slashX,
-      y: slashY,
-      angle,
-      mirror: second,
-      life: 0.5,
-      maxLife: 0.5,
-      color
-    });
+    if (fighter.conductive) {
+      emitVoltFx(fighter, "finish", 0.5, voltDiagonal(second));
+    } else {
+      effects.push({
+        type: "aeroSlash",
+        ...(fighter.template.id === "08" ? { aeroFx: "slash" } : {}),
+        fighter,
+        x: slashX,
+        y: slashY,
+        angle,
+        mirror: second,
+        life: 0.5,
+        maxLife: 0.5,
+        color
+      });
+    }
     getDamageableUnits()
       .filter((target) => target.side !== fighter.side && target.hp > 0)
       .forEach((target) => {
@@ -4100,20 +4117,23 @@
         const lateral = -dx * sin + dy * cos;
         if (Math.abs(lateral) > CELL_SIZE * 1.05 + targetHitRadius(target, target.r * 0.28)) return;
         applyDamage(target, damage, fighter, label, { color, melee: true });
-        effects.push({
-          type: "aeroHit",
-          ...(fighter.conductive ? { voltFx: "impact" } : {}),
-          ...(fighter.template.id === "08" ? { aeroFx: "impact" } : {}),
-          x: target.x,
-          y: target.y,
-          angle,
-          life: 0.38,
-          maxLife: 0.38,
-          color
-        });
-        spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220, fighter.template.id === "08" ? "aero" : fighter.conductive ? "volt" : undefined);
+        if (fighter.conductive) {
+          emitVoltFx(fighter, "hit", 0.38, { x: target.x, y: target.y, angle });
+        } else {
+          effects.push({
+            type: "aeroHit",
+            ...(fighter.template.id === "08" ? { aeroFx: "impact" } : {}),
+            x: target.x,
+            y: target.y,
+            angle,
+            life: 0.38,
+            maxLife: 0.38,
+            color
+          });
+          spawnBurst(target.x, target.y, color, second ? 24 : 18, second ? 280 : 220, fighter.template.id === "08" ? "aero" : undefined);
+        }
       });
-    spawnBurst(fighter.x, fighter.y, color, 18, 180, fighter.template.id === "08" ? "aero" : fighter.conductive ? "volt" : undefined);
+    if (!fighter.conductive) spawnBurst(fighter.x, fighter.y, color, 18, 180, fighter.template.id === "08" ? "aero" : undefined);
     playSound(second ? "blade" : "sword");
   }
 
@@ -4245,29 +4265,37 @@
     return target ? Math.atan2(target.y - fighter.y, target.x - fighter.x) : fighter.conductive.aim;
   }
 
-  function fireConductiveArrows(fighter, angle, offsets, speed, empowered = false) {
+
+  function fireConductiveArrows(fighter, angle) {
+    const combat = fighter.conductive;
     const config = fighter.template.conductive;
-    fighter.conductive.aim = angle;
-    speed *= CELL_SIZE;
-    for (const offset of offsets) {
-      const direction = angle + offset * Math.PI / 180;
+    const explosive = combat.enhanced;
+    const count = explosive ? combat.ammo : 1;
+    const speed = config.arrowSpeed * CELL_SIZE;
+    combat.ammo -= count;
+    combat.enhanced = false;
+    if (combat.ammo === 0) combat.reloadTimer = config.reloadDuration;
+    emitVoltFx(fighter, explosive ? "volley" : "shot", 0.3, { x: fighter.x, y: fighter.y, angle, enhanced: explosive });
+    for (let i = 0; i < count; i++) {
+      const offset = Math.ceil(i / 2) * (i % 2 ? -1 : 1) * Math.PI / 18;
+      const direction = angle + offset;
       projectiles.push({
         owner: fighter,
         kind: "conductiveArrow",
         independent: true,
-        empowered,
+        explosive,
         x: fighter.x,
         y: fighter.y,
         previousX: fighter.x,
         previousY: fighter.y,
         vx: Math.cos(direction) * speed,
         vy: Math.sin(direction) * speed,
-        r: empowered ? 7 : 3.5,
-        damage: empowered ? config.ultimateArrowDamage : config.arrowDamage,
+        r: 3.5,
+        damage: config.arrowDamage,
         color: fighter.template.color
       });
     }
-    playSound(empowered ? "lightning" : "shot");
+    playSound("shot");
   }
 
   function updateConductiveArrow(arrow, dt) {
@@ -4277,16 +4305,25 @@
     arrow.previousY = arrow.y;
     arrow.x = hit ? hit.x : x;
     arrow.y = hit ? hit.y : y;
-    if (hit) {
-      const strike = arrow.empowered ? applySpecialDamage : applyDamage;
-      const dealt = strike(hit.unit, arrow.damage, arrow.owner, arrow.empowered ? "千声雷箭" : "导电箭矢", {
-        color: arrow.color,
-        conductiveStrike: true
-      });
-      if (arrow.empowered && dealt > 0) spawnConductiveLightning(hit.unit);
-      spawnBurst(arrow.x, arrow.y, arrow.color, arrow.empowered ? 27 : 8, arrow.empowered ? 260 : 125, "volt");
+    if (!hit) return blocked;
+    const fighter = arrow.owner;
+    const config = fighter.template.conductive;
+    const angle = Math.atan2(arrow.vy, arrow.vx);
+    applyDamage(hit.unit, arrow.damage, fighter, "导电箭矢", { color: arrow.color });
+    emitVoltFx(fighter, "hit", 0.25, { x: arrow.x, y: arrow.y, angle });
+    if (arrow.explosive) {
+      const radius = config.blastRadius * CELL_SIZE;
+      emitVoltFx(fighter, "blast", 0.45, { x: arrow.x, y: arrow.y, r: radius, angle });
+      for (const target of getDamageableUnits()) {
+        if (target.side === fighter.side || distance(arrow, target) > radius + targetHitRadius(target)) continue;
+        const dealt = applySpecialDamage(target, config.blastDamage, fighter, "爆裂雷矢", { color: arrow.color, noEnergy: true });
+        if (dealt > 0 && target.hp > 0 && !target.isCauldron) {
+          target.voltRoot = Math.max(target.voltRoot || 0, config.blastParalysis);
+          emitVoltFx(fighter, "paralyze", config.blastParalysis, { target });
+        }
+      }
     }
-    return Boolean(hit || blocked);
+    return true;
   }
 
   function beginConductivePush(fighter, target, angle) {
@@ -4320,79 +4357,68 @@
     const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
     const config = fighter.template.conductive;
     combat.aim = angle;
-    if (distance(fighter, target) <= fighter.template.attackRange * CELL_SIZE + targetHitRadius(target)) {
+    const radius = fighter.template.attackRange * CELL_SIZE;
+    if (distance(fighter, target) <= radius + targetHitRadius(target)) {
       combat.weapon = "shield";
       fighter.attackClock = fighter.template.attackCooldown;
-      const dealt = applyDamage(target, fighter.template.attackDamage, fighter, "导电盾击", {
-        color: fighter.template.color,
-        melee: true
-      });
-      if (dealt > 0 && target.hp > 0) beginConductivePush(fighter, target, angle);
-      effects.push({
-        type: "conductiveImpact", x: target.x, y: target.y, radius: CELL_SIZE * 1.25,
-        voltFx: "shield", voltAngle: angle,
-        color: fighter.template.color, life: 0.32, maxLife: 0.32
-      });
+      emitVoltFx(fighter, "shield", 0.37, { x: fighter.x, y: fighter.y, angle, r: radius, halfAngle: Math.PI / 2 });
+      for (const unit of conductiveTargets(fighter, radius)) {
+        const dx = unit.x - fighter.x, dy = unit.y - fighter.y;
+        if (dx * Math.cos(angle) + dy * Math.sin(angle) < -targetHitRadius(unit) - 1e-8) continue;
+        const dealt = applyDamage(unit, fighter.template.attackDamage, fighter, "导电盾击", {
+          color: fighter.template.color, melee: true
+        });
+        if (dealt > 0 && unit.hp > 0 && !unit.isCauldron) {
+          unit.stunned = Math.max(unit.stunned || 0, config.shieldStun);
+          beginConductivePush(fighter, unit, Math.atan2(dy, dx));
+          emitVoltFx(fighter, "stun", config.shieldStun, { target: unit });
+        }
+      }
       playSound("shield");
     } else {
       combat.weapon = "bow";
+      if (combat.ammo <= 0) return;
       fighter.attackClock = config.arrowCooldown;
-      fireConductiveArrows(fighter, angle, [-30, 0, 30], config.arrowSpeed);
+      fireConductiveArrows(fighter, angle);
     }
   }
 
-  function launchConductiveHook(fighter, angle, empowered = false) {
+  function launchConductiveHook(fighter, angle) {
     const combat = fighter.conductive;
     const config = fighter.template.conductive;
-    const speed = (empowered ? config.ultimateHookSpeed : config.hookSpeed) * CELL_SIZE;
+    const speed = config.hookSpeed * CELL_SIZE;
+    combat.hookCooldown = config.hookCooldown;
     combat.hook = {
       x: fighter.x,
       y: fighter.y,
       vx: Math.cos(angle) * speed,
       vy: Math.sin(angle) * speed,
       stage: "flight",
-      empowered,
-      target: null,
-      wait: 0,
-      tick: 1
+      stageStarted: visualTime,
+      wait: 0
     };
     playSound("windup");
   }
 
   function updateConductiveHook(fighter, dt) {
     const hook = fighter.conductive.hook;
-    const config = fighter.template.conductive;
     if (hook.stage === "flight") {
       const end = conductiveMotion(hook.x, hook.y, hook.vx, hook.vy, dt);
-      const hit = traceHostileUnits(fighter, 4, hook.x, hook.y, end.x, end.y)[0];
-      hook.x = hit ? hit.unit.x : end.x;
-      hook.y = hit ? hit.unit.y : end.y;
-      if (hit || end.blocked) {
-        hook.target = hit?.unit || null;
+      hook.x = end.x;
+      hook.y = end.y;
+      if (end.blocked) {
         hook.stage = "attached";
-        hook.wait = hook.empowered ? config.ultimateHookDelay : hit ? config.hookEnemyDelay : config.hookWallDelay;
-        spawnBurst(hook.x, hook.y, fighter.template.color, 16, 185, "volt");
+        hook.stageStarted = visualTime;
+        hook.wait = fighter.template.conductive.hookWallDelay;
+        emitVoltFx(fighter, "hit", 0.3, { x: hook.x, y: hook.y, angle: Math.atan2(hook.vy, hook.vx) });
       }
-      return;
-    }
-    if (hook.target?.hp > 0) {
-      hook.x = hook.target.x;
-      hook.y = hook.target.y;
-    }
-    if (hook.stage !== "attached") return;
-    const elapsed = Math.min(dt, hook.wait);
-    hook.wait -= elapsed;
-    if (!hook.empowered && hook.target?.hp > 0) {
-      hook.tick -= elapsed;
-      if (hook.tick <= 1e-8) {
-        hook.tick += 1;
-        applySpecialDamage(hook.target, config.hookTickDamage, fighter, "钩锁电击", {
-          color: fighter.template.color, noEnergy: true
-        });
-        spawnConductiveLightning(hook.target);
+    } else if (hook.stage === "attached") {
+      hook.wait = Math.max(0, hook.wait - dt);
+      if (hook.wait < 1e-8) {
+        hook.stage = "pull";
+        hook.stageStarted = visualTime;
       }
     }
-    if (hook.wait <= 1e-8) hook.stage = "pull";
   }
 
   function getConductivePosition(fighter, x, y) {
@@ -4407,47 +4433,10 @@
 
   function finishConductiveHook(fighter) {
     const combat = fighter.conductive;
-    const hook = combat.hook;
-    const config = fighter.template.conductive;
     combat.hook = null;
-    const radius = (hook.empowered ? config.ultimateLandingRange : config.hookLandingRange) * CELL_SIZE;
-    if (hook.empowered || hook.target) {
-      const damage = hook.empowered ? config.ultimateLandingDamage : config.hookLandingDamage;
-      effects.push({
-        type: "conductiveImpact", x: fighter.x, y: fighter.y, radius,
-        voltFx: "landing", voltSurge: hook.empowered,
-        color: fighter.template.color, life: 0.65, maxLife: 0.65
-      });
-      for (const target of conductiveTargets(fighter, radius)) {
-        const dealt = applySpecialDamage(target, damage, fighter, hook.empowered ? "千声震击" : "钩锁落击", {
-          color: fighter.template.color
-        });
-        if (hook.empowered && dealt > 0 && target.hp > 0) {
-          target.stunned = Math.max(target.stunned, config.ultimateParalysis);
-          effects.push({ type: "paralysis", fighter: target, life: 0.8, voltFx: "stun", maxLife: 0.8, color: fighter.template.color });
-        }
-      }
-      playSound("lightning");
-    } else {
-      const target = nearestOpponent(fighter);
-      if (target) {
-        const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
-        combat.weapon = "bow";
-        fireConductiveArrows(fighter, angle, [-60, -30, 0, 30, 60], config.wallArrowSpeed);
-      }
-    }
-    if (hook.empowered) {
-      combat.phase = "surge";
-      combat.timer = fighter.template.ultimateDuration;
-      combat.chaseClock = config.chaseInterval;
-      combat.freezeClock = config.freezeInterval;
-      combat.dashClock = config.dashInterval;
-      combat.rewindCooldown = 0;
-      announce(fighter.template.name + " · 千声翻涌", fighter.template.color, 1.15);
-      addLog(fighter.template.name + " 进入千声翻涌，持续 18 秒。", "ability");
-    } else {
-      combat.hookCooldown = config.hookCooldown;
-    }
+    combat.hookCooldown = Math.max(combat.hookCooldown, fighter.template.conductive.hookRecovery);
+    combat.enhanced = true;
+    emitVoltFx(fighter, "charged", 0.55, { x: fighter.x, y: fighter.y });
   }
 
   function isConductiveTraveling(fighter) {
@@ -4461,18 +4450,15 @@
     if (combat.hook?.stage === "pull") {
       const hook = combat.hook;
       const config = fighter.template.conductive;
-      const anchor = hook.target?.hp > 0 ? hook.target : hook;
-      const point = getConductivePosition(fighter, anchor.x, anchor.y);
+      const point = getConductivePosition(fighter, hook.x, hook.y);
       const length = distance(fighter, point);
-      const speed = (hook.empowered ? config.ultimatePullSpeed : config.pullSpeed) * CELL_SIZE;
-      const arrivalDistance = anchor.isCauldron ? anchor.r + fighter.r : 0;
-      const remaining = Math.max(0, length - arrivalDistance);
-      const travel = Math.min(remaining, speed * dt);
+      const speed = config.pullSpeed * CELL_SIZE;
+      const travel = Math.min(length, speed * dt);
       if (length > 0) {
         fighter.x += (point.x - fighter.x) * travel / length;
         fighter.y += (point.y - fighter.y) * travel / length;
       }
-      if (travel >= remaining - 1e-8) finishConductiveHook(fighter);
+      if (travel >= length - 1e-8) finishConductiveHook(fighter);
       return true;
     }
     if (!combat.dash) return false;
@@ -4482,7 +4468,18 @@
     fighter.y = end.y;
     dash.time -= end.time;
     if (end.blocked || dash.time <= 1e-8) combat.dash = null;
+    if (end.blocked) startConductiveChase(fighter);
     return true;
+  }
+
+  function startConductiveChase(fighter) {
+    const combat = fighter.conductive;
+    if (combat.phase !== "surge" || combat.chaseClock > 0 || combat.chaseHeading) return;
+    const target = nearestOpponent(fighter);
+    if (!target) return;
+    combat.chaseHeading = { vx: fighter.vx, vy: fighter.vy };
+    steerAbyssHoming(fighter);
+    emitVoltFx(fighter, "chase", 0.36, { x: fighter.x, y: fighter.y, tx: target.x, ty: target.y });
   }
 
   function restoreConductiveHeading(fighter) {
@@ -4492,13 +4489,18 @@
     fighter.vx = heading.vx;
     fighter.vy = heading.vy;
     combat.chaseHeading = null;
+    combat.chaseClock = fighter.template.conductive.chaseCooldown;
+    const speed = Math.hypot(heading.vx, heading.vy);
+    if (fighter.knockback && speed > 0) {
+      fighter.knockback.resumeX = heading.vx / speed;
+      fighter.knockback.resumeY = heading.vy / speed;
+    }
   }
 
   function startConductiveFreeze(fighter) {
     const config = fighter.template.conductive;
     timeStopOwner = fighter;
     timeStopTimer = config.freezeDuration;
-    effects.push({ type: "timeFlash", x: fighter.x, voltFx: "freeze", y: fighter.y, life: 0.8, maxLife: 0.8, color: fighter.template.color });
     teleportTimeStopCaster(fighter, fighter.template.color);
     announce("千声翻涌 · 时间冻结", fighter.template.color, 1);
     playSound("timeStop");
@@ -4510,7 +4512,7 @@
     const elapsed = Math.min(dt, combat.timer);
     combat.timer -= elapsed;
     combat.freezeClock -= elapsed;
-    combat.chaseClock -= elapsed;
+    combat.chaseClock = Math.max(0, combat.chaseClock - elapsed);
     combat.dashClock -= elapsed;
     combat.rewindCooldown = Math.max(0, combat.rewindCooldown - elapsed);
 
@@ -4527,29 +4529,23 @@
     }
 
     const canMove = fighter.stunned <= 0 && fighter.freeze <= 0 && !fighter.knockback;
-    if (!canMove || (combat.chaseClock > 1e-8 && combat.dashClock > 1e-8)) return;
+    if (!canMove || combat.dashClock > 1e-8) return;
     const target = nearestOpponent(fighter);
     if (!target) return;
     const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
-    if (combat.chaseClock <= 1e-8) {
-      if (!combat.chaseHeading) combat.chaseHeading = { vx: fighter.vx, vy: fighter.vy };
-      const speed = getEffectiveMoveSpeed(fighter);
-      fighter.vx = Math.cos(angle) * speed;
-      fighter.vy = Math.sin(angle) * speed;
-      combat.chaseClock = config.chaseInterval;
-    }
-    if (combat.dashClock <= 1e-8) {
-      const speed = config.dashSpeed * CELL_SIZE;
-      combat.dash = { vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, time: config.dashRange / config.dashSpeed };
-      combat.dashClock = config.dashInterval;
-      effects.push({ type: "ring", x: fighter.x, y: fighter.y, radius: 8, growth: 185, voltFx: "dash", voltAngle: angle,
-        life: 0.26, maxLife: 0.26, width: 3, color: fighter.template.color });
-    }
+    const speed = config.dashSpeed * CELL_SIZE;
+    const vx = Math.cos(angle) * speed;
+    const vy = Math.sin(angle) * speed;
+    const time = config.dashRange / config.dashSpeed;
+    combat.dash = { vx, vy, time };
+    combat.dashClock = config.dashInterval;
+    const end = conductiveMotion(fighter.x, fighter.y, vx, vy, time, fighter.r);
+    emitVoltFx(fighter, "dash", 0.26, { x: fighter.x, y: fighter.y, tx: end.x, ty: end.y });
   }
 
   function canConductiveUseUltimate(fighter) {
-    return fighter.conductive.phase === "normal" && fighter.hp > 0
-      && fighter.hp < fighter.template.ultimateThreshold && fighter.abilityCooldown <= 0
+    return fighter.conductive.phase === "normal" && !fighter.conductive.ultimateUsed && fighter.hp > 0
+      && (fighter.conductive.ultimateUnlocked || fighter.hp < fighter.template.ultimateThreshold) && fighter.abilityCooldown <= 0
       && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0 && !fighter.knockback;
   }
 
@@ -4557,6 +4553,7 @@
     const combat = fighter.conductive;
     const config = fighter.template.conductive;
     combat.phase = "loading";
+    combat.ultimateUsed = true;
     combat.timer = config.ultimateLoad;
     combat.hook = null;
     combat.hookCooldown = config.hookCooldown;
@@ -4565,11 +4562,78 @@
     playSound("windup");
   }
 
+  function pullToConductiveImpact(target, x, y, speed) {
+    if (target.isCauldron) return;
+    const point = getConductivePosition(target, x, y);
+    const dx = point.x - target.x;
+    const dy = point.y - target.y;
+    const length = Math.hypot(dx, dy);
+    if (length < 0.01) return;
+    const previousSpeed = Math.hypot(target.vx, target.vy);
+    target.knockback = {
+      vx: dx / length * speed, vy: dy / length * speed, timer: length / speed, stun: 0,
+      resumeX: target.knockback?.resumeX ?? (previousSpeed ? target.vx / previousSpeed : dx / length),
+      resumeY: target.knockback?.resumeY ?? (previousSpeed ? target.vy / previousSpeed : dy / length)
+    };
+    target.charge = null;
+  }
+
+  function updateConductiveSuperArrow(arrow, dt) {
+    const fighter = arrow.owner;
+    if (fighter.hp <= 0 || fighter.conductive.phase !== "arrow") return true;
+    const end = conductiveMotion(arrow.x, arrow.y, arrow.vx, arrow.vy, dt);
+    const hit = traceHostileUnits(fighter, arrow.r, arrow.x, arrow.y, end.x, end.y)[0];
+    arrow.previousX = arrow.x;
+    arrow.previousY = arrow.y;
+    arrow.x = hit?.x ?? end.x;
+    arrow.y = hit?.y ?? end.y;
+    if (!hit && !end.blocked) return false;
+
+    const config = fighter.template.conductive;
+    const radius = config.ultimatePullRadius * CELL_SIZE;
+    for (const target of getDamageableUnits()) {
+      if (target.side === fighter.side || distance(arrow, target) > radius + targetHitRadius(target)) continue;
+      const wasRewinding = target.conductive?.rewindCooldown;
+      const dealt = applySpecialDamage(target, config.ultimateArrowDamage, fighter, "千声雷箭", { color: arrow.color });
+      if (dealt > 0 && target.hp > 0 && wasRewinding === target.conductive?.rewindCooldown) {
+        pullToConductiveImpact(target, arrow.x, arrow.y, config.ultimatePullSpeed * CELL_SIZE);
+      }
+    }
+    const impact = { x: arrow.x, y: arrow.y, r: radius };
+    emitVoltFx(fighter, "gravity", 0.55, impact);
+    emitVoltFx(fighter, "detonate", 0.65, impact);
+    const point = getConductivePosition(fighter, arrow.x, arrow.y);
+    emitVoltFx(fighter, "blink", 0.45, { x: fighter.x, y: fighter.y, tx: point.x, ty: point.y });
+    fighter.x = point.x;
+    fighter.y = point.y;
+    fighter.knockback = null;
+    const combat = fighter.conductive;
+    combat.phase = "surge";
+    combat.timer = fighter.template.ultimateDuration;
+    combat.chaseClock = 0;
+    combat.freezeClock = config.freezeInterval;
+    combat.dashClock = config.dashInterval;
+    combat.rewindCooldown = 0;
+    fighter.attackClock = 0;
+    announce(fighter.template.name + " · 千声翻涌", arrow.color, 1.15);
+    addLog(fighter.template.name + " 瞬移至雷箭落点，进入 18 秒千声翻涌。", "ability");
+    playSound("lightning");
+    return true;
+  }
+
   function updateConductiveState(fighter, dt) {
     if (state !== "playing" || fighter.hp <= 0 || (timeStopOwner && timeStopOwner !== fighter)) return;
     const combat = fighter.conductive;
     const config = fighter.template.conductive;
+    if (fighter.hp < fighter.template.ultimateThreshold) combat.ultimateUnlocked = true;
     combat.hookCooldown = Math.max(0, combat.hookCooldown - dt);
+    if (combat.reloadTimer > 0) {
+      combat.reloadTimer = Math.max(0, combat.reloadTimer - dt);
+      if (combat.reloadTimer < 1e-8) {
+        combat.reloadTimer = 0;
+        combat.ammo = config.magazineSize;
+      }
+    }
     if (combat.hook) updateConductiveHook(fighter, dt);
     if (state !== "playing") return;
 
@@ -4580,19 +4644,28 @@
     if (combat.phase === "normal") {
       if (!combat.hook && combat.hookCooldown <= 0 && fighter.freeze <= 0 && fighter.stunned <= 0 && !fighter.knockback) {
         const target = nearestOpponent(fighter);
-        if (target) launchConductiveHook(fighter, Math.atan2(target.y - fighter.y, target.x - fighter.x));
+        if (target) launchConductiveHook(fighter, Math.atan2(fighter.y - target.y, fighter.x - target.x));
       }
       return;
     }
-    if (combat.phase === "ultimateHook") return;
+    if (combat.phase === "arrow") return;
 
     combat.timer = Math.max(0, combat.timer - dt);
     if (combat.timer > 1e-8) return;
     if (combat.phase === "loading") {
-      const angle = conductiveShotAngle(fighter);
-      fireConductiveArrows(fighter, angle, [0], config.ultimateArrowSpeed, true);
-      launchConductiveHook(fighter, angle, true);
-      combat.phase = "ultimateHook";
+      const target = nearestOpponent(fighter);
+      if (!target) return;
+      const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+      const speed = config.ultimateArrowSpeed * CELL_SIZE;
+      combat.aim = angle;
+      combat.phase = "arrow";
+      projectiles.push({
+        kind: "conductiveSuperArrow", owner: fighter, independent: true,
+        x: fighter.x, y: fighter.y, originX: fighter.x, originY: fighter.y,
+        previousX: fighter.x, previousY: fighter.y,
+        vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, r: 7, color: fighter.template.color
+      });
+      playSound("lightning");
       return;
     }
     if (combat.phase === "finishWindup") {
@@ -4603,16 +4676,6 @@
     }
     performDiagonalSlash(fighter, 3 * Math.PI / 4, true, config.finishSlashDamage, "千声终斩");
     combat.phase = "normal";
-  }
-
-  function spawnConductiveLightning(target) {
-    const points = [{ x: target.x - 13, y: target.y - CELL_SIZE * 2.2 }];
-    for (let part = 1; part < 5; part += 1) {
-      const progress = part / 5;
-      points.push({ x: target.x + random(-10, 10) * (1 - progress), y: target.y - CELL_SIZE * 2.2 * (1 - progress) });
-    }
-    points.push({ x: target.x, y: target.y });
-    effects.push({ type: "conductiveBolt", voltFx: "bolt", points, color: "#b46bff", life: 0.36, maxLife: 0.36 });
   }
 
   function rewindConductiveHit(fighter, source) {
@@ -4629,12 +4692,7 @@
     fighter.hp = clamp(snapshot.hp, 1, fighter.maxHp);
     fighter.knockback = null;
     combat.rewindCooldown = config.rewindCooldown;
-    for (const position of [before, point]) {
-      effects.push({ type: "ring", ...position, radius: 8, growth: 520, life: 0.48, maxLife: 0.48,
-        voltFx: "echo", voltIn: position === point, voltRewind: true, voltX: point.x, voltY: point.y,
-        voltR: fighter.r, voltPortrait: fighter.template.portraitKey || "10",
-        width: 5, color: fighter.template.color });
-    }
+    emitVoltFx(fighter, "rewind", 0.48, { ...before, tx: point.x, ty: point.y });
     spawnDamageText(fighter.x, fighter.y - fighter.r, "千声回溯", "#e5c0ff", true);
     playSound("timeStop");
   }
@@ -5286,8 +5344,7 @@
       : null;
     const dealt = applyDamage(opponent, fighter.template.abyssScytheDamage, fighter, conductive ? "千声镰刀" : "暗涌镰刀", {
       color: conductive ? fighter.template.color : "#c477ff",
-      melee: conductive,
-      conductiveStrike: conductive
+      melee: conductive
     }) || 0;
     const gainsEnergy = dealt > 0 && fighter.abyssForm && isSpecialEnergyTarget(opponent);
     if (gainsEnergy) gainAbyssEnergy(fighter, fighter.template.abyssScytheEnergyGain);
@@ -5295,18 +5352,21 @@
       releaseVortexLock(opponent, true);
       restoreAbyssTrajectory(fighter);
     }
-    effects.push({
-      type: "abyssSlash",
-      ...(conductive ? { voltFx: "scythe" } : {}),
-      ...havocSweep,
-      fighter,
-      angle: fighter.thrustAngle,
-      radius: fighter.template.abyssScytheRange * CELL_SIZE,
-      life: 0.38,
-      maxLife: 0.38,
-      color: "#b65dff"
-    });
-    spawnBurst(havocSweep?.hitX ?? opponent.x, havocSweep?.hitY ?? opponent.y, "#c477ff", 20, 220, havocSweep ? "havoc" : conductive ? "volt" : undefined);
+    if (conductive) {
+      emitVoltFx(fighter, "scythe", 0.38, { r: fighter.template.abyssScytheRange * CELL_SIZE });
+    } else {
+      effects.push({
+        type: "abyssSlash",
+        ...havocSweep,
+        fighter,
+        angle: fighter.thrustAngle,
+        radius: fighter.template.abyssScytheRange * CELL_SIZE,
+        life: 0.38,
+        maxLife: 0.38,
+        color: "#b65dff"
+      });
+      spawnBurst(havocSweep?.hitX ?? opponent.x, havocSweep?.hitY ?? opponent.y, "#c477ff", 20, 220, havocSweep ? "havoc" : undefined);
+    }
     addLog(
       conductive
         ? `${fighter.template.name} 挥出暗紫镰刀，造成 ${Math.round(dealt)} 点伤害。`
@@ -5791,7 +5851,8 @@
   function resolveCauldronCollisions() {
     if (!cantarellaCauldrons.length) return;
     for (const fighter of getActiveFighters()) {
-      if (fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne && fighter.aeroAirTimer <= 0) keepOutsideCauldrons(fighter);
+      if (fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne && fighter.aeroAirTimer <= 0
+        && fighter.conductive?.hook?.stage !== "pull") keepOutsideCauldrons(fighter);
     }
     for (const jelly of cantarellaJellies) if (jelly.hp > 0) keepOutsideCauldrons(jelly);
     for (const sheep of summonUnits) keepOutsideCauldrons(sheep);
@@ -5987,6 +6048,7 @@
       if (unit.vortexLockTimer > 0) continue;
       unit.flash = Math.max(0, unit.flash - dt * 5);
       unit.stunned = Math.max(0, unit.stunned - dt);
+      if (unit.voltRoot > 0) unit.voltRoot = Math.max(0, unit.voltRoot - dt);
       unit.freeze = Math.max(0, unit.freeze - dt);
       unit.attackClock = Math.max(0, unit.attackClock - dt);
       if (unit.cantarellaSlowTimer > 0) {
@@ -6024,6 +6086,10 @@
           if (unit.attackClock <= 0) performCantarellaJellyAttack(unit, target);
         }
       } else {
+        unit.vx = 0;
+        unit.vy = 0;
+      }
+      if (unit.voltRoot > 0) {
         unit.vx = 0;
         unit.vy = 0;
       }
@@ -8525,7 +8591,7 @@
       target.flash = Math.max(target.flash, 0.42);
       return 0;
     }
-    const conductiveBonus = options.conductiveStrike && source?.conductive?.phase === "surge";
+    const conductiveBonus = source?.conductive?.phase === "surge" && source.side !== target.side;
     if (conductiveBonus) finalAmount += source.template.conductive.surgeDamage;
     if (target.cantarellaDreamed && !options.ignoreDream) {
       const dreamBonus = source?.template.mirageBonusDamage || 170;
@@ -8583,10 +8649,11 @@
     target.hp = target.trainingInvulnerable
       ? Math.max(1, target.hp)
       : Math.max(0, target.hp - finalAmount);
+    if (target.conductive && target.hp > 0 && target.hp < target.template.ultimateThreshold) target.conductive.ultimateUnlocked = true;
     // Shield absorption still counts as a landed hit for energy and on-hit effects.
     const totalEffectiveDamage = absorbed + finalAmount;
     if (conductiveBonus && totalEffectiveDamage > 0) {
-      spawnConductiveLightning(target);
+      emitVoltFx(source, "bonus", 0.72, { x: target.x, y: target.y });
       restoreConductiveHeading(source);
     }
     if (totalEffectiveDamage > 0) rewindConductiveHit(target, source);
@@ -9064,6 +9131,10 @@
         if (updateConductiveArrow(projectile, dt)) projectiles.splice(i, 1);
         continue;
       }
+      if (projectile.kind === "conductiveSuperArrow") {
+        if (updateConductiveSuperArrow(projectile, dt)) projectiles.splice(i, 1);
+        continue;
+      }
       const previousX = projectile.x;
       const previousY = projectile.y;
       if (projectile.kind === "heartWheel") {
@@ -9470,9 +9541,10 @@
       if (effect.type === "aeroGreenTrail" && effect.active) continue;
       const weaponArc = effect.brFx === "thrust" || effect.jhFx === "cut" || effect.jhFx === "blade";
       if (weaponArc && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
+      if (effect.type === "voltEvent" && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
       if (voicePauseActive && (
         effect.aeroFx === "sweep" || effect.havocFx === "sweep"
-        || effect.voltFx === "scythe" || effect.fighter?.kakarotSweep === effect
+        || effect.fighter?.kakarotSweep === effect
       )) continue;
       effect.life -= dt;
       if (effect.type === "ring") effect.radius += effect.growth * dt;
@@ -9575,11 +9647,17 @@
   function fighterGaugePercent(fighter) {
     const pilot = fighter.aemeath;
     if (pilot) return pilot.form === "mech" ? pilot.sync : pilot.tier * 25;
+    if (fighter.conductive) return 100 * fighter.conductive.ammo / fighter.template.conductive.magazineSize;
     if (fighter.template.id === "06") return 100 * (1 - clamp(fighter.abilityCooldown / fighter.template.ultimateCooldown, 0, 1));
     return clamp(fighter.energy, 0, 100);
   }
 
   function fighterGaugeText(fighter) {
+    if (fighter.conductive) {
+      const { ammo, reloadTimer, enhanced } = fighter.conductive;
+      if (reloadTimer > 0) return `换箭 ${reloadTimer.toFixed(1)}s`;
+      return `${enhanced ? "强化弹夹" : "弹夹"} ${ammo}/${fighter.template.conductive.magazineSize}`;
+    }
     const pilot = fighter.aemeath;
     if (pilot) {
       if (pilot.form === "down") return `复活 ${pilot.reviveRemaining.toFixed(1)}s`;
@@ -9976,13 +10054,15 @@
     const combat = fighter.conductive;
     if (combat.phase === "surge") return `千声翻涌 ${combat.timer.toFixed(1)}s`;
     if (combat.phase === "loading") return `雷箭装填 ${combat.timer.toFixed(1)}s`;
+    if (combat.phase === "arrow") return "雷箭飞行";
     if (combat.phase === "finishWindup" || combat.phase === "finishGap") return "千声终斩";
     if (combat.hook?.stage === "pull") return "钩锁牵引";
-    if (combat.hook?.stage === "attached") return combat.hook.target ? "钩锁附着" : "钩锁锚定";
+    if (combat.hook?.stage === "attached") return "钩锁锚定";
     if (combat.hook) return "钩爪飞行";
     if (canConductiveUseUltimate(fighter)) return "千声翻涌就绪";
+    if (combat.enhanced) return "下次远射强化";
     if (combat.hookCooldown > 0) return `钩锁冷却 ${combat.hookCooldown.toFixed(1)}s`;
-    return "激战中";
+    return combat.ultimateUsed ? "千声翻涌已使用" : "钩锁就绪";
   }
 
   function getSigrikaStatus(fighter) {
@@ -10127,13 +10207,15 @@
     drawTimeVortices();
     drawPickups();
     drawSigrikaGround();
-    voltVfx.stopped();
+    const voltFrames = voltRenderer ? getActiveFighters().filter(fighter => fighter.conductive).map(conductiveVisualFrame) : [];
+    for (const frame of voltFrames) {
+      if (frame.events.length || frame.surge) voltRenderer.draw(ctx, frame, "ground");
+    }
     drawTrails();
     drawSummons();
     drawCantarellaCauldrons();
     drawCantarellaJellies();
     if (mode !== "multi") drawContactLink();
-    drawConductiveHooks();
     drawProjectiles();
     drawCantarellaUmbrellas();
     drawWindWaves();
@@ -10151,6 +10233,7 @@
     drawParticles();
     jianxinVfx.follow();
     drawEffects(false);
+    voltFrames.forEach(drawConductiveForeground);
     drawSigrikaImpact();
     jinhsiVfx.countdowns();
     heartVfx.foreground();
@@ -10206,6 +10289,7 @@
 
   function replaySpecialReadout(fighter) {
     const id = fighter.template.id;
+    if (fighter.conductive) return getConductiveStatus(fighter);
     if (fighter.aemeath) {
       const pilot = fighter.aemeath;
       return `过载 ${pilot.tier}/4 · 同步率 ${Math.round(pilot.sync)}%`;
@@ -10280,7 +10364,6 @@
     if (fighter.stunned > 0) states.push("眩晕");
     if (fighter.freeze > 0) states.push("冻结");
     if (fighter.cantarellaSlowTimer > 0) states.push("减速");
-    if (fighter.conductive && fighter.conductive.phase !== "normal") states.push(getConductiveStatus(fighter));
     if (fighter.aeroUltimateTimer > 0) states.push("飘渺无相");
     if (fighter.aeroAirTimer > 0) states.push("升空免疫");
     if (fighter.aeroDashTimer > 0) states.push(fighter.aeroUltimateTimer > 0 ? "无相突进" : "风迹突进");
@@ -11264,7 +11347,6 @@
         brantVfx.wake(fighter);
         return;
       }
-      if (fighter.conductive) voltVfx.trail(fighter);
       if (fighter.template.id === "02" && fighter.abyssForm && fighter.abyssHoming) {
         havocVfx.trail(fighter);
         return;
@@ -16119,7 +16201,6 @@
     ctx.restore();
 
     if (fighter.template.id === "03" && fighter.charge) jianxinVfx.charge(fighter, radius);
-    if (fighter.conductive) voltVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "08") aeroVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "02" && fighter.abyssForm) havocVfx.mantle(fighter, radius, t);
     if (fighter.template.id === "kakarot-test" && fighter.overclock > 0) {
@@ -16252,8 +16333,6 @@
     } else if (fighter.template.id === "08") {
       aeroVfx.orbit(fighter, radius, t);
       drawAeroWeapon(fighter, radius, t);
-    } else if (fighter.conductive) {
-      drawConductiveWeapon(fighter, radius, t);
     }
 
     if (fighter.template.id === "kakarot-test") {
@@ -17838,10 +17917,6 @@
         jianxinVfx.mote(particle);
         return;
       }
-      if (particle.type === "volt") {
-        voltVfx.mote(particle);
-        return;
-      }
       if (particle.type === "aero") {
         aeroVfx.mote(particle);
         return;
@@ -17871,648 +17946,76 @@
     ctx.restore();
   }
 
-  // 10 · 漂泊者（导电）。只采样已有的命中、轨迹、计时与特效寿命。
-  const voltVfx = (() => {
-    const pi = Math.PI, tau = pi * 2;
-    const ink = "#1b1035", violet = "#9047ff", lilac = "#d4a5ff", ice = "#97deff";
-    const gold = "#ffcf71", ivory = "#fff3c2", white = "#fffaff";
-    const unit = v => clamp(v, 0, 1);
-    const ease = v => 1 - (1 - unit(v)) ** 3;
-    const count = (normal, low) => LOW_POWER_DEVICE ? low : normal;
-    const phase = () => Math.floor(visualTime * 17);
-    const pulse = n => Math.sin(n * 17.37 + Math.sin(n * 11.71) * 3.15);
+  // The effect kit reads combat state only. Its two layers share a snapshot and the arena camera.
+  const voltRenderer = window.VoltRoverFX?.create({ quality: LOW_POWER_DEVICE ? "low" : "high" });
 
-    function glow(x, y, r, color, strength) {
-      if (r < 0.1 || strength <= 0) return;
-      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, colorWithAlpha(color, unit(strength)));
-      g.addColorStop(1, colorWithAlpha(color, 0));
-      ctx.fillStyle = g;
-      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-    }
-
-    function stroke(color, w) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = w;
-      ctx.stroke();
-    }
-
-    function arc(r, start, span, color, w) {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, start, start + span);
-      stroke(color, w);
-    }
-
-    function shard(x, y, a, length, w, color) {
-      const dx = Math.cos(a), dy = Math.sin(a);
-      ctx.beginPath();
-      ctx.moveTo(x - dx * length, y - dy * length);
-      ctx.lineTo(x - dy * w, y + dx * w);
-      ctx.lineTo(x + dx * length, y + dy * length);
-      ctx.lineTo(x + dy * w, y - dx * w);
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-
-    function star(x, y, a, r) {
-      glow(x, y, r * 0.82, "#bc63ff", 0.82);
-      shard(x, y, a, r, r * 0.063, white);
-      shard(x, y, a + pi / 2, r * 0.62, r * 0.055, ivory);
-    }
-
-    // The endpoints never jitter. Only the intervening electrical branches flicker.
-    function wire(x, y, tx, ty, amplitude, width, seed, color = violet) {
-      const dx = tx - x, dy = ty - y, len = Math.hypot(dx, dy);
-      if (len < 1) return;
-      const n = Math.min(count(52, 26), Math.max(5, Math.ceil(len / 11)));
-      const nx = -dy / len, ny = dx / len;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      for (let i = 1; i < n; i++) {
-        const q = (i + 0.27 * pulse(i + seed)) / n;
-        const off = pulse(i * 1.29 + seed * 0.7) * amplitude * (0.55 + 0.45 * Math.sin(pi * q));
-        const px = x + dx * q + nx * off, py = y + dy * q + ny * off;
-        ctx.lineTo(px, py);
-        if (n > 8 && i % 6 === 3 && !LOW_POWER_DEVICE) {
-          ctx.lineTo(px + dx / n - nx * off * 0.6, py + dy / n - ny * off * 0.6);
-          ctx.lineTo(px + dx * 1.43 / n + nx * off * 1.46, py + dy * 1.43 / n + ny * off * 1.46);
-          ctx.moveTo(px, py);
-        }
-      }
-      ctx.lineTo(tx, ty);
-      ctx.lineJoin = "bevel";
-      stroke(colorWithAlpha(color, 0.32), width * 5);
-      stroke(color, width * 2.4);
-      stroke(white, width);
-    }
-
-    // Repeated brass segments take their shape from the original round shield.
-    function dial(r, a, parts, color, w) {
-      const step = tau / parts;
-      for (let i = 0; i < parts; i++) {
-        const start = a + i * step;
-        arc(r, start + 0.13 * step, step * 0.74, ink, w + 1.7);
-        arc(r, start + 0.13 * step, step * 0.74, color, w);
-        arc(r - w, start + 0.18 * step, step * 0.36, ivory, Math.max(0.65, w * 0.39));
-        shard(r * Math.cos(start), r * Math.sin(start), start, w * 1.93, w * 0.83, gold);
-      }
-    }
-
-    function sparks(r, p, n, seed) {
-      for (let i = 0; i < n; i++) {
-        const a = i * 2.4 + seed + 0.16 * p;
-        const d = r * (0.35 + 0.34 * pulse(i * 1.2 + seed) + 0.57 * ease(p * 1.63));
-        const size = (0.05 + 0.093 * (i % 4)) * r * (1 - p) * 0.57;
-        shard(d * Math.cos(a), d * Math.sin(a), a, size, i % 4 ? 0.96 : 2, i % 3 === 0 ? gold : lilac);
-      }
-    }
-
-    function mote(b) {
-      const a = Math.atan2(b.vy, b.vx);
-      shard(b.x, b.y, a, b.size * 2.75, b.size * 0.38, b.size > 3.65 ? gold : lilac);
-      if (b.size > 3.3) shard(b.x, b.y, a + 1.35, b.size, 0.62, white);
-    }
-
-    function shield(e, p) {
-      ctx.translate(e.x, e.y);
-      ctx.rotate(e.voltAngle);
-      const r = e.radius * (0.7 + ease(1.65 * p) * 0.75);
-      glow(0, 0, r * 1.32, "#914aff", 0.64);
-      ctx.save();
-      ctx.translate(r * (0.3 * p - 0.2), 0);
-      ctx.scale(0.62, 1);
-      const face = ctx.createRadialGradient(0, 0, r * 0.16, 0, 0, r);
-      face.addColorStop(0, "rgba(196,98,255,0.09)");
-      face.addColorStop(0.8, "rgba(152,92,255,0.46)");
-      face.addColorStop(1, "rgba(236,220,255,0.72)");
-      ctx.fillStyle = face;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, tau);
-      ctx.fill();
-      dial(r, p * 0.88, 6, gold, 2.7);
-      arc(r * 0.86, -1.48, 2.96, violet, 6);
-      arc(r * 0.88, -1.37, 2.74, white, 1.9);
-      ctx.restore();
-      for (const side of [-1, 1]) {
-        wire(-r * 0.6, 0, r * 0.68, side * r * 0.82, r * 0.13, 1.25, phase() + side);
-        shard(r * 0.59, side * r * 0.57, side * 0.38, r * 0.75, 1.35, ivory);
-      }
-      sparks(r, p, count(15, 8), 0);
-    }
-
-    function arrow(b) {
-      const ult = b.empowered;
-      const len = ult ? Math.max(105, Math.hypot(b.x - b.previousX, b.y - b.previousY) + 48) : 44;
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.rotate(Math.atan2(b.vy, b.vx));
-      ctx.globalCompositeOperation = "source-over";
-      const g = ctx.createLinearGradient(-len, 0, 4, 0);
-      g.addColorStop(0, "rgba(89,42,254,0)");
-      g.addColorStop(0.58, "#8731e6");
-      g.addColorStop(1, "#ffdb98");
-      shard(3 - len / 2, 0, 0, len / 2, ult ? 10 : 4.3, g);
-      shard(3 - len * 0.39, 0, 0, len * 0.42, ult ? 2 : 1, white);
-      for (const s of [-1, 1]) {
-        if (ult) wire(-len, s * 7, 0, 0, 8, 1.35, phase() + s * 3);
-        shard(-len * 0.54, s * (ult ? 10 : 4.3), -s * 0.13, len * 0.3, 0.76, s > 0 ? ice : gold);
-      }
-      glow(1, 0, ult ? 32 : 12, "#c773ff", 0.78);
-      ctx.beginPath();
-      ctx.moveTo(10, 0);
-      ctx.lineTo(-5, -5);
-      ctx.lineTo(-1, 0);
-      ctx.lineTo(-5, 5);
-      ctx.closePath();
-      ctx.fillStyle = ivory;
-      ctx.fill();
-      if (ult) {
-        glow(-12, 0, 32, "#699dff", 0.73);
-        shard(-len * 0.4, 0, 0, len * 0.5, 2.12, "#dcf8ff");
-        star(2, 0, 0, 27);
-      }
-      ctx.restore();
-    }
-
-    function cable(f, h) {
-      const target = h.target?.hp > 0 ? h.target : h;
-      const d = distance(f, target);
-      const flying = h.stage === "flight", pulling = h.stage === "pull", ult = h.empowered;
-      const strong = ult || pulling, a = Math.atan2(target.y - f.y, target.x - f.x);
-      ctx.save();
-      ctx.translate(f.x, f.y);
-      ctx.rotate(a);
-      ctx.beginPath();
-      ctx.moveTo(0, 0);
-      ctx.lineTo(d, 0);
-      stroke(ink, strong ? 7 : 5);
-      stroke(ult ? gold : violet, strong ? 4 : 2.7);
-      stroke(white, strong ? 1.32 : 0.86);
-      const pitch = count(19, 27);
-      for (let x = d - 9; x > f.r; x -= pitch) {
-        shard(x, 0, 0, 7.5, 3.8, ink);
-        shard(x, 0, 0, 6, 2.7, strong ? ivory : gold);
-        shard(x, 0, 0, 3.6, 1.45, ink);
-      }
-      if (d > 12) {
-        const q = !flying && !strong && h.target ? unit(1 - h.tick) : (visualTime * (strong ? 3 : 1.9)) % 1;
-        const tip = d * q;
-        if (!flying || ult) wire(0, 0, d, 0, strong ? 7.5 : 3.7, strong ? 1.15 : 0.75, phase());
-        star(tip, 0, 0, strong ? 20 : 12);
-      }
-      ctx.translate(d, 0);
-      if (flying) {
-        glow(0, 0, 17, violet, 0.9);
-        for (const s of [-1, 1]) {
-          ctx.beginPath();
-          ctx.moveTo(-10, 0);
-          ctx.lineTo(3, 7 * s);
-          ctx.lineTo(10, 4 * s);
-          stroke(gold, 2.55);
-        }
-        shard(0, 0, 0, 12, 2, white);
-      } else {
-        const r = (target.r || 9) + 6 + 1.7 * Math.sin(visualTime * 9);
-        const wait = ult ? f.template.conductive.ultimateHookDelay
-          : h.target ? f.template.conductive.hookEnemyDelay : f.template.conductive.hookWallDelay;
-        if (!pulling) arc(r + 4, -pi / 2 - a, tau * unit(h.wait / wait), gold, 2.2);
-        for (let i = 0; i < 4; i++) {
-          const angle = i * pi / 2 - a + pi / 4;
-          arc(r, angle - 0.44, 0.88, violet, 4);
-          arc(r, angle - 0.42, 0.84, white, 1.2);
-          shard((r + 1) * Math.cos(angle), (r + 1) * Math.sin(angle), angle, 6, 2.8, ivory);
-        }
-      }
-      ctx.restore();
-    }
-
-    function charge(f, w, r) {
-      const p = unit(1 - f.conductive.timer / f.template.conductive.ultimateLoad);
-      ctx.shadowBlur = 0;
-      ctx.translate(w * 0.48, 0);
-      const d = r * (1.23 - p * 0.49);
-      glow(0, 0, r * (1.1 + p), violet, 0.45 + 0.5 * p);
-      ctx.save();
-      ctx.scale(0.61, 1);
-      dial(d * 1.25, p * 3.8, 4, lilac, 1.9);
-      arc(d * 1.39, -pi / 2, p * tau, gold, 2);
-      ctx.restore();
-      for (const s of [-1, 1]) {
-        wire(-w * 0.61, s * r, 0, 0, 5 + 3 * p, 0.82 + p * 0.72, phase() + s * 2);
-        shard(-r * 0.4, s * 3.3, 0, r * (0.5 + p * 1.44), 0.9, lilac);
-      }
-      for (let i = 0; i < count(9, 5); i++) {
-        const q = (p * 2.48 + 0.618 * i) % 1;
-        const angle = 2.4 * i + p;
-        const length = r * (1 - q) * 2.12;
-        shard(Math.cos(angle) * length, Math.sin(angle) * length, angle, q * 8, 1, i % 3 ? white : gold);
-      }
-      star(0, 0, 0, 12 + p * 28);
-      shard(0, 0, pi * 0.5, 5.4 + p * 6.4, 3 + p * 4, white);
-    }
-
-    function bolt(e, p) {
-      const pts = e.points, end = pts[pts.length - 1], top = pts[0];
-      const k = 1 - p;
-      const length = end.y - top.y;
-      wire(top.x - 8, top.y - length * 0.7, top.x, top.y, 5, 1.5 * k + 0.4, phase());
-      ctx.beginPath();
-      pts.forEach((pt, i) => i ? ctx.lineTo(pt.x, pt.y) : ctx.moveTo(pt.x, pt.y));
-      ctx.lineJoin = "bevel";
-      stroke("rgba(151,68,255,0.32)", 14 * k + 2);
-      stroke("#a35aff", 6 * k + 1);
-      stroke(white, 2.45 * k + 0.6);
-      for (const side of [-1, 1]) {
-        wire(pts[2].x, pts[2].y, end.x + side * length * 0.55, end.y - 9, 7, 0.9, phase() + side);
-      }
-      star(end.x, end.y - 3, -0.13, 31 * k);
-    }
-
-    function landing(e, p) {
-      const r = e.radius, k = ease(p * 2.18), ring = r * (0.13 + 0.87 * k);
-      const strong = e.voltSurge, n = strong ? count(12, 8) : count(8, 5);
-      ctx.translate(e.x, e.y);
-      glow(0, 0, r * 1.13, "#33166c", 0.87);
-      glow(0, 0, ring, "#5c45ed", 0.59);
-      arc(r, 0, tau, "rgba(197,162,255,0.72)", 1.65);
-      const halo = ctx.createRadialGradient(0, 0, ring * 0.3, 0, 0, ring);
-      halo.addColorStop(0, "rgba(86,55,219,0)");
-      halo.addColorStop(0.81, "rgba(88,78,235,0.18)");
-      halo.addColorStop(1, "rgba(160,122,255,0.52)");
-      ctx.fillStyle = halo;
-      ctx.beginPath();
-      ctx.arc(0, 0, ring, 0, tau);
-      ctx.fill();
-      for (let i = 0; i < n; ++i) {
-        const a = i * tau / n, b = (i + 1) * tau / n;
-        const dx = Math.cos(a), dy = Math.sin(a);
-        const d = ring * (0.63 + 0.18 * pulse(i));
-        if (i % 2 === 0 || strong) wire(dx * ring, dy * ring, Math.cos(b) * ring, Math.sin(b) * ring, 6, 1, phase() + i, "#897aff");
-        ctx.save();
-        ctx.rotate(a + 0.19);
-        // Fractured dark prisms underneath the spreading current.
-        const w = r * 0.047 * (1 - p);
-        shard(d, 0, 0.13, r * 0.19, w, ink);
-        shard(d, -w * 0.52, 0.13, r * 0.18, w * 0.32, lilac);
-        ctx.restore();
-        if (i % 2 === 0) wire(dx * 15, dy * 15, dx * ring, dy * ring, r * 0.048, 1.5, i + phase(), "#a266ff");
-        arc(ring, a + 0.03, tau / n - 0.105, i % 3 === 0 ? ivory : white, 1.15 + 1.4 * (1 - p));
-      }
-      if (p < 0.64) {
-        const h = Math.min(r * 1.6, 280), w = r * 0.19 * (1 - p / 0.64);
-        shard(0, -h * 0.44, pi / 2, h * 0.68, w, "#8053ff");
-        shard(0, -h * 0.45, pi / 2, h * 0.65, w * 0.52, white);
-        wire(0, -h, 0, 0, 16, 2.2, phase());
-        if (strong) wire(14, -h, 0, 0, 25, 1.6, phase() + 2, "#669eff");
-      }
-      ctx.save();
-      ctx.scale(1, 0.36);
-      arc(ring * 0.91, 0, tau, ice, 2.7);
-      arc(ring * 0.83, -p * 3, pi * 1.6, white, 4);
-      ctx.restore();
-      const flash = r * (1 - p);
-      ctx.save();
-      ctx.scale(1, 0.23);
-      glow(0, 0, flash, "#b8baff", 0.82);
-      ctx.restore();
-      shard(0, 0, 0, flash, Math.min(6.2, r * 0.027), white);
-      shard(0, 0, pi / 2, flash * 0.69, 3.2, ivory);
-      sparks(r, p, count(24, 12), 1.17);
-    }
-
-    function stun(e, p) {
-      const f = e.fighter;
-      if (f.hp <= 0 || f.stunned <= 0) return;
-      ctx.translate(f.x, f.y);
-      const r = (f.r || 20) + 4;
-      for (const s of [-1, 1]) {
-        wire(r * 0.6 * s, -r * 0.85, r * s, 2, 4, 1, s + phase());
-        wire(r * s, 2, r * 0.52 * s, r * 0.86, 4, 1, s + phase() * 2);
-      }
-    }
-
-    function mantle(f, r, t) {
-      const c = f.conductive;
-      if (c.phase === "surge") {
-        ctx.save();
-        const spin = t * 1.94, charge = unit(c.timer / f.template.ultimateDuration);
-        glow(0, 0, r * 2.36, "#692cff", 0.65);
-        arc(r + 7, -pi / 2, tau * charge, "#432062", 4);
-        arc(r + 7, -pi / 2, tau * charge, ivory, 1.56);
-        for (let i = 0; i < 3; ++i) {
-          const a = spin + tau * i / 3;
-          const d = r + 12 + 2 * Math.sin(t * 5.3);
-          arc(d, a, 1.03, "#a980ff", 2.2);
-          shard(d * Math.cos(a), d * Math.sin(a), a + pi * 0.44, 8.4, 3.3, lilac);
-          if (i !== 2 || !LOW_POWER_DEVICE) {
-            wire(d * Math.cos(a), d * Math.sin(a), (d - 3) * Math.cos(a - 0.89), (d - 3) * Math.sin(a - 0.89), 4, 0.83, i + phase());
-          }
-        }
-        if (timeStopOwner === f && timeStopTimer > 0) dial(r + 18, -t * 2.2, 6, gold, 2.1);
-        ctx.restore();
-      } else if (c.phase === "finishWindup" || c.phase === "finishGap") {
-        const gap = c.phase === "finishGap";
-        const duration = gap ? f.template.conductive.finishSlashInterval : f.template.conductive.finishWindup;
-        const q = unit(1 - c.timer / duration);
-        ctx.save();
-        ctx.rotate(gap ? pi * 0.75 : pi / 4);
-        glow(0, 0, r * 2.6, gap ? violet : "#2577e8", 0.49);
-        for (const s of [-1, 1]) {
-          const d = r * (2.53 - 1.23 * q);
-          shard(s * d, 0, 0, r * 0.97, 3.2, gap ? lilac : ice);
-          star(s * d, 0, 0, 8 + q * 11);
-          arc(r + 9, s * pi / 2 - q, 1.44, gap ? lilac : ice, 1.6);
-        }
-        ctx.restore();
-      }
-    }
-
-    function trail(f) {
-      const c = f.conductive, pts = f.trail;
-      if (!pts.length || !(c.chaseHeading || c.dash || c.hook?.stage === "pull")) return;
-      ctx.save();
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      let x = f.x, y = f.y;
-      ctx.moveTo(x, y);
-      for (let i = pts.length - 1; i >= 0; --i) {
-        const pt = pts[i];
-        if (Math.hypot(pt.x - x, pt.y - y) > CELL_SIZE * 3) break;
-        ctx.lineTo(pt.x, pt.y);
-        x = pt.x; y = pt.y;
-      }
-      stroke("rgba(137,62,255,0.33)", 12);
-      stroke("rgba(237,219,255,0.81)", 1.45);
-      if (Math.hypot(f.x - x, f.y - y) > f.r * 1.28) wire(x, y, f.x, f.y, 5.3, 0.85, phase());
-      ctx.restore();
-    }
-
-    function dash(e, p) {
-      const r = e.radius * 0.75;
-      ctx.translate(e.x, e.y);
-      ctx.rotate(e.voltAngle);
-      ctx.save();
-      ctx.scale(0.38, 1);
-      for (const a of [0, pi]) {
-        arc(r, a + p, 2.5, violet, 4);
-        arc(r, a + 0.25 + p, 2.3, white, 1.52);
-      }
-      ctx.restore();
-      for (const s of [-1, 1]) {
-        shard(-6, s * r * 0.58, -s * 0.14, r * 1.25, 1.2, ice);
-        shard(-12, s * r * 0.84, -s * 0.2, r * 0.82, 0.79, gold);
-      }
-    }
-
-    function crescent(r, start, span, width, color) {
-      ctx.beginPath();
-      ctx.arc(0, 0, r, start, start + span);
-      const n = count(23, 13);
-      for (let i = n - 1; i >= 0; --i) {
-        const k = i / n, a = start + k * span;
-        const d = r - Math.sin(k * pi) * width * (0.53 + k * 0.92);
-        ctx.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-      }
-      ctx.fillStyle = color;
-      ctx.fill();
-    }
-
-    function scythe(e, p) {
-      const f = e.fighter, r = e.radius;
-      const phaseSwing = f.abyssScytheSwing > 0 ? 1 - f.abyssScytheSwing / 0.34 : unit(p * e.maxLife / 0.34);
-      const a = -0.45 * pi + phaseSwing * 1.9 * pi, span = 1.56 + 2.92 * ease(phaseSwing * 2.64);
-      ctx.translate(f.x, f.y);
-      ctx.rotate(clamp(f.tilt, -0.13, 0.13));
-      ctx.translate(f.r * 0.45, 0);
-      const g = ctx.createRadialGradient(0, 0, r * 0.62, 0, 0, r);
-      g.addColorStop(0, "#6936af");
-      g.addColorStop(0.54, "#120f28");
-      g.addColorStop(0.86, "#321865");
-      g.addColorStop(1, "#bb74ff");
-      crescent(r, a - span, span, r * 0.33, g);
-      crescent(r, a - span * 0.9, span * 0.96, r * 0.057, white);
-      crescent(r * 0.85, a - span * 0.78, span * 0.76, r * 0.036, ice);
-      crescent(r * 1.05, a - span * 1.1, span * 0.86, 2, gold);
-      const arcFrame = Math.floor(p * e.maxLife * 17);
-      for (let i = 1; i < count(6, 4); i++) {
-        const t = a - span * i / 6, u = t - 0.53;
-        wire(Math.cos(t) * r * 0.93, Math.sin(t) * r * 0.93,
-          Math.cos(u) * r * 0.9, Math.sin(u) * r * 0.9, 4.7, 0.81, arcFrame + i);
-      }
-      star(r * Math.cos(a), r * Math.sin(a), a + 1.1, 24);
-    }
-
-    function stopped() {
-      if (!timeStopOwner?.conductive || timeStopTimer <= 0) return;
-      const k = unit(timeStopTimer / timeStopOwner.template.conductive.freezeDuration);
-      const mid = ARENA_SIZE / 2, r = mid - BOUNDARY - 14;
-      ctx.save();
-      ctx.globalAlpha = unit(k * 5);
-      ctx.fillStyle = "rgba(20,9,53,0.36)";
-      ctx.fillRect(0, 0, ARENA_SIZE, ARENA_SIZE);
-      ctx.save();
-      ctx.translate(mid, mid);
-      arc(r, 0, tau, "rgba(189,136,255,0.46)", 1.25);
-      arc(r - 5, -pi / 2, k * tau, gold, 2.2);
-      const marks = count(60, 24);
-      for (let i = 0; i < marks; i++) {
-        const major = i % (marks / 12) === 0;
-        ctx.rotate(tau / marks);
-        shard(0, -r + (major ? 12 : 7), pi / 2, major ? 9 : 3, major ? 2.4 : 1, major ? ivory : lilac);
-      }
-      ctx.restore();
-      for (const f of getActiveFighters()) {
-        if (f === timeStopOwner || f.hp <= 0) continue;
-        ctx.save();
-        ctx.translate(f.x, f.y);
-        for (let i = 0; i < 4; ++i) {
-          ctx.rotate(pi / 2);
-          arc(f.r + 8, -0.48, 0.96, lilac, 1.7);
-          shard(f.r + 9, 0, 0, 5, 2, gold);
-        }
-        const bar = f.r + 11;
-        ctx.fillStyle = gold;
-        ctx.fillRect(-4, -bar - 5, 2.8, 10);
-        ctx.fillRect(1.2, -bar - 5, 2.8, 10);
-        ctx.restore();
-      }
-      ctx.restore();
-    }
-
-    function freeze(e, p) {
-      ctx.translate(e.x, e.y);
-      const r = 24 + ease(p) * 178;
-      glow(0, 0, r, "#8055ed", (1 - p) * 0.54);
-      for (let i = 0; i < count(8, 4); i++) {
-        ctx.rotate(2.4);
-        shard(r * 0.66, 0, 0, r * 0.27, 1.24, i % 2 ? lilac : gold);
-        arc(r, 0.08, 0.44, gold, 1.42);
-      }
-    }
-
-    function echo(e, p) {
-      const here = e.voltIn, rewind = e.voltRewind;
-      const q = ease(p), r = e.voltR * (here ? 2.72 - q * 1.79 : 0.92 + q * 0.97);
-      ctx.translate(e.x, e.y);
-      if (!here) {
-        const img = fighterPortraits.get(e.voltPortrait);
-        if (img?.complete && img.naturalWidth) {
-          ctx.save();
-          ctx.globalAlpha *= 0.54 * (1 - p);
-          drawFighterPortrait(img, e.voltR);
-          ctx.restore();
-        }
-        if (rewind) {
-          const dx = e.voltX - e.x, dy = e.voltY - e.y, d = Math.hypot(dx, dy);
-          ctx.save();
-          ctx.rotate(Math.atan2(dy, dx));
-          for (let i = 0; i < 3; i++) {
-            const x = (q * 1.21 - 0.12 * i) * d;
-            if (x < 0 || x > d) continue;
-            for (const s of [-1, 1]) {
-              shard(x - 6, s * 6, -s * 0.71, 10, 2.2, i === 0 ? white : gold);
-              shard(x * 0.5, s * 10, 0, x * 0.5, 0.82, lilac);
-            }
-          }
-          ctx.restore();
-        }
-      }
-      ctx.rotate((here ? -1 : 1) * q);
-      dial(r, p, 4, rewind ? gold : lilac, 2.2);
-      for (const side of [-1, 1]) {
-        wire(side * r, 0, side * r * 0.23, side * r * 0.91, 6, 1, phase() + side);
-      }
-    }
-
-    // Folded violet planes open on the second, already resolved diagonal strike.
-    function wing(r, k) {
-      ctx.save();
-      ctx.scale(r / 100, r / 100);
-      ctx.rotate(0.23 * (1 - k) - 0.14);
-      const g = ctx.createLinearGradient(0, 0, 100, -12);
-      g.addColorStop(0, "#fff5ff");
-      g.addColorStop(0.21, "#d494ff");
-      g.addColorStop(0.53, "#7629df");
-      g.addColorStop(0.81, "#391878");
-      g.addColorStop(1, "#b065ff");
-      for (let i = 0; i < 4; i++) {
-        const x = 102 - i * 8, y = -62 + i * (14 + 14 * k), h = -16 + 8 * i;
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(32, h - 9, x * 0.76, y * 0.27, x, y);
-        ctx.quadraticCurveTo(x - 7, y + 15 - i * 4, x * 0.7, y * 0.59 + 7);
-        ctx.lineTo(x * 0.78, y * 0.69 + 4);
-        ctx.quadraticCurveTo(49, h + 16, 0, 4);
-        ctx.fillStyle = g;
-        ctx.fill();
-        stroke(lilac, 0.75);
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.bezierCurveTo(23, h, x * 0.79, y * 0.39, x, y);
-        ctx.bezierCurveTo(x * 0.8, y * 0.42 + 6, 28, h + 7, 0, 0);
-        ctx.fillStyle = i % 2 ? "#d377ff" : "#f0beff";
-        ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.moveTo(0, 1);
-      ctx.bezierCurveTo(16, -17, 58, -17, 73, -50);
-      ctx.quadraticCurveTo(71, -31, 47, -11);
-      ctx.quadraticCurveTo(31, -4, 0, 1);
-      ctx.fillStyle = g;
-      ctx.fill();
-      stroke("#f6deff", 0.99);
-      ctx.restore();
-    }
-
-    function finish(e, p) {
-      const second = e.mirror, len = ARENA_SIZE / Math.SQRT2;
-      const d = CELL_SIZE * 1.05, k = ease(p * 2.68), swell = Math.sin(pi * ease(p));
-      ctx.translate(e.x, e.y);
-      if (second) {
-        const scale = d * (2.2 + 3.23 * k);
-        glow(0, 0, scale * 1.42, "#5216a2", 0.84);
-        for (const s of [-1, 1]) {
-          ctx.save();
-          ctx.scale(s, 1);
-          wing(scale, k);
-          ctx.restore();
-        }
-        shard(0, 0, pi / 2, scale * 0.85, d * 0.37, ice);
-        shard(0, 0, pi / 2, scale, d * 0.13, white);
-        sparks(scale * 1.02, p, count(24, 12), 1.18);
-      }
-      ctx.rotate(e.angle);
-      const field = ctx.createLinearGradient(0, -2 * d, 0, 2 * d);
-      field.addColorStop(0, "rgba(52,24,171,0)");
-      field.addColorStop(0.5, second ? "rgba(158,71,255,0.81)" : "rgba(28,137,255,0.76)");
-      field.addColorStop(1, "rgba(52,24,171,0)");
-      ctx.fillStyle = field;
-      ctx.fillRect(-len, -2 * d, 2 * len, 4 * d);
-      const w = d * (0.21 + 0.37 * swell);
-      shard(0, 0, 0, len, w * 1.43, second ? "#b354fc" : "#54d5ff");
-      shard(0, 0, 0, len, w * 1.07, white);
-      shard(0, 0, 0, len, w * 0.67, second ? "#331557" : "#0d3674");
-      shard(0, 0, 0, len, w * 0.26, white);
-      for (const s of [-1, 1]) {
-        const y = s * w;
-        wire(-len * 0.92, y, len * 0.92, y, d * 0.49, 1.26, phase() + s, second ? violet : "#5fa3ff");
-        shard(0, 0, s * 0.072 * (1 - p), len * 0.93, 1.42, s > 0 ? ice : lilac);
-      }
-      for (let i = 0; i < count(24, 12); ++i) {
-        const x = ((i * 0.618 + p * 0.16) % 1 - 0.5) * len * 1.76;
-        const y = (i % 2 ? 1 : -1) * (0.37 + (i % 5) * 0.24 + p) * d;
-        shard(x, y, 0.14 * pulse(i), 6 + i % 5 * 6, 0.74 + i % 3 * 0.46, i % 3 ? white : ice);
-      }
-      star(len * (2 * ease(p * 1.27) - 1), 0, 0, d * 1.94);
-    }
-
-    function impact(e, p) {
-      ctx.translate(e.x, e.y);
-      sparks(54, p, count(11, 6), e.angle);
-      star(0, 0, e.angle, 42 * (1 - p) ** 2);
-    }
-
-    const layers = { shield, bolt, landing, stun, dash, scythe, freeze, echo, finish, impact };
-    function draw(e, p, behind) {
-      const foreground = e.voltFx === "impact" || e.voltFx === "stun";
-      if (behind === foreground) return;
-      ctx.save();
-      ctx.globalAlpha = 1 - p * p;
-      layers[e.voltFx](e, p);
-      ctx.restore();
-    }
-
-    return { draw, arrow, cable, charge, mote, mantle, trail, stopped };
-  })();
-
-  function drawConductiveHooks() {
-    for (const fighter of getActiveFighters()) {
-      const hook = fighter.conductive?.hook;
-      if (hook && fighter.hp > 0) voltVfx.cable(fighter, hook);
-    }
+  function emitVoltFx(fighter, kind, duration, props) {
+    effects.push({ type: "voltEvent", fighter, kind, life: duration, maxLife: duration, ...props });
   }
 
-  function drawConductiveWeapon(fighter, radius, t) {
-    const combat = fighter.conductive;
-    if (combat.phase === "surge") {
-      drawAbyssScythe(fighter, radius, t);
-      return;
-    }
+  function voltDiagonal(second) {
+    const far = ARENA_SIZE - BOUNDARY;
+    return { x: second ? far : BOUNDARY, y: BOUNDARY, tx: second ? BOUNDARY : far, ty: far, index: Number(second) };
+  }
 
-    const shield = combat.weapon === "shield";
-    const weapon = weaponPortraits.get(shield ? "10" : "10:ranged");
-    if (!weapon?.complete || !weapon.naturalWidth) return;
-    const size = shield ? radius * 1.9 : radius * 2.4;
-    const width = size * weapon.naturalWidth / weapon.naturalHeight;
-    const aim = combat.phase === "loading" ? conductiveShotAngle(fighter) : combat.aim;
-    ctx.save();
-    ctx.rotate(aim - clamp(fighter.tilt, -0.13, 0.13));
-    ctx.translate(radius * (shield ? 1.12 : 1.45), 0);
-    ctx.shadowColor = "#b36bff";
-    ctx.shadowBlur = combat.phase === "loading" ? 21 : 6;
-    ctx.drawImage(weapon, -width / 2, -size / 2, width, size);
-    if (combat.phase === "loading") voltVfx.charge(fighter, width, radius);
-    ctx.restore();
+  function conductiveVisualFrame(fighter) {
+    const combat = fighter.conductive;
+    const config = fighter.template.conductive;
+    const alive = fighter.hp > 0;
+    const normal = alive && combat.phase === "normal";
+    const loading = alive && combat.phase === "loading";
+    const aim = loading ? conductiveShotAngle(fighter) : combat.aim;
+    const events = [];
+    for (const effect of effects) {
+      if (effect.type !== "voltEvent" || effect.fighter !== fighter) continue;
+      const target = effect.target;
+      if (target && target.hp <= 0) continue;
+      events.push({ ...effect, type: effect.kind, age: effect.maxLife - effect.life, duration: effect.maxLife,
+        x: target?.x ?? effect.x, y: target?.y ?? effect.y, r: target?.r ?? effect.r });
+    }
+    for (const shot of projectiles) {
+      if (shot.owner !== fighter || (shot.kind !== "conductiveArrow" && shot.kind !== "conductiveSuperArrow")) continue;
+      const rail = shot.kind === "conductiveSuperArrow";
+      const angle = Math.atan2(shot.vy, shot.vx);
+      const age = rail ? Math.hypot(shot.x - shot.originX, shot.y - shot.originY) / Math.hypot(shot.vx, shot.vy) : 0;
+      events.push({ type: rail ? "rail" : "arrow", x: shot.x, y: shot.y, ox: shot.originX, oy: shot.originY,
+        angle, age, duration: age + 1, enhanced: shot.explosive });
+    }
+    const hook = combat.hook;
+    if (alive && hook) {
+      const anchored = hook.stage === "attached";
+      const age = anchored ? Math.max(0, config.hookWallDelay - hook.wait) : Math.max(0, visualTime - (hook.stageStarted ?? 0));
+      events.push({ type: "hook", x: fighter.x, y: fighter.y, tx: hook.x, ty: hook.y, phase: anchored ? "anchor" : hook.stage,
+        age, duration: anchored ? config.hookWallDelay : age + 1 });
+    }
+    if (loading) {
+      events.push({ type: "load", x: fighter.x, y: fighter.y, angle: aim,
+        age: config.ultimateLoad - combat.timer, duration: config.ultimateLoad });
+    }
+    if (alive && (combat.phase === "finishWindup" || combat.phase === "finishGap")) {
+      const second = combat.phase === "finishGap";
+      const duration = second ? config.finishSlashInterval : config.finishWindup;
+      events.push({ type: "tell", ...voltDiagonal(second), duration, age: duration - combat.timer });
+    }
+    const portrait = battlePortrait(fighter);
+    return {
+      t: visualTime, cell: CELL_SIZE, bounds: { x: BOUNDARY, y: BOUNDARY, w: ARENA_SIZE - 2 * BOUNDARY, h: ARENA_SIZE - 2 * BOUNDARY },
+      owner: fighter, events, enemies: events.some(event => event.type === "freeze")
+        ? getDamageableUnits().filter(unit => unit.side !== fighter.side) : [],
+      portrait: portrait?.naturalWidth ? portrait : null,
+      weapon: normal || loading ? combat.weapon : "none", aim,
+      mag: normal ? { count: combat.ammo, charged: combat.enhanced,
+        reload: combat.reloadTimer > 0 ? 1 - combat.reloadTimer / config.reloadDuration : null } : null,
+      surge: alive && combat.phase === "surge" ? { age: fighter.template.ultimateDuration - combat.timer, duration: fighter.template.ultimateDuration } : null
+    };
+  }
+
+  function drawConductiveForeground(frame) {
+    const shield = weaponPortraits.get("10");
+    const bow = weaponPortraits.get("10:ranged");
+    voltRenderer.weapon(ctx, frame, { shield: shield?.naturalWidth ? shield : null, bow: bow?.naturalWidth ? bow : null });
+    if (frame.events.length || frame.surge) voltRenderer.draw(ctx, frame, "front");
+    voltRenderer.magazine(ctx, frame);
   }
 
   function drawProjectiles() {
@@ -18524,10 +18027,7 @@
         brantVfx.shot(projectile);
         return;
       }
-      if (projectile.kind === "conductiveArrow") {
-        voltVfx.arrow(projectile);
-        return;
-      }
+      if (projectile.kind === "conductiveArrow" || projectile.kind === "conductiveSuperArrow") return;
       if (projectile.kind === "heartWheel") {
         heartVfx.wheel(projectile);
         return;
@@ -18563,6 +18063,7 @@
 
   function drawEffects(front) {
     effects.forEach((effect) => {
+      if (effect.type === "voltEvent") return;
       if (effect.type === "aemeath") {
         drawAemeathEffect(effect, front);
         return;
@@ -18582,10 +18083,6 @@
       }
       if (effect.jxFx) {
         if (front) jianxinVfx.draw(effect, 1 - alpha);
-        return;
-      }
-      if (effect.voltFx) {
-        voltVfx.draw(effect, 1 - alpha, front);
         return;
       }
       if (effect.aeroFx) {
@@ -19471,21 +18968,23 @@
     if (!force && showcaseTrainingReadoutClock < 0.12) return;
     showcaseTrainingReadoutClock = 0;
     const pilot = player.aemeath;
-    if (pilot || force) {
+    const volt = player.conductive;
+    if (pilot || volt || force) {
       const down = pilot?.form === "down";
       const mech = pilot?.form === "mech";
       const busy = Boolean(pilot?.cast);
       const skillFull = pilot?.form === "human" && pilot.tier >= 4;
-      dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0);
-      dom.trainingSkill.disabled = down || busy || skillFull;
-      dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed));
+      dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0) || Boolean(volt && !["normal", "surge"].includes(volt.phase));
+      dom.trainingSkill.disabled = down || busy || skillFull || Boolean(volt && (volt.phase !== "normal" || volt.hook));
+      dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed)) || Boolean(volt && volt.phase !== "normal");
       const herbalist = player.template.id === "06";
-      setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : herbalist ? "星星花苞" : "普攻");
-      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : herbalist ? "草木生长" : "技能");
+      setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : herbalist ? "星星花苞" : volt ? (volt.phase === "surge" ? "千声镰刀" : "盾击 / 射箭") : "普攻");
+      setHudText(dom.trainingSkill.querySelector("span"), pilot ? (mech ? "光翼" : "过载") : herbalist ? "草木生长" : volt ? "钩锁" : "技能");
       setHudText(dom.trainingUltimate.querySelector("span"), pilot ? (mech ? "拉海洛大剑" : "阵亡复活") : liberationLabel(player.template));
     }
     const stateText = replayFighterStatus(player);
-    dom.showcaseTrainingReadout.textContent = `木桩累计承伤 ${Math.round(showcaseTrainingDamage).toLocaleString("zh-CN")} · ${replaySpecialReadout(player)} · ${stateText}`;
+    const resources = volt ? `${fighterGaugeText(player)} · ${getConductiveStatus(player)}` : replaySpecialReadout(player);
+    dom.showcaseTrainingReadout.textContent = `木桩累计承伤 ${Math.round(showcaseTrainingDamage).toLocaleString("zh-CN")} · ${resources} · ${stateText}`;
   }
 
   function prepareShowcaseTrainingFighter() {
@@ -19662,7 +19161,7 @@
       return;
     }
     const meleeLike = ["melee", "thrust", "hybrid", "jinhsiSlash", "cantarellaUmbrella", "aeroBlade", "sigrikaFist"].includes(player.template.attackType)
-      || player.abyssForm;
+      || player.abyssForm || player.conductive?.phase === "surge";
     if (meleeLike && distance(player, enemy) > Math.max(CELL_SIZE * 1.8, getAttackRangeCells(player) * CELL_SIZE * 0.82)) {
       positionShowcaseTrainingTarget(Math.max(1.65, getAttackRangeCells(player) * 0.78));
     }
@@ -19759,9 +19258,9 @@
         break;
       case "10":
         if (!player.conductive.hook) {
-          launchConductiveHook(player, Math.atan2(enemy.y - player.y, enemy.x - player.x));
+          launchConductiveHook(player, Math.atan2(player.y - enemy.y, player.x - enemy.x));
         }
-        description = "演示钩爪附着、持续电击与牵引落击。";
+        description = "钩爪会锚定身后的边界。抵达锚点后，远程普攻将一次射出弹夹内的全部箭矢。";
         break;
       case "sigrika":
         spawnSigrikaField(player, enemy);
@@ -19846,7 +19345,11 @@
         positionShowcaseTrainingTarget(2.4);
         description = "符文已集齐，日灵庇佑开启后追击木桩，下一记踢击将大幅强化。";
       }
-      if (player.conductive) player.hp = Math.min(player.hp, player.template.ultimateThreshold - 1);
+      if (player.conductive) {
+        player.hp = Math.min(player.hp, player.template.ultimateThreshold - 1);
+        player.conductive.ultimateUsed = false;
+        description = "训练场模拟低生命解锁。雷箭引爆后，导电团子将瞬移到落点并进入千声翻涌。";
+      }
       player.energy = 100;
       player.fullEnergyTime = 1.1;
       useAbility(player, enemy, { voicePlayed: true });
