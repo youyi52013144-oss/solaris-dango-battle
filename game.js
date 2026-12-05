@@ -1041,13 +1041,13 @@
     "10": {
       role: "盾弓切换 / 钩锁牵引 / 雷电追击",
       range: "盾击半径 2.5 格 / 强化箭爆炸半径 3 格 / 雷箭聚敌半径 8 格",
-      interval: "盾击 2 秒 / 箭矢 1.5 秒 / 空弹夹装填 3 秒 / 钩锁 15 秒，收钩后至少 4 秒",
+      interval: "盾击 2 秒 / 箭矢 1.5 秒 / 换弹 3 秒 / 钩锁开局与出钩后冷却 15 秒，收钩后至少 4 秒",
       mechanics: [
         "1000 生命，8 格/秒移速，可独立切换男、女外观。",
-        "近身举盾横扫前方半径 2.5 格的半圆，造成 50 点伤害，眩晕 0.5 秒，并以 30 格/秒击退 8 格。远处朝最近敌人射出一箭，弹速 18 格/秒，伤害 25 点。",
-        "弹夹容量 10 发。打空后装填 3 秒，装填期间仍可盾击。",
+        "近身举盾横扫前方半径 2.5 格的半圆，造成 50 点伤害，眩晕 0.5 秒，并以 30 格/秒击退 8 格。远程像布兰特一样预判最近敌人的移动，向瞄准点射出一箭，弹速 18 格/秒，伤害 25 点。",
+        "开局随机装入 1 至 10 发箭。打空后用 3 秒换弹，每次重新随机装入 1 至 10 发，期间仍可盾击。",
         "朝远离最近敌人的方向以 30 格/秒出钩，飞行中可自由移动。钩爪锚定边界 0.5 秒后，以 25 格/秒牵引自身至锚点，强化下一次远程普攻。",
-        "强化射击打空弹夹。第一箭对准目标，其余向左右交替展开，相邻射线相隔 10°。每箭命中另在半径 3 格内造成 30 点爆炸伤害，使敌人停止移动 1 秒。",
+        "强化射击打空弹夹。第一箭对准预判位置，其余向左右交替展开，相邻射线相隔 10°。每箭命中另在半径 3 格内造成 30 点爆炸伤害，使敌人停止移动 1 秒。",
         "生命首次低于 300 时解锁限定技，每局一次。装填 1.5 秒后朝最近敌人射出 50 格/秒的雷箭，引爆后在半径 8 格内造成 240 点伤害，并以 20 格/秒将敌人拉向中心。随后自身瞬移至落点。",
         "落点开启 18 秒千声翻涌，普攻替换为暗涌镰刀，半径 3 格，冷却 1 秒，基础伤害 60。期间每次攻击命中附加 10 点落雷伤害。",
         "触墙后追击最近敌人，命中一次即恢复原移动方向，可在 0.3 秒后再次触发。每 1.5 秒以 55 格/秒向最近敌人突进 5 格。",
@@ -1576,8 +1576,8 @@
         phase: "normal",
         timer: 0,
         hook: null,
-        hookCooldown: 0,
-        ammo: template.conductive.magazineSize,
+        hookCooldown: template.conductive.hookCooldown,
+        ammo: rollConductiveAmmo(template.conductive),
         reloadTimer: 0,
         enhanced: false,
         ultimateUsed: false,
@@ -4266,12 +4266,18 @@
   }
 
 
-  function fireConductiveArrows(fighter, angle) {
+  function rollConductiveAmmo(config) {
+    return 1 + Math.floor(Math.random() * config.magazineSize);
+  }
+
+  function fireConductiveArrows(fighter, target) {
     const combat = fighter.conductive;
     const config = fighter.template.conductive;
     const explosive = combat.enhanced;
     const count = explosive ? combat.ammo : 1;
     const speed = config.arrowSpeed * CELL_SIZE;
+    const angle = projectileInterceptAngle(fighter, target, speed);
+    combat.aim = angle;
     combat.ammo -= count;
     combat.enhanced = false;
     if (combat.ammo === 0) combat.reloadTimer = config.reloadDuration;
@@ -4354,11 +4360,11 @@
       return;
     }
     if (combat.phase !== "normal" || combat.hook?.stage === "pull") return;
-    const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
     const config = fighter.template.conductive;
-    combat.aim = angle;
     const radius = fighter.template.attackRange * CELL_SIZE;
     if (distance(fighter, target) <= radius + targetHitRadius(target)) {
+      const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+      combat.aim = angle;
       combat.weapon = "shield";
       fighter.attackClock = fighter.template.attackCooldown;
       emitVoltFx(fighter, "shield", 0.37, { x: fighter.x, y: fighter.y, angle, r: radius, halfAngle: Math.PI / 2 });
@@ -4379,7 +4385,7 @@
       combat.weapon = "bow";
       if (combat.ammo <= 0) return;
       fighter.attackClock = config.arrowCooldown;
-      fireConductiveArrows(fighter, angle);
+      fireConductiveArrows(fighter, target);
     }
   }
 
@@ -4626,12 +4632,12 @@
     const combat = fighter.conductive;
     const config = fighter.template.conductive;
     if (fighter.hp < fighter.template.ultimateThreshold) combat.ultimateUnlocked = true;
-    combat.hookCooldown = Math.max(0, combat.hookCooldown - dt);
+    combat.hookCooldown = combat.hookCooldown > dt + 1e-8 ? combat.hookCooldown - dt : 0;
     if (combat.reloadTimer > 0) {
       combat.reloadTimer = Math.max(0, combat.reloadTimer - dt);
       if (combat.reloadTimer < 1e-8) {
         combat.reloadTimer = 0;
-        combat.ammo = config.magazineSize;
+        combat.ammo = rollConductiveAmmo(config);
       }
     }
     if (combat.hook) updateConductiveHook(fighter, dt);
@@ -4642,7 +4648,7 @@
       return;
     }
     if (combat.phase === "normal") {
-      if (!combat.hook && combat.hookCooldown <= 0 && fighter.freeze <= 0 && fighter.stunned <= 0 && !fighter.knockback) {
+      if (!showcaseTrainingActive && !combat.hook && combat.hookCooldown === 0 && fighter.freeze <= 0 && fighter.stunned <= 0 && !fighter.knockback) {
         const target = nearestOpponent(fighter);
         if (target) launchConductiveHook(fighter, Math.atan2(fighter.y - target.y, fighter.x - target.x));
       }
@@ -7937,10 +7943,7 @@
 
   function fireBrantShot(fighter, opponent) {
     const speed = fighter.template.projectileSpeed * CELL_SIZE;
-    const interceptTime = calculateInterceptTime(fighter, opponent, speed);
-    const aimX = opponent.x + opponent.vx * interceptTime;
-    const aimY = opponent.y + opponent.vy * interceptTime;
-    const angle = Math.atan2(aimY - fighter.y, aimX - fighter.x);
+    const angle = projectileInterceptAngle(fighter, opponent, speed);
     fighter.brantAimAngle = angle;
     projectiles.push({
       owner: fighter,
@@ -8132,6 +8135,13 @@
     });
     addLog(`${fighter.template.name} 发射${empowered ? "共鸣强化" : ""}弹丸，弹速 5 格/秒。`, "normal");
     playSound("shot");
+  }
+
+  function projectileInterceptAngle(fighter, opponent, projectileSpeed) {
+    const time = calculateInterceptTime(fighter, opponent, projectileSpeed);
+    const aimX = opponent.x + opponent.vx * time;
+    const aimY = opponent.y + opponent.vy * time;
+    return Math.atan2(aimY - fighter.y, aimX - fighter.x);
   }
 
   function calculateInterceptTime(fighter, opponent, projectileSpeed) {
@@ -18975,7 +18985,7 @@
       const busy = Boolean(pilot?.cast);
       const skillFull = pilot?.form === "human" && pilot.tier >= 4;
       dom.trainingAttack.disabled = down || busy || (mech && pilot.brake > 0) || Boolean(volt && !["normal", "surge"].includes(volt.phase));
-      dom.trainingSkill.disabled = down || busy || skillFull || Boolean(volt && (volt.phase !== "normal" || volt.hook));
+      dom.trainingSkill.disabled = down || busy || skillFull || Boolean(volt && (volt.phase !== "normal" || volt.hook || volt.hookCooldown > 0));
       dom.trainingUltimate.disabled = down || (mech && (busy || pilot.finisherUsed)) || Boolean(volt && volt.phase !== "normal");
       const herbalist = player.template.id === "06";
       setHudText(dom.trainingAttack.querySelector("span"), pilot ? (mech ? "弧斩" : "刺击") : herbalist ? "星星花苞" : volt ? (volt.phase === "surge" ? "千声镰刀" : "盾击 / 射箭") : "普攻");
@@ -19180,6 +19190,7 @@
       dom.showcaseTrainingHint.textContent = "千声翻涌期间锁定普通钩锁。";
       return;
     }
+    if (player.conductive && (player.conductive.hook || player.conductive.hookCooldown > 0)) return;
     showcaseTrainingAutoStep = Math.max(showcaseTrainingAutoStep, 2);
     showcaseTrainingClock = Math.max(showcaseTrainingClock, 4.6);
     player.stunned = 0;
@@ -19257,9 +19268,7 @@
         description = "随机释放一种心阵场地效果：翠竹环心、机枢天降或踏月归心。";
         break;
       case "10":
-        if (!player.conductive.hook) {
-          launchConductiveHook(player, Math.atan2(player.y - enemy.y, player.x - enemy.x));
-        }
+        launchConductiveHook(player, Math.atan2(player.y - enemy.y, player.x - enemy.x));
         description = "钩爪会锚定身后的边界。抵达锚点后，远程普攻将一次射出弹夹内的全部箭矢。";
         break;
       case "sigrika":
@@ -19381,7 +19390,8 @@
         showcaseTrainingAutoStep = 1;
         if (player.template.id === "06") plantVerinaField(player);
         triggerShowcaseTrainingBasic();
-      } else if (showcaseTrainingAutoStep === 1 && showcaseTrainingClock >= 4.6) {
+      } else if (showcaseTrainingAutoStep === 1 && showcaseTrainingClock >= 4.6
+        && !(player.conductive?.hookCooldown > 0)) {
         if (player.template.id === "06") {
           if (!isInVerinaField(player)) plantVerinaField(player);
           triggerShowcaseTrainingBasic();
@@ -19389,7 +19399,7 @@
           triggerShowcaseTrainingSkill();
         }
         showcaseTrainingAutoStep = 2;
-      } else if (showcaseTrainingAutoStep === 2 && showcaseTrainingClock >= 8.2) {
+      } else if (showcaseTrainingAutoStep === 2 && showcaseTrainingClock >= 8.2 && !player.conductive?.hook) {
         showcaseTrainingAutoStep = 3;
         triggerShowcaseTrainingUltimate();
       } else if (showcaseTrainingAutoStep === 3 && player.sigrikaSunAssist && showcaseTrainingClock >= 10.5) {
