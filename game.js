@@ -377,7 +377,7 @@
       cauldronCooldown: 8,
       cauldronHp: 200,
       cauldronRadius: 1,
-      cauldronBoilTime: 7,
+      cauldronBoilTime: 10,
       cauldronReleaseInterval: 3,
       cauldronReleaseRange: 4,
       jellyDeathsToUnlock: 3,
@@ -1001,7 +1001,7 @@
         "雨伞保持 4 格索敌，以 2 格/秒直线飞行约 15 格，命中判定半径为 2 格；对每个接触目标最多造成 6 段、每段 10 点伤害并沿飞行方向击退。",
         "雨伞可以拦截敌方远程子弹，雨伞攻击冷却 4 秒。",
         "每 8 秒在场上随机放置一座炼药炉。炉身直径 2 格，拥有 200 点生命，可以阻挡移动，也可以被攻击。",
-        "每座炉独立加热 7 秒。沸腾后每 3 秒在炉心半径 4 格内的随机位置召唤 1 只水母，持续到炉被击破。",
+        "每座炉独立加热 10 秒。沸腾后每 3 秒在炉心半径 4 格内的随机位置召唤 1 只水母，持续到炉被击破。",
         "心界分界会将炉移到左半场。左侧放不下的炉会暂时封锁，屏障解除后继续工作。",
         "水母生命 25、移速 5 格/秒，具有碰撞体积且可被索敌，会自动追踪最近敌人。",
         "水母以半径 2 格进行半圆近战攻击，每次造成 20 点伤害，冷却 2 秒。",
@@ -20282,7 +20282,7 @@
         break;
       case "05":
         placeCantarellaCauldron(player);
-        description = "炼药炉升温 7 秒后开始沸腾，每 3 秒在周围生成一只水母。";
+        description = "炼药炉升温 10 秒后开始沸腾，每 3 秒在周围生成一只水母。";
         break;
       case "06":
         spawnVerinaPlant(player, player.x, player.y, false);
