@@ -1216,17 +1216,20 @@ function create(options={}){
   if(!s)c.scale(-1,1);
   c.drawImage(img,-w/2,-h/2,w,h);c.restore()
  }
- // Local ten-cell indicator. Empty slots light in sequence only while reloading.
+ // Lit cells count available arrows. The thin line below tracks reload progress.
  function magazine(c,f){
   if(!f.mag||f.surge)return;
   const o=f.owner,a=f.mag,k=o.r/27,hot=!!a.charged,loading=a.reload!=null;
-  const u=loading?Math.min(1,Math.max(0,a.reload))*10:a.count;
   c.save();c.translate(o.x,o.y+(o.y>618?-1:1)*(o.r+11*k));c.scale(k,k);
   c.fillStyle='#0c1025df';c.fillRect(-26,-3,52,6);
   for(let i=0;i<10;i++){
    c.fillStyle='#5d587d';c.fillRect(i*5-24.5,-1.65,3.8,3.3);
-   const q=Math.min(1,Math.max(0,u-i));if(q===0)continue;
-   c.fillStyle=hot?'#ffe98b':loading?'#8af4ff':'#d8adff';c.fillRect(i*5-24.5,-1.65,3.8*q,3.3)
+   if(i>=a.count)continue;
+   c.fillStyle=hot?'#ffe98b':'#d8adff';c.fillRect(i*5-24.5,-1.65,3.8,3.3)
+  }
+  if(loading){
+   c.fillStyle='#8af4ff';
+   c.fillRect(-24.5,2.6,49*Math.min(1,Math.max(0,a.reload)),1.2)
   }
   c.restore()
  }

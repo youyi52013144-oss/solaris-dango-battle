@@ -97,6 +97,19 @@
   text-align: left;
 }
 .aemeath-resources[hidden], .hud-energy-track[hidden], .multi-bar.energy[hidden] { display: none; }
+.volt-ammo-track {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  height: 5px;
+  margin-top: 3px;
+}
+.volt-ammo-track[hidden] { display: none; }
+.volt-ammo-cell { border-radius: 1px; background: #514962; }
+.volt-ammo-cell.is-filled { background: #d8adff; }
+.volt-ammo-track.is-enhanced .is-filled { background: #ffe98b; }
+.fighter-readout-right .volt-ammo-track { direction: rtl; }
 .aemeath-resources b { font: 600 9px/1.15 Consolas, monospace; text-align: right; }
 .overload-cells { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
 .overload-cells i, .sync-track { display: block; height: 5px; border-radius: 1px; }

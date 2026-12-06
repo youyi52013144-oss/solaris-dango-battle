@@ -1379,6 +1379,7 @@
   let multiBoardRows = [];
   const hudPortraits = new WeakMap();
   const aemeathResourceDisplays = new WeakMap();
+  const voltAmmoDisplays = new WeakMap();
   const GAME_SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2, 3, 4];
   const keys = Object.create(null);
   const touchDirection = { up: false, down: false, left: false, right: false };
@@ -9621,14 +9622,48 @@
     return fighterPortraits.get(key);
   }
 
+  function updateVoltAmmoTrack(track, fighter) {
+    let display = voltAmmoDisplays.get(track);
+    const config = fighter.template.conductive;
+    if (!config) {
+      if (display) setHudHidden(display, true);
+      return;
+    }
+    if (!display) {
+      display = document.createElement("div");
+      display.className = "volt-ammo-track";
+      display.setAttribute("role", "meter");
+      display.setAttribute("aria-label", "备用箭矢");
+      display.setAttribute("aria-valuemin", "0");
+      display.setAttribute("aria-valuemax", String(config.magazineSize));
+      for (let i = 0; i < config.magazineSize; i++) {
+        const cell = document.createElement("i");
+        cell.className = "volt-ammo-cell";
+        display.append(cell);
+      }
+      track.after(display);
+      voltAmmoDisplays.set(track, display);
+    }
+    setHudHidden(display, false);
+    const count = fighter.conductive?.ammo ?? 0;
+    if (display.getAttribute("aria-valuenow") !== String(count)) {
+      display.setAttribute("aria-valuenow", String(count));
+      for (let i = 0; i < display.children.length; i++) {
+        display.children[i].classList.toggle("is-filled", i < count);
+      }
+    }
+    display.classList.toggle("is-enhanced", Boolean(fighter.conductive?.enhanced));
+  }
+
   function updateHudResourceTrack(fill, fighter) {
     const hasPilot = fighter.template.id === "aemeath";
     const track = fill.parentElement;
+    updateVoltAmmoTrack(track, fighter);
     let display = aemeathResourceDisplays.get(track);
-    setHudHidden(track, hasPilot);
+    setHudHidden(track, hasPilot || Boolean(fighter.template.conductive));
     if (!hasPilot) {
       if (display) setHudHidden(display, true);
-      fill.style.width = `${fighterGaugePercent(fighter)}%`;
+      if (!fighter.template.conductive) fill.style.width = `${fighterGaugePercent(fighter)}%`;
       return;
     }
     if (!display) {
@@ -10281,6 +10316,22 @@
     paint.fill();
   }
 
+  function drawReplayResourceBar(paint, fighter, x, y, width, height, background) {
+    if (!fighter.conductive) {
+      replayBar(paint, x, y, width, height, fighterGaugePercent(fighter) / 100, "#ffd84d", background);
+      return;
+    }
+    const { ammo, enhanced } = fighter.conductive;
+    const capacity = fighter.template.conductive.magazineSize;
+    const gap = Math.min(3, width / (capacity * 3));
+    const cellWidth = (width - (capacity - 1) * gap) / capacity;
+    const filled = enhanced ? "#ffe98b" : "#d8adff";
+    for (let i = 0; i < capacity; i++) {
+      paint.fillStyle = i < ammo ? filled : "#514962";
+      paint.fillRect(x + i * (cellWidth + gap), y, cellWidth, height);
+    }
+  }
+
   function drawReplayAemeathMeters(paint, pilot, x, y, width, height) {
     const pipsWidth = width * 0.38;
     const gap = Math.min(3, pipsWidth / 12);
@@ -10429,7 +10480,7 @@
     if (fighter.aemeath) {
       drawReplayAemeathMeters(paint, fighter.aemeath, contentX, 52, contentRight - contentX, 5);
     } else {
-      replayBar(paint, contentX, 52, contentRight - contentX, 4, fighterGaugePercent(fighter) / 100, "#ffd84d", "rgba(255,255,255,0.1)");
+      drawReplayResourceBar(paint, fighter, contentX, 52, contentRight - contentX, 4, "rgba(255,255,255,0.1)");
     }
     const hasSpecialBar = fighter.template.id === "07" || fighter.template.id === "08";
     if (fighter.template.id === "07") {
@@ -10450,7 +10501,6 @@
     const padding = compact ? 9 : 12;
     const nameY = y + (compact ? 15 : 19);
     const hpRatio = fighter.hp / Math.max(1, fighter.maxHp);
-    const energyRatio = fighterGaugePercent(fighter) / 100;
     paint.save();
     replayRoundedRect(paint, x, y, width, height, compact ? 9 : 11);
     paint.fillStyle = "rgba(5, 8, 15, 0.82)";
@@ -10475,7 +10525,7 @@
     if (fighter.aemeath) {
       drawReplayAemeathMeters(paint, fighter.aemeath, x + padding, energyY, barWidth, compact ? 4 : 5);
     } else {
-      replayBar(paint, x + padding, energyY, barWidth, compact ? 3 : 5, energyRatio, "#ffd84d");
+      drawReplayResourceBar(paint, fighter, x + padding, energyY, barWidth, compact ? 3 : 5);
     }
 
     paint.font = `700 ${compact ? 8 : 10}px 'Microsoft YaHei'`;
@@ -10576,8 +10626,9 @@
         paint.fillText(`同步率 ${Math.round(fighter.aemeath.sync)}%`, barX + barWidth * 0.38 + 6, 500);
         drawReplayAemeathMeters(paint, fighter.aemeath, barX, 516, barWidth, 7);
       } else {
-        paint.fillText(fighter.template.id === "06" ? "万物有灵" : "共鸣", barX, 500);
-        replayBar(paint, barX, 516, barWidth, 7, fighterGaugePercent(fighter) / 100, "#ffd84d");
+        const label = fighter.conductive ? fighterGaugeText(fighter) : fighter.template.id === "06" ? "万物有灵" : "共鸣";
+        paint.fillText(label, barX, 500);
+        drawReplayResourceBar(paint, fighter, barX, 516, barWidth, 7);
       }
 
       paint.fillStyle = colorWithAlpha(fighter.template.color, 0.96);
