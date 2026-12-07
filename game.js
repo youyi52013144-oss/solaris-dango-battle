@@ -559,7 +559,7 @@
       voiceOrder: 13,
       name: "西格莉卡团子",
       element: "日 · 符文型",
-      tagline: "七枚符文，日灵同辉。",
+      tagline: "每解开一道谜题，日灵就醒来一分。",
       color: "#ffc267",
       dark: "#7c4a1c",
       symbol: "符",
@@ -569,48 +569,40 @@
       speed: 7,
       radius: 27,
       stats: { power: 84, speed: 88, hp: 90 },
-      display: { attack: "50", speed: "7.0格/s", hp: "900" },
+      display: { attack: "70", speed: "7.0格/s", hp: "900" },
       attackType: "sigrikaFist",
-      attackDamage: 50,
-      attackCooldown: 2,
+      attackDamage: 70,
+      attackCooldown: 5,
       attackRange: 2,
       sigrikaRuneTotal: 7,
       sigrikaRuneRadius: 1.5,
       sigrikaPunchLength: 4,
       sigrikaPunchWidth: 1.7,
-      sigrikaKickWindup: 0.2,
+      sigrikaKickWindup: 2,
       sigrikaKickRadius: 3,
-      sigrikaKickDamage: 60,
-      sigrikaKickStun: 2,
+      sigrikaKickDamage: 90,
+      sigrikaPunchStun: 2.5,
       sigrikaEnhancedKickRadius: 8,
       sigrikaEnhancedKickMultiplier: 2,
-      sigrikaAssistTimeout: 10,
       skillCooldown: 7,
-      sigrikaSkillRange: 4,
-      sigrikaFieldRadius: 6,
-      sigrikaFieldDuration: 6,
-      sigrikaBladeInterval: 0.25,
-      sigrikaBladeWindup: 0.3,
-      sigrikaBladeRadius: 1,
-      sigrikaBladeDamage: 15,
       sigrikaGiantRuneRadius: 8,
       sigrikaAnalyzeTime: 5,
-      sigrikaRuneBurstDamage: 150,
-      sigrikaRuneBurstInterval: 1,
+      sigrikaRuneBurstDamage: 80,
+      sigrikaRuneBurstInterval: 3,
       sigrikaSunInterval: 3,
       sigrikaSunRadius: 8,
-      sigrikaSunRise: 0.5,
-      sigrikaSunFall: 0.5,
+      sigrikaSunRise: 1,
+      sigrikaSunFall: 1,
       sigrikaSunRest: 2,
       sigrikaSunDamage: 150,
       sigrikaSunFalls: 2,
       ultimateType: "sigrikaSun",
       ultimateDuration: 0,
-      ultimateCooldown: 19,
+      ultimateCooldown: 13,
       ability: "日灵庇佑",
       abilityIcon: "☀",
-      abilityDesc: "符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%，并获得日灵辅助：滞空无法被索敌与伤害、移速提升 100%、改为追击最近敌人。强化踢击命中后额外同步引爆范围内未解析完成的巨型符文；释放踢击后日灵辅助结束，恢复常规直线移动。冷却 19 秒。",
-      cooldown: 19
+      abilityDesc: "解开 2 道谜题后，满共鸣可召来日灵。滞空期间免伤、无法被索敌，移速提高 50%，追击最近敌人直到普攻命中。解开 5 道后，下一次踢击强化为半径 8 格、180 点伤害，并立即解析圈内的巨型符文。两种大招共用 13 秒冷却。",
+      cooldown: 13
     },
     {
       id: "aemeath",
@@ -1053,21 +1045,19 @@
       ]
     },
     "sigrika": {
-      role: "符文收集 / 日灵召唤 / 范围爆发",
-      range: "日轮拳前方 4 格直线；裂地踢半径 3 格；强化踢半径 8 格；链刃领域半径 6 格；镰刃判定半径 1 格；巨型符文与日灵光圈半径 8 格",
-      interval: "普攻 2 秒 / 技能 7 秒 / 强化技能 7 秒 / 大招 19 秒 / 日灵光圈 3 秒一枚",
+      role: "解谜成长 / 日灵追击 / 范围爆发",
+      range: "挥拳触发半径 2 格，打击前方 4 格。踢击半径 3 格，强化后为 8 格。巨型符文和日灵光圈半径均为 8 格。",
+      interval: "普攻 5 秒 / 技能 7 秒 / 普通与强化大招共享 13 秒 / 日灵光圈每 3 秒生成",
       mechanics: [
         "900 生命、7 格/秒移速。登场时普攻、技能与大招全部锁定。",
-        "场上始终只存在 1 枚符文；角色移动进入符文半径 1.5 格内即可收集，符文消失后立即在场地随机位置刷新一枚，累计收集 7 枚后停止刷新。",
-        "符文增益：1 枚解锁普攻；2 枚解锁技能；3 枚解锁衍生普攻（与普攻同时触发）；4 枚解锁大招；5 枚技能替换为强化技能；6 枚获得日灵光圈；7 枚光圈消失时留下未解析的巨型符文。",
-        "普攻：敌人进入自身半径 2 格后挥拳，对前方 4 格直线范围造成 50 点伤害，冷却 2 秒。",
-        "衍生普攻：普攻命中后在被命中敌人脚下追加一次前摇 0.2 秒、半径 3 格的踢击，造成 60 点伤害并眩晕 2 秒。",
-        "技能：敌人进入半径 4 格后，在其脚下展开半径 6 格、持续 6 秒的链刃领域；每 0.25 秒在领域内随机位置生成一柄镰刃，前摇 0.3 秒并高亮显示落点，落地对半径 1 格内敌人造成 15 点伤害。冷却 7 秒。",
-        "强化技能：在自身脚下生成半径 8 格的巨型符文，自身站在范围内累计解析 5 秒即解析完成，随后间隔 1 秒连续爆炸两次，每次对范围内敌人造成 150 点伤害。冷却 7 秒。",
-        "大招：符文达到 4 枚且共鸣能量满时可开启。下一次踢击范围扩大至半径 8 格、伤害提升 100%（120 点）；同时获得日灵辅助：滞空无法被索敌与伤害，移速提升 100%，移动改为追击最近敌人。",
-        "日灵辅助期间若强化踢击范围内存在未解析完成的巨型符文（中心位于范围内），踢击会同步引爆该符文两次；强化踢击释放后日灵辅助结束，恢复开启大招前的直线移动逻辑。",
-        "终极增益：符文达到 6 枚后，每 3 秒在场地随机位置展开半径 8 格的日灵光圈；圈心的日灵腾空 0.5 秒后坠落 0.5 秒，落地对范围内敌人造成 150 点伤害，休整 2 秒后重复一次，两次坠落后光圈消失。",
-        "符文达到 7 枚后，日灵光圈消失时会在原地留下未解析的巨型符文。"
+        "七题顺序每局随机。每次只出现一道，完成后才进入下一题。七题分别为收集场内的一枚符文、移动 300 格、撞墙 15 次、与敌人碰撞 3 次、受到 200 点伤害、受到 5 次攻击、连续 7 秒未受到攻击。",
+        "解开第 1 道后解锁普攻。敌人进入半径 2 格时挥拳，对前方 4 格内的敌人造成 70 点伤害。",
+        "解开第 2 道后解锁日灵庇佑。满共鸣开启后滞空，无法被索敌、免疫伤害，移速提高 50%，追击最近敌人。普攻命中时结束庇佑。",
+        "解开第 3 道后解锁技能。在脚下生成半径 8 格的巨型符文。站在符文内累计 5 秒后完成解析并引爆，3 秒后再爆一次，每次造成 80 点伤害。",
+        "解开第 4 道后，普攻命中附加 2.5 秒眩晕。触发眩晕后停止移动，借日灵腾空蓄力 2 秒，向被命中的目标踢击，对半径 3 格内的敌人造成 90 点伤害，随后恢复移动。",
+        "解开第 5 道后，大招同时强化下一次踢击，半径增至 8 格，伤害增至 180。踢击圈内所有中心落在范围内的未解析巨型符文立即完成解析，照常分两次爆炸。",
+        "解开第 6 道后，每 3 秒在场地随机位置出现半径 8 格的日灵光圈。日灵旋转腾空 1 秒、下落 1 秒，落地对范围内敌人造成 150 点伤害。休整 2 秒后再重复一次，第二次落地后光圈消失。",
+        "解完第 7 道后停止出题。此后日灵光圈消失时，会在原地留下一枚未解析的巨型符文。"
       ]
     }
   };
@@ -1325,12 +1315,19 @@
   let heartBarriers = [];
   let heartSequence = 0;
   let sigrikaRunes = [];
-  let sigrikaFields = [];
+  const SIGRIKA_PUZZLES = [
+    { kind: "rune", label: "收集符文", goal: 1, unit: "枚" },
+    { kind: "travel", label: "累计移动", goal: 300, unit: "格" },
+    { kind: "wall", label: "撞墙", goal: 15, unit: "次" },
+    { kind: "contact", label: "碰撞敌人", goal: 3, unit: "次" },
+    { kind: "damage", label: "累计受到伤害", goal: 200, unit: "点" },
+    { kind: "hit", label: "受到攻击", goal: 5, unit: "次" },
+    { kind: "peace", label: "连续未受到攻击", goal: 7, unit: "秒" }
+  ];
   let sigrikaGiantRunes = [];
   let sigrikaSuns = [];
   let sigrikaKicks = [];
   let sigrikaSequence = 0;
-  const sigrikaSpiritPortraits = new Map();
   const jinhsiMatchRangeBonuses = new Map();
   let pickups = [];
   let floatingTexts = [];
@@ -1544,10 +1541,11 @@
       abyssSavedVy: 0,
       abyssScytheSwing: 0,
       sigrikaRunes: 0,
-      sigrikaSunClock: 0,
+      sigrikaSunClock: template.sigrikaSunInterval || 0,
       sigrikaSunAssist: false,
       sigrikaAirborne: false,
-      sigrikaAssistTimer: 0,
+      sigrikaPendingKick: null,
+      sigrikaEnhancedKickReady: false,
       sigrikaSavedVx: 0,
       sigrikaSavedVy: 0,
       sigrikaPunchSwing: 0,
@@ -1907,14 +1905,10 @@
       dom.abilityButton.title = labelTemplate.abilityDesc;
       return;
     }
-    if (
-      labelTemplate.ultimateType === "sigrikaSun"
-      && Number.isFinite(fighter.sigrikaRunes)
-      && fighter.sigrikaRunes < 4
-    ) {
-      dom.abilityKey.textContent = "E";
-      dom.abilityLabel.textContent = "需 4 枚符文";
-      dom.abilityButton.title = "收集 4 枚符文并蓄满共鸣能量后才能释放";
+    if (labelTemplate.ultimateType === "sigrikaSun") {
+      dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
+      dom.abilityLabel.textContent = labelTemplate.ability;
+      dom.abilityButton.title = "解开 2 道谜题并蓄满共鸣后可释放，解开 5 道后强化";
       return;
     }
     dom.abilityKey.textContent = mode === "play" ? "E" : "AUTO";
@@ -2461,7 +2455,6 @@
     heartBarriers = [];
     heartSequence = 0;
     sigrikaRunes = [];
-    sigrikaFields = [];
     sigrikaGiantRunes = [];
     sigrikaSuns = [];
     sigrikaKicks = [];
@@ -2493,9 +2486,7 @@
     enemy = multiFighters[1];
     [player, enemy].forEach(spawnWhiteSheep);
     multiFighters.slice(2).forEach(spawnWhiteSheep);
-    multiFighters.forEach((fighter) => {
-      if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
-    });
+    startSigrikaPuzzles(multiFighters);
     battleTimer = roundSeconds;
     pickupTimer = random(3.4, 5.4);
     countdownClock = 3.05;
@@ -2532,9 +2523,7 @@
     enemy.jinhsiRangeBonus = jinhsiMatchRangeBonuses.get(1) || 0;
     resetBattleTransient();
     [player, enemy].forEach(spawnWhiteSheep);
-    [player, enemy].forEach((fighter) => {
-      if (fighter.template.id === "sigrika") spawnSigrikaRune(fighter);
-    });
+    startSigrikaPuzzles([player, enemy]);
     battleTimer = roundSeconds;
     pickupTimer = random(3.4, 5.4);
     countdownClock = 3.05;
@@ -2655,8 +2644,8 @@
       });
     }
 
-    if (player.hp > 0) updateFighter(player, enemy.hp > 0 ? enemy : nearestOpponent(player), dt, true);
-    if (state === "playing" && enemy.hp > 0) updateFighter(enemy, player.hp > 0 ? player : nearestOpponent(enemy), dt, false);
+    if (player.hp > 0) updateFighter(player, enemy.hp > 0 && !enemy.sigrikaAirborne ? enemy : nearestOpponent(player), dt, true);
+    if (state === "playing" && enemy.hp > 0) updateFighter(enemy, player.hp > 0 && !player.sigrikaAirborne ? player : nearestOpponent(enemy), dt, false);
     updateAemeathGroundAttacks(dt);
     if (player.hp > 0 && player.vortexLockTimer <= 0) updateStatuses(player, dt);
     if (enemy.hp > 0 && enemy.vortexLockTimer <= 0) updateStatuses(enemy, dt);
@@ -2714,6 +2703,7 @@
     updatePickups();
     updateTrails(dt);
 
+    updateSigrikaPeace(dt);
     if (playerReviving) updateAemeathRebirth(player, dt);
     if (enemyReviving) updateAemeathRebirth(enemy, dt);
     const awaitingRebirth = player.aemeath?.form === "down" || enemy.aemeath?.form === "down";
@@ -2760,7 +2750,8 @@
     getActiveFighters().forEach((fighter) => {
       if (fighter.hp <= 0 || fighter.jinhsiAirborne) return;
       const opponent = nearestOpponent(fighter);
-      if (opponent || reviving.length || fighter.template.id === "08") updateFighter(fighter, opponent, dt, false);
+      if (opponent || reviving.length || fighter.template.id === "08" || combatants.some(unit => unit.sigrikaAirborne))
+        updateFighter(fighter, opponent, dt, false);
     });
     updateAemeathGroundAttacks(dt);
     getActiveFighters().forEach((fighter) => {
@@ -2797,6 +2788,7 @@
     updatePickups();
     updateTrails(dt);
 
+    updateSigrikaPeace(dt);
     for (const fighter of reviving) updateAemeathRebirth(fighter, dt);
     const alive = getActiveFighters().filter((fighter) => fighter.hp > 0);
     const awaitingRebirth = getActiveFighters().some((fighter) => fighter.aemeath?.form === "down");
@@ -2922,17 +2914,30 @@
   }
 
   function resolveLockedCollision() {
+    if (player.sigrikaAirborne || enemy.sigrikaAirborne || player.sigrikaPendingKick || enemy.sigrikaPendingKick) {
+      player.inContact = enemy.inContact = false;
+      return;
+    }
     if (player.vortexLockTimer > 0 && enemy.vortexLockTimer <= 0) {
       keepCasterOutsideFrozenTarget(enemy, player);
     } else if (enemy.vortexLockTimer > 0 && player.vortexLockTimer <= 0) {
       keepCasterOutsideFrozenTarget(player, enemy);
     }
     const touching = distance(player, enemy) <= player.r + enemy.r + 2;
+    if (touching && (player.vortexLockTimer > 0) !== (enemy.vortexLockTimer > 0)
+        && !player.sigrikaAirborne && !enemy.sigrikaAirborne && !player.jinhsiAirborne && !enemy.jinhsiAirborne)
+      recordSigrikaImpact(player, enemy);
     player.inContact = touching;
     enemy.inContact = touching;
   }
 
   function updateFighter(fighter, opponent, dt, isPlayer) {
+    if (fighter.sigrikaContacts?.size) {
+      for (const other of fighter.sigrikaContacts) {
+        if (other.hp <= 0 || distance(fighter, other) > fighter.r + other.r + 3)
+          fighter.sigrikaContacts.delete(other);
+      }
+    }
     if (fighter.aemeath?.wallContacts) fighter.aemeath.wallContacts &= aemeathWallContacts(fighter);
     if (fighter.knockback && fighter.aemeath && (fighter.aemeath.cast || fighter.aemeath.hold)) {
       const unit = fighter.aemeath;
@@ -2974,6 +2979,12 @@
     fighter.abyssScytheSwing = Math.max(0, fighter.abyssScytheSwing - dt);
     fighter.sigrikaPunchSwing = Math.max(0, fighter.sigrikaPunchSwing - dt);
 
+    if (fighter.sigrikaPendingKick && !fighter.knockback) {
+      fighter.vx = 0;
+      fighter.vy = 0;
+      fighter.attackClock = Math.max(0, fighter.attackClock - dt * getActionSpeed(fighter));
+      return;
+    }
     if (fighter.aeroAirTimer > 0) {
       fighter.vx = 0;
       fighter.vy = 0;
@@ -2982,6 +2993,8 @@
     }
 
     if (fighter.knockback) {
+      const fromX = fighter.x;
+      const fromY = fighter.y;
       const travelTime = Math.min(dt, fighter.knockback.timer);
       fighter.x += fighter.knockback.vx * travelTime;
       fighter.y += fighter.knockback.vy * travelTime;
@@ -3006,6 +3019,7 @@
         }
         if (fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
       }
+      if (fighter.sigrikaPuzzle) recordSigrikaMotion(fighter, fromX, fromY, fromX !== fighter.x || fromY !== fighter.y);
       return;
     }
 
@@ -3113,6 +3127,7 @@
       wallSpark(fighter, fighter.x, maxY, 0, -1);
       hitWall = true;
     }
+    if (fighter.sigrikaPuzzle) recordSigrikaMotion(fighter, travelOriginX, travelOriginY, hitWall);
     if (hitWall && fighter.template.id === "02") activateAbyssHoming(fighter);
     if (hitWall && fighter.conductive?.phase === "surge") startConductiveChase(fighter);
     if (hitWall && fighter.aemeath?.form === "mech") brakeAemeathAtWall(fighter);
@@ -3177,8 +3192,8 @@
           && fighter.freeze <= 0
           && fighter.vortexLockTimer <= 0
         ) {
-          const attackTarget = nearestOpponent(fighter) || pendingTarget;
-          performJinhsiSlash(fighter, attackTarget);
+          const attackTarget = nearestOpponent(fighter) || (!pendingTarget.sigrikaAirborne ? pendingTarget : null);
+          if (attackTarget) performJinhsiSlash(fighter, attackTarget);
         }
       }
     }
@@ -3229,23 +3244,11 @@
     }
     if (fighter.template.id === "sigrika" && fighter.hp > 0) {
       if (fighter.skillClock > 0) fighter.skillClock = Math.max(0, fighter.skillClock - dt);
-      if (
-        fighter.skillClock === 0
-        && !fighter.sigrikaAirborne
-        && fighter.stunned <= 0
-        && fighter.freeze <= 0
-        && fighter.vortexLockTimer <= 0
-      ) {
-        if (sigrikaUnlocked(fighter, 5)) {
-          spawnSigrikaGiantRune(fighter, fighter.x, fighter.y);
-          fighter.skillClock = fighter.template.skillCooldown;
-        } else if (sigrikaUnlocked(fighter, 2)) {
-          const skillTarget = nearestOpponent(fighter);
-          if (skillTarget && distance(fighter, skillTarget) <= fighter.template.sigrikaSkillRange * CELL_SIZE) {
-            spawnSigrikaField(fighter, skillTarget);
-            fighter.skillClock = fighter.template.skillCooldown;
-          }
-        }
+      if (fighter.skillClock <= 0 && sigrikaUnlocked(fighter, 3)
+        && !fighter.sigrikaAirborne && !fighter.sigrikaPendingKick && !fighter.knockback
+        && fighter.stunned <= 0 && fighter.freeze <= 0 && fighter.vortexLockTimer <= 0) {
+        spawnSigrikaGiantRune(fighter, fighter.x, fighter.y);
+        fighter.skillClock = fighter.template.skillCooldown;
       }
     }
     if (fighter.template.id === "kakarot-test" && fighter.specialEnergy >= 3 && fighter.deathSentenceClock > 0) {
@@ -3377,6 +3380,8 @@
     if (
       player.jinhsiAirborne
       || enemy.jinhsiAirborne
+      || player.sigrikaAirborne || enemy.sigrikaAirborne
+      || player.sigrikaPendingKick || enemy.sigrikaPendingKick
       || player.aeroAirTimer > 0
       || enemy.aeroAirTimer > 0
       || player.aeroDashTimer > 0
@@ -3424,6 +3429,7 @@
     const playerNormal = player.vx * nx + player.vy * ny;
     const enemyNormal = enemy.vx * nx + enemy.vy * ny;
     if (impactSpeed > 0 && (playerNormal > 0 || enemyNormal < 0)) {
+      recordSigrikaImpact(player, enemy);
       if (playerNormal > 0) {
         player.vx -= 2 * playerNormal * nx;
         player.vy -= 2 * playerNormal * ny;
@@ -3480,6 +3486,7 @@
     const fighters = getActiveFighters().filter((fighter) => (
       fighter.hp > 0
       && !fighter.jinhsiAirborne
+      && !fighter.sigrikaAirborne && !fighter.sigrikaPendingKick
       && fighter.aeroAirTimer <= 0
       && fighter.aeroDashTimer <= 0
       && !isConductiveTraveling(fighter)
@@ -3503,6 +3510,7 @@
           const moving = first.vortexLockTimer > 0 ? second : first;
           const locked = first.vortexLockTimer > 0 ? first : second;
           if (moving.vortexLockTimer <= 0 && dist < minDistance) {
+            recordSigrikaImpact(first, second);
             moving.x = locked.x + nx * minDistance * (moving === first ? -1 : 1);
             moving.y = locked.y + ny * minDistance * (moving === first ? -1 : 1);
           }
@@ -3524,6 +3532,7 @@
         const relativeY = first.vy - second.vy;
         const impactSpeed = Math.max(0, relativeX * nx + relativeY * ny);
         if (impactSpeed > 0) {
+          recordSigrikaImpact(first, second);
           const firstNormal = first.vx * nx + first.vy * ny;
           const secondNormal = second.vx * nx + second.vy * ny;
           if (firstNormal > 0) {
@@ -3593,8 +3602,8 @@
   }
 
   function updateCombat(dt) {
-    const playerTarget = nearestOpponent(player) || (enemy.hp > 0 ? enemy : null);
-    const enemyTarget = nearestOpponent(enemy) || (player.hp > 0 ? player : null);
+    const playerTarget = nearestOpponent(player) || (enemy.hp > 0 && !enemy.sigrikaAirborne ? enemy : null);
+    const enemyTarget = nearestOpponent(enemy) || (player.hp > 0 && !player.sigrikaAirborne ? player : null);
     if (player.hp > 0 && playerTarget && player.vortexLockTimer <= 0) updateWandererCombatState(player, playerTarget, dt);
     if (state !== "playing") return;
     if (enemy.hp > 0 && enemyTarget && enemy.vortexLockTimer <= 0) updateWandererCombatState(enemy, enemyTarget, dt);
@@ -4753,7 +4762,7 @@
   function getTimeVortexTargets() {
     // Time vortices affect combatants and Cantarella's independent jellyfish only.
     return [
-      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
+      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
       ...cantarellaJellies.filter((unit) => unit.hp > 0)
     ];
   }
@@ -5853,7 +5862,7 @@
   function resolveCauldronCollisions() {
     if (!cantarellaCauldrons.length) return;
     for (const fighter of getActiveFighters()) {
-      if (fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne && fighter.aeroAirTimer <= 0
+      if (fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne && !fighter.sigrikaPendingKick && fighter.aeroAirTimer <= 0
         && fighter.conductive?.hook?.stage !== "pull") keepOutsideCauldrons(fighter);
     }
     for (const jelly of cantarellaJellies) if (jelly.hp > 0) keepOutsideCauldrons(jelly);
@@ -6063,7 +6072,7 @@
   }
 
   function resolveCantarellaJellyCollisions() {
-    const fighters = getActiveFighters().filter((fighter) => fighter.hp > 0);
+    const fighters = getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.sigrikaAirborne && !fighter.sigrikaPendingKick);
     cantarellaJellies.forEach((unit) => {
       if (unit.hp <= 0 || unit.vortexLockTimer > 0) return;
       fighters.forEach((fighter) => {
@@ -6539,7 +6548,7 @@
         continue;
       }
 
-      const target = nearestOpponent(owner) || ultimate.target;
+      const target = nearestOpponent(owner) || (!ultimate.target?.sigrikaAirborne ? ultimate.target : null);
       if (target && target.hp > 0) {
         const dx = target.x - ultimate.markerX;
         const dy = target.y - ultimate.markerY;
@@ -6848,7 +6857,7 @@
     };
     heartBarriers.push(barrier);
     const units = [
-      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
+      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
       ...cantarellaJellies.filter((unit) => unit.hp > 0),
       ...summonUnits.filter((unit) => unit.owner?.hp > 0)
     ];
@@ -6932,7 +6941,7 @@
   function resolveHeartBarrierCollisions() {
     if (!heartBarriers.length) return;
     const units = [
-      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
+      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
       ...cantarellaJellies.filter((unit) => unit.hp > 0 && unit.vortexLockTimer <= 0),
       ...summonUnits.filter((unit) => unit.owner?.hp > 0)
     ];
@@ -6982,7 +6991,7 @@
 
   function updateHeartSystem(dt) {
     const physicalUnits = [
-      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne),
+      ...getActiveFighters().filter((fighter) => fighter.hp > 0 && !fighter.jinhsiAirborne && !fighter.sigrikaAirborne),
       ...cantarellaJellies.filter((unit) => unit.hp > 0)
     ];
     physicalUnits.forEach((unit) => {
@@ -7103,13 +7112,42 @@
     return Boolean(fighter) && fighter.template.id === "sigrika" && fighter.sigrikaRunes >= threshold;
   }
 
-  // 场上始终只存在 1 枚可收集符文，拾取后立即在别处刷新，集齐 7 枚后不再刷新。
+  function startSigrikaPuzzles(fighters) {
+    const readers = fighters.filter((fighter) => fighter.template.id === "sigrika");
+    for (const fighter of readers) {
+      const deck = [...SIGRIKA_PUZZLES];
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      fighter.sigrikaPuzzleDeck = deck;
+      fighter.sigrikaRunes = 0;
+      fighter.sigrikaContacts = new Set();
+      fighter.sigrikaWallContacts = 0;
+    }
+    const needsIncomingAttack = (puzzle) => puzzle.kind === "hit" || puzzle.kind === "damage";
+    if (readers.length && readers.length === fighters.length && readers.every((fighter) => needsIncomingAttack(fighter.sigrikaPuzzleDeck[0]))) {
+      // In an all-Sigrika match someone must be able to unlock the first ordinary attack.
+      const deck = readers[Math.floor(Math.random() * readers.length)].sigrikaPuzzleDeck;
+      const playable = deck.findIndex((puzzle) => !needsIncomingAttack(puzzle));
+      [deck[0], deck[playable]] = [deck[playable], deck[0]];
+    }
+    readers.forEach(nextSigrikaPuzzle);
+  }
+
+  function nextSigrikaPuzzle(fighter) {
+    const next = fighter.sigrikaPuzzleDeck[fighter.sigrikaRunes];
+    fighter.sigrikaPuzzle = next ? { ...next, progress: 0 } : null;
+    if (next?.kind === "rune") spawnSigrikaRune(fighter);
+  }
+
   function spawnSigrikaRune(owner) {
     let x = ARENA_SIZE / 2;
     let y = ARENA_SIZE / 2;
+    const bounds = timeStopTeleportBounds(Math.max(owner.r, CELL_SIZE * 1.6));
     for (let attempt = 0; attempt < 30; attempt += 1) {
-      x = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
-      y = random(BOUNDARY + CELL_SIZE * 1.6, ARENA_SIZE - BOUNDARY - CELL_SIZE * 1.6);
+      x = random(bounds.minX, bounds.maxX);
+      y = random(bounds.minY, bounds.maxY);
       const clearOfFighters = getActiveFighters().every((fighter) => Math.hypot(fighter.x - x, fighter.y - y) > CELL_SIZE * 2.5);
       if (clearOfFighters) break;
     }
@@ -7119,37 +7157,44 @@
       x,
       y,
       phase: random(0, Math.PI * 2),
-      style: (owner.sigrikaRunes || 0) % 2
+      style: Math.random() < 0.5 ? 0 : 1
     });
   }
 
   function collectSigrikaRune(fighter, rune) {
     const index = sigrikaRunes.indexOf(rune);
-    if (index >= 0) sigrikaRunes.splice(index, 1);
-    fighter.sigrikaRunes = Math.min(fighter.template.sigrikaRuneTotal, fighter.sigrikaRunes + 1);
+    if (index < 0 || fighter !== rune.owner || fighter.sigrikaPuzzle?.kind !== "rune") return;
+    sigrikaRunes.splice(index, 1);
+    advanceSigrikaPuzzle(fighter, "rune", 1, rune);
+  }
+
+  function advanceSigrikaPuzzle(fighter, kind, amount, origin = fighter) {
+    const puzzle = fighter.sigrikaPuzzle;
+    if (puzzle?.kind !== kind || fighter.hp <= 0 || state !== "playing") return;
+    puzzle.progress = Math.min(puzzle.goal, puzzle.progress + amount);
+    if (puzzle.progress < puzzle.goal - 1e-8) return;
+    fighter.sigrikaRunes++;
+    if (fighter.sigrikaRunes === 1) fighter.sigrikaKnifeUnlockedAt = visualTime;
+    if (fighter.sigrikaRunes === 6) fighter.sigrikaSunClock = fighter.template.sigrikaSunInterval;
     const labels = [
       "普攻解锁",
-      "技能解锁",
-      "衍生普攻解锁",
       "大招解锁",
-      "强化技能解锁",
+      "技能解锁",
+      "强化普攻与衍生踢解锁",
+      "强化大招解锁",
       "终极增益·日灵光圈",
       "终极增益强化·巨型符文"
     ];
     const label = labels[fighter.sigrikaRunes - 1] || "符文共鸣";
-    effects.push({ type: "sigrikaRunePickup", x: rune.x, y: rune.y, life: 0.65, maxLife: 0.65, color: "#ffd27a" });
-    spawnBurst(rune.x, rune.y, "#ffe6a8", 22, 210);
+    effects.push({ type: "sigrikaRunePickup", owner: fighter, rank: fighter.sigrikaRunes, x: origin.x, y: origin.y, life: 0.55, maxLife: 0.55, color: "#ffd27a" });
+    spawnBurst(origin.x, origin.y, "#ffe6a8", 22, 210);
     announce(`${fighter.template.name} · ${label}`, "#ffd98c", 1.1);
-    addLog(`${fighter.template.name} 收集第 ${fighter.sigrikaRunes} 枚符文：${label}。`, "ability");
+    addLog(`${fighter.template.name} 解开第 ${fighter.sigrikaRunes} 道谜题「${puzzle.label}」：${label}。`, "ability");
     playSound("pickup");
-    if (fighter.sigrikaRunes < fighter.template.sigrikaRuneTotal && fighter.hp > 0) {
-      spawnSigrikaRune(fighter);
-    }
+    nextSigrikaPuzzle(fighter);
   }
 
   function updateSigrikaRunes(dt) {
-    if (!sigrikaRunes.length) return;
-    const collectors = getActiveFighters().filter((fighter) => fighter.template.id === "sigrika" && fighter.hp > 0);
     for (let i = sigrikaRunes.length - 1; i >= 0; i -= 1) {
       const rune = sigrikaRunes[i];
       rune.phase += dt * 1.5;
@@ -7157,466 +7202,322 @@
         sigrikaRunes.splice(i, 1);
         continue;
       }
-      const collector = collectors.find((fighter) => fighter === rune.owner
-        && Math.hypot(fighter.x - rune.x, fighter.y - rune.y) <= CELL_SIZE * fighter.template.sigrikaRuneRadius + fighter.r * 0.55);
-      if (collector) collectSigrikaRune(collector, rune);
+      if (distance(rune.owner, rune) <= CELL_SIZE * rune.owner.template.sigrikaRuneRadius + rune.owner.r * 0.55)
+        collectSigrikaRune(rune.owner, rune);
     }
   }
 
-  // 技能：链刃领域
-  function spawnSigrikaField(owner, target) {
-    sigrikaFields.push({
-      id: ++sigrikaSequence,
-      owner,
-      x: target.x,
-      y: target.y,
-      radius: owner.template.sigrikaFieldRadius * CELL_SIZE,
-      life: owner.template.sigrikaFieldDuration,
-      maxLife: owner.template.sigrikaFieldDuration,
-      bladeClock: 0,
-      phase: random(0, Math.PI * 2),
-      blades: []
-    });
-    effects.push({
-      type: "ring",
-      x: target.x,
-      y: target.y,
-      radius: 18,
-      growth: 620,
-      life: 0.6,
-      maxLife: 0.6,
-      color: "#ffb45e",
-      width: 7
-    });
-    announce(`${owner.template.name} · 链刃领域`, "#ffc06a", 1.1);
-    addLog(`${owner.template.name} 在敌人脚下展开半径 ${owner.template.sigrikaFieldRadius} 格的链刃领域。`, "ability");
-    playSound("windup");
-  }
-
-  function updateSigrikaFields(dt) {
-    for (let i = sigrikaFields.length - 1; i >= 0; i -= 1) {
-      const field = sigrikaFields[i];
-      if (!field.owner || field.owner.hp <= 0) {
-        sigrikaFields.splice(i, 1);
-        continue;
-      }
-      field.phase += dt * 1.3;
-      field.life = Math.max(0, field.life - dt);
-      if (field.life > 0) {
-        field.bladeClock -= dt;
-        if (field.bladeClock <= 0) {
-          field.bladeClock = field.owner.template.sigrikaBladeInterval;
-          const angle = random(0, Math.PI * 2);
-          const offset = Math.sqrt(Math.random()) * field.radius * 0.9;
-          field.blades.push({
-            x: field.x + Math.cos(angle) * offset,
-            y: field.y + Math.sin(angle) * offset,
-            timer: field.owner.template.sigrikaBladeWindup,
-            maxTimer: field.owner.template.sigrikaBladeWindup,
-            angle: random(0, Math.PI * 2)
-          });
-          if (field.blades.length > 48) field.blades.shift();
-        }
-      }
-      for (let b = field.blades.length - 1; b >= 0; b -= 1) {
-        const blade = field.blades[b];
-        blade.timer -= dt;
-        if (blade.timer > 0) continue;
-        field.blades.splice(b, 1);
-        const owner = field.owner;
-        const hitRadius = owner.template.sigrikaBladeRadius * CELL_SIZE;
-        getDamageableUnits()
-          .filter((target) => target.side !== owner.side
-            && target.hp > 0
-            && Math.hypot(target.x - blade.x, target.y - blade.y) <= hitRadius + target.r * 0.35)
-          .forEach((target) => {
-            applySpecialDamage(target, owner.template.sigrikaBladeDamage, owner, "链刃坠击", { color: "#ffc06a" });
-          });
-        effects.push({
-          type: "sigrikaBlade",
-          x: blade.x,
-          y: blade.y,
-          radius: hitRadius,
-          life: 0.34,
-          maxLife: 0.34,
-          color: "#ffcf87"
-        });
-        spawnBurst(blade.x, blade.y, "#ffd79a", 10, 150);
-      }
-      if (field.life <= 0 && !field.blades.length) sigrikaFields.splice(i, 1);
+  function updateSigrikaPeace(dt) {
+    for (const fighter of getActiveFighters()) {
+      const puzzle = fighter.sigrikaPuzzle;
+      if (puzzle?.kind !== "peace") continue;
+      if (!puzzle.hitThisStep) advanceSigrikaPuzzle(fighter, "peace", dt);
+      puzzle.hitThisStep = false;
     }
   }
 
-  // 巨型符文：站入其中解析 5 秒后发生两次爆炸
+  function sigrikaReceivedHit(target, source, damage) {
+    const puzzle = target.sigrikaPuzzle;
+    if (!puzzle || !source || source.side === target.side) return;
+    if (puzzle.kind === "peace") {
+      puzzle.progress = 0;
+      puzzle.hitThisStep = true;
+    } else if (puzzle.kind === "hit") {
+      advanceSigrikaPuzzle(target, "hit", 1);
+    } else if (puzzle.kind === "damage" && damage > 0) {
+      advanceSigrikaPuzzle(target, "damage", damage);
+    }
+  }
+
+  function recordSigrikaMotion(fighter, fromX, fromY, hitWall) {
+    const kind = fighter.sigrikaPuzzle.kind;
+    const walls = aemeathWallContacts(fighter);
+    const newWalls = walls & ~fighter.sigrikaWallContacts;
+    fighter.sigrikaWallContacts = hitWall ? walls : walls & fighter.sigrikaWallContacts;
+    if (kind === "wall" && hitWall && newWalls) advanceSigrikaPuzzle(fighter, "wall", 1);
+    if (kind === "travel") {
+      // Count the actual segment after boundary clipping, including knockback. A reposition
+      // between steps (teleport, overlap separation or a skill snap) is not walking distance.
+      const low = BOUNDARY + fighter.r;
+      const high = ARENA_SIZE - low;
+      const dx = clamp(fighter.x, low, high) - clamp(fromX, low, high);
+      const dy = clamp(fighter.y, low, high) - clamp(fromY, low, high);
+      advanceSigrikaPuzzle(fighter, "travel", Math.hypot(dx, dy) / CELL_SIZE);
+    }
+  }
+
+  function recordSigrikaImpact(first, second) {
+    if (first.side === second.side) return;
+    if (first.sigrikaContacts && !first.sigrikaContacts.has(second)) {
+      first.sigrikaContacts.add(second);
+      advanceSigrikaPuzzle(first, "contact", 1);
+    }
+    if (second.sigrikaContacts && !second.sigrikaContacts.has(first)) {
+      second.sigrikaContacts.add(first);
+      advanceSigrikaPuzzle(second, "contact", 1);
+    }
+  }
+
   function spawnSigrikaGiantRune(owner, x, y) {
-    // 日灵光圈每 3 秒就会留下巨型符文，必须限制数量，否则整个战场会被光圈铺满。
-    while (sigrikaGiantRunes.length >= 4) sigrikaGiantRunes.shift();
     sigrikaGiantRunes.push({
-      id: ++sigrikaSequence,
-      owner,
-      x,
-      y,
+      id: ++sigrikaSequence, owner, x, y,
       radius: owner.template.sigrikaGiantRuneRadius * CELL_SIZE,
-      progress: 0,
-      need: owner.template.sigrikaAnalyzeTime,
-      state: "idle",
-      explosions: 0,
-      burstClock: 0,
-      phase: random(0, Math.PI * 2)
+      age: 0, progress: 0, need: owner.template.sigrikaAnalyzeTime,
+      state: "idle", explosions: 0, burstClock: 0, instant: false, phase: random(0, Math.PI * 2)
     });
-    effects.push({
-      type: "ring",
-      x,
-      y,
-      radius: 20,
-      growth: 720,
-      life: 0.7,
-      maxLife: 0.7,
-      color: "#ffe08a",
-      width: 6
-    });
-    addLog(`${owner.template.name} 留下半径 ${owner.template.sigrikaGiantRuneRadius} 格的巨型符文，站入其中可解析。`, "ability");
     playSound("windup");
+  }
+
+  function sigrikaAreaDamage(owner, x, y, radius, damage, label) {
+    for (const target of getDamageableUnits()) {
+      if (target.side === owner.side || distance(target, { x, y }) > radius + targetHitRadius(target)) continue;
+      applySpecialDamage(target, damage, owner, label, { color: "#ffd36a" });
+    }
   }
 
   function sigrikaRuneBlast(rune) {
-    const owner = rune.owner;
-    if (!owner) return;
-    getDamageableUnits()
-      .filter((target) => target.side !== owner.side
-        && target.hp > 0
-        && Math.hypot(target.x - rune.x, target.y - rune.y) <= rune.radius)
-      .forEach((target) => {
-        applySpecialDamage(target, owner.template.sigrikaRuneBurstDamage, owner, "符文爆裂", { color: "#ffd36a" });
-      });
+    rune.explosions += 1;
+    sigrikaAreaDamage(rune.owner, rune.x, rune.y, rune.radius, rune.owner.template.sigrikaRuneBurstDamage, "符文爆裂");
     effects.push({
-      type: "sigrikaRuneBurst",
-      x: rune.x,
-      y: rune.y,
-      radius: rune.radius,
-      life: 0.75,
-      maxLife: 0.75,
-      color: "#ffe08a"
+      type: "sigrikaRuneBurst", owner: rune.owner, x: rune.x, y: rune.y,
+      radius: rune.radius, index: rune.explosions, instant: rune.instant,
+      life: 1.15, maxLife: 1.15, color: "#ffe08a"
     });
-    spawnBurst(rune.x, rune.y, "#ffe9a8", 46, 360);
-    screenShake = Math.max(screenShake, 12);
+    screenShake = Math.max(screenShake, 8);
     playSound("abyss");
+  }
+
+  function completeSigrikaRune(rune, instant) {
+    if (rune.state !== "idle") return;
+    rune.progress = rune.need;
+    rune.state = "bursting";
+    rune.instant = instant;
+    rune.burstClock = rune.owner.template.sigrikaRuneBurstInterval;
+    if (instant) effects.push({
+      type: "sigrikaResolve", owner: rune.owner, x: rune.x, y: rune.y,
+      radius: rune.radius, life: 0.72, maxLife: 0.72
+    });
+    sigrikaRuneBlast(rune);
   }
 
   function updateSigrikaGiantRunes(dt) {
     for (let i = sigrikaGiantRunes.length - 1; i >= 0; i -= 1) {
       const rune = sigrikaGiantRunes[i];
-      if (!rune.owner || rune.owner.hp <= 0) {
+      if (rune.owner.hp <= 0) {
         sigrikaGiantRunes.splice(i, 1);
         continue;
       }
+      rune.age += dt;
       rune.phase += dt * 0.8;
       if (rune.state === "idle") {
-        const inside = Math.hypot(rune.owner.x - rune.x, rune.owner.y - rune.y) <= rune.radius;
-        if (!inside) continue;
-        rune.progress = Math.min(rune.need, rune.progress + dt);
-        if (rune.progress >= rune.need) {
-          rune.state = "bursting";
-          rune.explosions = 0;
-          rune.burstClock = 0.25;
-          announce(`${rune.owner.template.name} · 符文解析完成`, "#fff0b8", 1.2);
-          addLog(`${rune.owner.template.name} 的巨型符文解析完毕，即将连续爆裂两次。`, "ability");
-        }
-        continue;
+        if (distance(rune.owner, rune) > rune.radius) continue;
+        rune.progress += dt;
+        if (rune.progress + 1e-8 >= rune.need) completeSigrikaRune(rune, false);
+      } else {
+        rune.burstClock -= dt;
+        if (rune.burstClock > 1e-8) continue;
+        sigrikaRuneBlast(rune);
+        sigrikaGiantRunes.splice(i, 1);
       }
-      rune.burstClock -= dt;
-      if (rune.burstClock > 0) continue;
-      sigrikaRuneBlast(rune);
-      rune.explosions += 1;
-      rune.burstClock = rune.owner.template.sigrikaRuneBurstInterval;
-      if (rune.explosions >= 2) sigrikaGiantRunes.splice(i, 1);
     }
   }
 
-  // 终极增益：日灵光圈
   function spawnSigrikaSun(owner) {
     sigrikaSuns.push({
-      id: ++sigrikaSequence,
-      owner,
-      x: random(BOUNDARY + CELL_SIZE * 2, ARENA_SIZE - BOUNDARY - CELL_SIZE * 2),
-      y: random(BOUNDARY + CELL_SIZE * 2, ARENA_SIZE - BOUNDARY - CELL_SIZE * 2),
+      id: ++sigrikaSequence, owner,
+      x: random(BOUNDARY, ARENA_SIZE - BOUNDARY),
+      y: random(BOUNDARY, ARENA_SIZE - BOUNDARY),
       radius: owner.template.sigrikaSunRadius * CELL_SIZE,
-      phase: "rise",
-      clock: owner.template.sigrikaSunRise,
-      falls: 0,
-      seed: random(0, Math.PI * 2)
+      age: 0, phase: "rise", clock: owner.template.sigrikaSunRise,
+      falls: 0, seed: random(0, Math.PI * 2)
     });
-    announce(`${owner.template.name} · 日灵降临`, "#ffd27a", 1);
-    addLog(`${owner.template.name} 展开半径 ${owner.template.sigrikaSunRadius} 格的日灵光圈，日灵将坠落两次。`, "ability");
-    playSound("timeStop");
   }
 
   function updateSigrikaSuns(dt) {
     for (let i = sigrikaSuns.length - 1; i >= 0; i -= 1) {
       const sun = sigrikaSuns[i];
-      if (!sun.owner || sun.owner.hp <= 0) {
+      const owner = sun.owner;
+      if (owner.hp <= 0) {
         sigrikaSuns.splice(i, 1);
         continue;
       }
+      sun.age += dt;
       sun.clock -= dt;
-      if (sun.clock > 0) continue;
-      if (sun.phase === "rise") {
-        sun.phase = "fall";
-        sun.clock = sun.owner.template.sigrikaSunFall;
-      } else if (sun.phase === "fall") {
-        const owner = sun.owner;
-        getDamageableUnits()
-          .filter((target) => target.side !== owner.side
-            && target.hp > 0
-            && Math.hypot(target.x - sun.x, target.y - sun.y) <= sun.radius)
-          .forEach((target) => {
-            applySpecialDamage(target, owner.template.sigrikaSunDamage, owner, "日灵坠击", { color: "#ffd27a" });
-          });
-        effects.push({
-          type: "sigrikaSunSlam",
-          x: sun.x,
-          y: sun.y,
-          radius: sun.radius,
-          life: 0.65,
-          maxLife: 0.65,
-          color: "#ffe0a0"
-        });
-        spawnBurst(sun.x, sun.y, "#ffe6ae", 40, 300);
-        screenShake = Math.max(screenShake, 10);
-        playSound("blade");
-        sun.falls += 1;
-        if (sun.falls >= owner.template.sigrikaSunFalls) {
-          if (owner.sigrikaRunes >= 7) spawnSigrikaGiantRune(owner, sun.x, sun.y);
-          sigrikaSuns.splice(i, 1);
+      while (sun.clock <= 1e-8) {
+        if (sun.phase === "rise") {
+          sun.phase = "fall";
+          sun.clock += owner.template.sigrikaSunFall;
+        } else if (sun.phase === "rest") {
+          sun.phase = "rise";
+          sun.clock += owner.template.sigrikaSunRise;
         } else {
+          sigrikaAreaDamage(owner, sun.x, sun.y, sun.radius, owner.template.sigrikaSunDamage, "日灵坠击");
+          sun.falls += 1;
+          effects.push({
+            type: "sigrikaSunSlam", owner, x: sun.x, y: sun.y, radius: sun.radius,
+            index: sun.falls, life: 0.81, maxLife: 0.81, color: "#ffe0a0"
+          });
+          screenShake = Math.max(screenShake, 8);
+          playSound("blade");
+          if (sun.falls === owner.template.sigrikaSunFalls) {
+            if (sigrikaUnlocked(owner, 7)) spawnSigrikaGiantRune(owner, sun.x, sun.y);
+            sigrikaSuns.splice(i, 1);
+            break;
+          }
           sun.phase = "rest";
-          sun.clock = owner.template.sigrikaSunRest;
+          sun.clock += owner.template.sigrikaSunRest;
         }
-      } else {
-        sun.phase = "rise";
-        sun.clock = sun.owner.template.sigrikaSunRise;
       }
     }
   }
 
-  // 衍生普攻：踢击
-  function startSigrikaKick(owner, x, y, enhanced) {
+  function startSigrikaKick(owner, target, enhanced, angle) {
     const config = owner.template;
-    sigrikaKicks.push({
-      id: ++sigrikaSequence,
-      owner,
-      x,
-      y,
-      timer: config.sigrikaKickWindup,
-      maxTimer: config.sigrikaKickWindup,
+    const kick = {
+      id: ++sigrikaSequence, owner, target, x: target.x, y: target.y, enhanced, angle,
+      dir: Math.cos(angle) < 0 ? -1 : 1,
+      timer: config.sigrikaKickWindup, maxTimer: config.sigrikaKickWindup,
       radius: (enhanced ? config.sigrikaEnhancedKickRadius : config.sigrikaKickRadius) * CELL_SIZE,
-      damage: enhanced ? config.sigrikaKickDamage * config.sigrikaEnhancedKickMultiplier : config.sigrikaKickDamage,
-      stun: config.sigrikaKickStun,
-      enhanced
-    });
-  }
-
-  // 结束日灵辅助：恢复开启大招前的直线移动方向与常规移速。
-  function endSigrikaSunAssist(fighter, announceText = "") {
-    if (!fighter) return;
-    const wasActive = fighter.sigrikaSunAssist || fighter.sigrikaAirborne;
-    fighter.sigrikaSunAssist = false;
-    fighter.sigrikaAirborne = false;
-    fighter.sigrikaAssistTimer = 0;
-    const speed = getEffectiveMoveSpeed(fighter);
-    const savedSpeed = Math.hypot(fighter.sigrikaSavedVx, fighter.sigrikaSavedVy);
-    if (savedSpeed > 0.01) {
-      fighter.vx = (fighter.sigrikaSavedVx / savedSpeed) * speed;
-      fighter.vy = (fighter.sigrikaSavedVy / savedSpeed) * speed;
-    } else {
-      const angle = Math.hypot(fighter.vx, fighter.vy) > 0.01 ? Math.atan2(fighter.vy, fighter.vx) : 0;
-      fighter.vx = Math.cos(angle) * speed;
-      fighter.vy = Math.sin(angle) * speed;
-    }
-    fighter.sigrikaSavedVx = 0;
-    fighter.sigrikaSavedVy = 0;
-    if (!wasActive) return;
-    if (announceText) announce(announceText, "#ffd88f", 1);
+      damage: config.sigrikaKickDamage * (enhanced ? config.sigrikaEnhancedKickMultiplier : 1),
+      resumeVx: owner.vx, resumeVy: owner.vy
+    };
+    owner.sigrikaPendingKick = kick;
+    owner.sigrikaEnhancedKickReady = false;
+    owner.vx = owner.vy = 0;
+    sigrikaKicks.push(kick);
   }
 
   function resolveSigrikaKick(kick) {
-    const owner = kick.owner;
-    if (!owner || owner.hp <= 0) return;
-    getDamageableUnits()
-      .filter((target) => target.side !== owner.side
-        && target.hp > 0
-        && Math.hypot(target.x - kick.x, target.y - kick.y) <= kick.radius)
-      .forEach((target) => {
-        const dealt = applySpecialDamage(target, kick.damage, owner, kick.enhanced ? "日灵强踢" : "裂地裂踢", { color: "#ffc069" });
-        if (dealt > 0 && target.hp > 0) target.stunned = Math.max(target.stunned, kick.stun);
-      });
+    const { owner, x, y, radius, enhanced, damage, angle, dir } = kick;
+    sigrikaAreaDamage(owner, x, y, radius, damage, enhanced ? "日灵强踢" : "裂地踢");
     effects.push({
-      type: "sigrikaKick",
-      x: kick.x,
-      y: kick.y,
-      radius: kick.radius,
-      life: 0.62,
-      maxLife: 0.62,
-      color: kick.enhanced ? "#ffefc0" : "#ffcf87",
-      enhanced: kick.enhanced
+      type: "sigrikaKick", owner, x, y, angle, dir, radius, enhanced,
+      life: 1.12, maxLife: 1.12, color: enhanced ? "#ffefc0" : "#ffcf87"
     });
-    spawnBurst(kick.x, kick.y, "#ffe6a8", kick.enhanced ? 64 : 34, kick.enhanced ? 430 : 280);
-    screenShake = Math.max(screenShake, kick.enhanced ? 16 : 8);
-    playSound(kick.enhanced ? "abyss" : "blade");
-    addLog(
-      kick.enhanced
-        ? `${owner.template.name} 打出日灵强踢，半径 ${owner.template.sigrikaEnhancedKickRadius} 格的冲击波引爆全场。`
-        : `${owner.template.name} 追加一记裂地踢，眩晕范围内敌人 ${kick.stun} 秒。`,
-      "ability"
-    );
-    if (!kick.enhanced) return;
-    // 强化踢击同步引爆范围内未解析完成的巨型符文
-    [...sigrikaGiantRunes].forEach((rune) => {
-      if (rune.owner !== owner) return;
-      if (Math.hypot(rune.x - kick.x, rune.y - kick.y) > kick.radius) return;
-      sigrikaRuneBlast(rune);
-      sigrikaRuneBlast(rune);
-      const index = sigrikaGiantRunes.indexOf(rune);
-      if (index >= 0) sigrikaGiantRunes.splice(index, 1);
-    });
-    // 日灵辅助结束：恢复开启大招前的直线移动方向与常规移速
-    endSigrikaSunAssist(owner, `${owner.template.name} · 日灵回归`);
-    effects.push({
-      type: "ring",
-      x: owner.x,
-      y: owner.y,
-      radius: owner.r + 8,
-      growth: 520,
-      life: 0.6,
-      maxLife: 0.6,
-      color: "#ffe6a8",
-      width: 6
-    });
+    screenShake = Math.max(screenShake, enhanced ? 12 : 6);
+    playSound(enhanced ? "abyss" : "blade");
+    if (!enhanced) return;
+    for (const rune of sigrikaGiantRunes) {
+      if (rune.owner.hp > 0 && rune.state === "idle" && distance(rune, kick) <= radius) {
+        completeSigrikaRune(rune, true);
+      }
+    }
   }
 
-  // 普攻：直线日轮拳
+  function updateSigrikaKicks(dt) {
+    for (let i = sigrikaKicks.length - 1; i >= 0; i -= 1) {
+      const kick = sigrikaKicks[i];
+      const { owner, target } = kick;
+      const interrupted = owner.hp <= 0 || target.hp <= 0 || target.sealed || target.jinhsiAirborne
+        || target.sigrikaAirborne || target.aeroAirTimer > 0 || owner.knockback || owner.freeze > 0
+        || owner.stunned > 0 || owner.vortexLockTimer > 0 || owner.aeroAirTimer > 0;
+      kick.x = target.x;
+      kick.y = target.y;
+      kick.timer -= dt;
+      if (!interrupted && kick.timer > 1e-8) continue;
+      owner.sigrikaPendingKick = null;
+      sigrikaKicks.splice(i, 1);
+      if (owner.hp > 0 && !owner.knockback) {
+        owner.vx = kick.resumeVx;
+        owner.vy = kick.resumeVy;
+      }
+      if (!interrupted) resolveSigrikaKick(kick);
+    }
+  }
+
   function performSigrikaPunch(fighter, opponent) {
     const config = fighter.template;
     const angle = Math.atan2(opponent.y - fighter.y, opponent.x - fighter.x);
-    fighter.thrustAngle = angle;
-    fighter.sigrikaPunchSwing = 0.34;
-    fighter.weaponSwing = 0.3;
-    const length = config.sigrikaPunchLength * CELL_SIZE;
-    const halfWidth = (config.sigrikaPunchWidth * CELL_SIZE) / 2;
     const cos = Math.cos(angle);
     const sin = Math.sin(angle);
-    const hits = [];
-    getDamageableUnits()
-      .filter((target) => target.side !== fighter.side && target.hp > 0)
-      .forEach((target) => {
-        const dx = target.x - fighter.x;
-        const dy = target.y - fighter.y;
-        const forward = dx * cos + dy * sin;
-        const lateral = -dx * sin + dy * cos;
-        if (forward < -targetHitRadius(target, target.r * 0.25) || forward > length + targetHitRadius(target, target.r * 0.6)) return;
-        if (Math.abs(lateral) > halfWidth + targetHitRadius(target, target.r * 0.65)) return;
-        const dealt = applyDamage(target, config.attackDamage, fighter, "日轮拳", {
-          color: "#ffcf7a",
-          melee: true
-        });
-        if (!dealt) return;
-        hits.push(target);
-        effects.push({
-          type: "sigrikaPunchHit",
-          x: target.x,
-          y: target.y,
-          angle,
-          life: 0.32,
-          maxLife: 0.32,
-          color: "#ffe0a0"
-        });
-        spawnBurst(target.x, target.y, "#ffd88f", 16, 210);
+    const length = config.sigrikaPunchLength * CELL_SIZE;
+    const width = config.sigrikaPunchWidth * CELL_SIZE;
+    fighter.thrustAngle = angle;
+    fighter.sigrikaPunchSwing = 0.45;
+    fighter.weaponSwing = 0.3;
+    let closestHit = Infinity;
+    let kickTarget = null;
+    let kickDistance = Infinity;
+    for (const target of getDamageableUnits()) {
+      if (target.side === fighter.side) continue;
+      const dx = target.x - fighter.x;
+      const dy = target.y - fighter.y;
+      const forward = dx * cos + dy * sin;
+      const targetRadius = targetHitRadius(target);
+      if (forward < -targetRadius || forward > length + targetRadius
+        || Math.abs(-dx * sin + dy * cos) > width / 2 + targetRadius) continue;
+      const x = target.x, y = target.y;
+      const dealt = applyDamage(target, config.attackDamage, fighter, "日轮拳", { color: "#ffcf7a", melee: true });
+      if (!dealt) continue;
+      closestHit = Math.min(closestHit, Math.max(0, forward));
+      effects.push({ type: "sigrikaPunchHit", owner: fighter, x, y, angle, life: 0.32, maxLife: 0.32, color: "#ffe0a0" });
+      if (!sigrikaUnlocked(fighter, 4) || target.hp <= 0 || target.isCauldron) continue;
+      target.stunned = Math.max(target.stunned || 0, config.sigrikaPunchStun);
+      effects.push({
+        type: "sigrikaStun", owner: fighter, target, x, y, life: config.sigrikaPunchStun, maxLife: config.sigrikaPunchStun
       });
+      if (target === opponent || (kickTarget !== opponent && forward < kickDistance)) {
+        kickTarget = target;
+        kickDistance = forward;
+      }
+    }
     effects.push({
-      type: "sigrikaPunchBeam",
-      x: fighter.x,
-      y: fighter.y,
-      angle,
-      length,
-      width: config.sigrikaPunchWidth * CELL_SIZE,
-      life: 0.28,
-      maxLife: 0.28,
-      color: "#ffe0a0"
+      type: "sigrikaPunchBeam", owner: fighter, x: fighter.x, y: fighter.y, angle, length, width,
+      hitX: Number.isFinite(closestHit) ? closestHit : length,
+      life: 0.45, maxLife: 0.45, color: "#ffe0a0"
     });
     playSound("sword");
-    if (!hits.length) return;
-    if (sigrikaUnlocked(fighter, 3)) {
-      const enhanced = fighter.sigrikaSunAssist;
-      startSigrikaKick(fighter, hits[0].x, hits[0].y, enhanced);
-      addLog(`${fighter.template.name} 挥拳命中，接一记${enhanced ? "日灵强踢" : "裂地踢"}。`, "ability");
+    if (!Number.isFinite(closestHit)) return;
+    if (fighter.sigrikaSunAssist) endSigrikaSunAssist(fighter);
+    if (kickTarget && state === "playing" && fighter.hp > 0) {
+      startSigrikaKick(fighter, kickTarget, fighter.sigrikaEnhancedKickReady, angle);
     }
   }
 
   function startSigrikaSunAssist(fighter) {
-    fighter.sigrikaSunAssist = true;
-    fighter.sigrikaAirborne = true;
+    fighter.sigrikaSunAssist = fighter.sigrikaAirborne = true;
     fighter.sigrikaAssistTimer = 0;
+    fighter.sigrikaEnhancedKickReady = sigrikaUnlocked(fighter, 5);
     fighter.sigrikaSavedVx = fighter.vx;
     fighter.sigrikaSavedVy = fighter.vy;
-    fighter.sigrikaPunchSwing = 0;
-    fighter.attackClock = Math.min(fighter.attackClock, 0.2);
-    effects.push({
-      type: "ring",
-      x: fighter.x,
-      y: fighter.y,
-      radius: fighter.r + 10,
-      growth: 760,
-      life: 0.8,
-      maxLife: 0.8,
-      color: "#ffe08a",
-      width: 10
-    });
-    spawnBurst(fighter.x, fighter.y, "#ffe9a8", 48, 320);
-    announce(`${fighter.template.name} · 日灵庇佑`, "#ffe08a", 1.3);
-    addLog(`${fighter.template.name} 借助日灵滞空，下一次踢击范围与伤害大幅强化。`, "ability");
+    fighter.inContact = false;
     playSound("timeStop");
   }
 
-  // 移动：常规状态遵循基础行动逻辑（随机直线移动，仅在碰撞或触边后改变方向）；
-  // 只有日灵庇佑滞空期间才改为追击最近敌人。
-  function steerSigrikaMovement(fighter, dt) {
-    if (!fighter.sigrikaAirborne) return;
+  function endSigrikaSunAssist(fighter) {
+    fighter.sigrikaSunAssist = fighter.sigrikaAirborne = false;
+    fighter.vx = fighter.sigrikaSavedVx;
+    fighter.vy = fighter.sigrikaSavedVy;
+    fighter.sigrikaSavedVx = fighter.sigrikaSavedVy = 0;
+  }
+
+  function steerSigrikaMovement(fighter) {
+    if (!fighter.sigrikaSunAssist) return;
     const target = nearestOpponent(fighter);
-    if (!target) return;
-    const speed = getEffectiveMoveSpeed(fighter) * 2;
+    if (!target) {
+      fighter.vx = fighter.vy = 0;
+      return;
+    }
     const angle = Math.atan2(target.y - fighter.y, target.x - fighter.x);
+    const speed = getEffectiveMoveSpeed(fighter) * 1.5;
     fighter.vx = Math.cos(angle) * speed;
     fighter.vy = Math.sin(angle) * speed;
   }
 
   function updateSigrikaSystem(dt) {
     updateSigrikaRunes(dt);
-    updateSigrikaFields(dt);
     updateSigrikaGiantRunes(dt);
     updateSigrikaSuns(dt);
-    for (let i = sigrikaKicks.length - 1; i >= 0; i -= 1) {
-      const kick = sigrikaKicks[i];
-      kick.timer -= dt;
-      if (kick.timer > 0) continue;
-      sigrikaKicks.splice(i, 1);
-      resolveSigrikaKick(kick);
+    updateSigrikaKicks(dt);
+    for (const fighter of getActiveFighters()) {
+      if (fighter.hp <= 0) continue;
+      if (fighter.sigrikaSunAssist) fighter.sigrikaAssistTimer += dt;
+      if (!sigrikaUnlocked(fighter, 6)) continue;
+      fighter.sigrikaSunClock -= dt;
+      if (fighter.sigrikaSunClock > 1e-8) continue;
+      fighter.sigrikaSunClock += fighter.template.sigrikaSunInterval;
+      spawnSigrikaSun(fighter);
     }
-    getActiveFighters()
-      .filter((fighter) => fighter.template.id === "sigrika" && fighter.hp > 0)
-      .forEach((fighter) => {
-        if (fighter.sigrikaSunAssist) {
-          fighter.sigrikaAssistTimer += dt;
-          if (fighter.sigrikaAssistTimer >= (fighter.template.sigrikaAssistTimeout || 10)) {
-            endSigrikaSunAssist(fighter, `${fighter.template.name} · 日灵消散`);
-            addLog(`${fighter.template.name} 未能在时限内踢出强化踢击，日灵辅助结束，恢复常规移动。`, "system");
-          }
-        }
-        if (fighter.sigrikaRunes < 6) return;
-        fighter.sigrikaSunClock -= dt;
-        if (fighter.sigrikaSunClock > 0) return;
-        fighter.sigrikaSunClock = fighter.template.sigrikaSunInterval;
-        spawnSigrikaSun(fighter);
-      });
   }
 
   function spawnWhiteSheep(owner) {
@@ -7772,7 +7673,8 @@
     if (fighter.aeroAirTimer > 0 || fighter.aeroUltimateTimer > 0) return;
     if (fighter.template.id === "07" && fighter.jinhsiUltimatePhase !== "idle") return;
     if (fighter.attackClock > 0 || fighter.template.attackType === "none") return;
-    if (fighter.template.id === "sigrika" && !sigrikaUnlocked(fighter, 1)) return;
+    if (fighter.template.id === "sigrika" && (!sigrikaUnlocked(fighter, 1) || fighter.sigrikaPendingKick)) return;
+    if (opponent?.sigrikaAirborne) return;
     if (fighter.template.attackType === "verinaPollen") {
       plantVerinaBuds(fighter);
     } else if (fighter.aemeath) {
@@ -7820,7 +7722,7 @@
         }
       }
     } else if (fighter.template.id === "sigrika") {
-      if (distance(fighter, opponent) <= fighter.template.attackRange * CELL_SIZE + targetHitRadius(opponent, opponent.r * 0.15)) {
+      if (distance(fighter, opponent) <= fighter.template.attackRange * CELL_SIZE + targetHitRadius(opponent)) {
         performSigrikaPunch(fighter, opponent);
         fighter.attackClock = fighter.template.attackCooldown;
       }
@@ -8323,12 +8225,12 @@
 
   function hasFieldUltimate(fighter) {
     const type = fighter.template.ultimateType;
-    return type === "cantarellaMirage" || type === "verinaBloom";
+    return type === "cantarellaMirage" || type === "verinaBloom" || type === "sigrikaSun";
   }
 
   function useAbility(fighter = player, opponent = enemy, options = {}) {
     if (fighter?.hp <= 0) return;
-    if (opponent?.aemeath?.form === "down" && fighter) opponent = nearestOpponent(fighter);
+    if ((opponent?.aemeath?.form === "down" || opponent?.sigrikaAirborne) && fighter) opponent = nearestOpponent(fighter);
     if (!fighter || state !== "playing" || (!opponent && !hasFieldUltimate(fighter))) return;
     if (fighter.aemeath) return beginAemeathUltimate(fighter);
     if (fighter.conductive) {
@@ -8351,7 +8253,9 @@
     }
     if (fighter.abilityCooldown > 0 || (isAeroUltimate && !canAeroUseUltimate(fighter))) return;
     if (fighter.template.ultimateType === "abyssBurst" && !canAbyssUseUltimate(fighter)) return;
-    if (fighter.template.ultimateType === "sigrikaSun" && !sigrikaUnlocked(fighter, 4)) return;
+    if (fighter.template.ultimateType === "sigrikaSun" && (!sigrikaUnlocked(fighter, 2)
+      || fighter.sigrikaSunAssist || fighter.sigrikaPendingKick || fighter.freeze > 0
+      || fighter.stunned > 0 || fighter.vortexLockTimer > 0 || fighter.aeroAirTimer > 0)) return;
     if (fighter.template.ultimateType === "overclock" && fighter.overclock > 0) return;
     if (fighter.template.attackType === "melee" && fighter.template.ultimateType !== "overclock" && !inMeleeRange(fighter, opponent)) return;
     if (!options.voicePlayed) {
@@ -8590,6 +8494,8 @@
       }
     }
 
+    if (target.sigrikaPuzzle && absorbed + finalAmount > 0)
+      sigrikaReceivedHit(target, source, target.trainingInvulnerable ? 0 : Math.min(target.hp, finalAmount));
     if (target.trainingDummy) showcaseTrainingDamage += finalAmount;
     target.hp = target.trainingInvulnerable
       ? Math.max(1, target.hp)
@@ -8694,6 +8600,8 @@
     if (!target || target.hp <= 0 || state !== "playing") return;
     if (target.sealed) return 0;
     if (target.jinhsiAirborne || target.sigrikaAirborne || target.aeroAirTimer > 0) return 0;
+    if (target.sigrikaPuzzle)
+      sigrikaReceivedHit(target, source, target.trainingInvulnerable ? 0 : Math.min(target.hp, Math.max(1, amount)));
     if (target.trainingDummy) showcaseTrainingDamage += Math.max(1, amount);
     target.hp = target.trainingInvulnerable
       ? Math.max(1, target.hp)
@@ -9068,6 +8976,8 @@
     for (let i = projectiles.length - 1; i >= 0; i -= 1) {
       const projectile = projectiles[i];
       if (!projectile.independent && projectile.owner?.vortexLockTimer > 0) continue;
+      if (projectile.target?.sigrikaAirborne)
+        projectile.target = nearestOpponent({ x: projectile.x, y: projectile.y, side: projectile.owner.side });
       if (projectile.kind === "verinaPollen") {
         if (updateVerinaPollen(projectile, dt)) projectiles.splice(i, 1);
         continue;
@@ -9487,6 +9397,7 @@
       const weaponArc = effect.brFx === "thrust" || effect.jhFx === "cut" || effect.jhFx === "blade";
       if (weaponArc && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
       if (effect.type === "voltEvent" && (voicePauseActive || (timeStopTimer > 0 && timeStopOwner !== effect.fighter))) continue;
+      if ((voicePauseActive || timeStopTimer > 0) && sigrikaEventTypes[effect.type]) continue;
       if (voicePauseActive && (
         effect.aeroFx === "sweep" || effect.havocFx === "sweep"
         || effect.fighter?.kakarotSweep === effect
@@ -9874,22 +9785,28 @@
       }
     }
     if (playerHasAbyss) {
+      setHudText(dom.playerAbyssGauge.querySelector("span"), "暗涌");
       dom.playerAbyssGauge.querySelector("i").style.width = `${clamp(player.abyssEnergy, 0, 100)}%`;
       setHudText(dom.playerAbyssText, `${Math.round(player.abyssEnergy)}`);
     }
     if (enemyHasAbyss) {
+      setHudText(dom.enemyAbyssGauge.querySelector("span"), "暗涌");
       dom.enemyAbyssGauge.querySelector("i").style.width = `${clamp(enemy.abyssEnergy, 0, 100)}%`;
       setHudText(dom.enemyAbyssText, `${Math.round(enemy.abyssEnergy)}`);
     }
     if (playerHasSigrika) {
       const total = player.template.sigrikaRuneTotal;
-      setHudText(dom.playerAbyssGauge.querySelector("span"), "符文");
+      setHudText(dom.playerAbyssGauge.querySelector("span"), "解谜");
+      if (state === "playing" && mode !== "multi") {
+        setHudText(dom.abilityLabel, player.sigrikaRunes < 2 ? "解开 2 题后解锁"
+          : player.sigrikaRunes >= 5 ? "强化日灵庇佑" : "日灵庇佑");
+      }
       dom.playerAbyssGauge.querySelector("i").style.width = `${clamp((player.sigrikaRunes / total) * 100, 0, 100)}%`;
       setHudText(dom.playerAbyssText, `${player.sigrikaRunes}/${total}`);
     }
     if (enemyHasSigrika) {
       const total = enemy.template.sigrikaRuneTotal;
-      setHudText(dom.enemyAbyssGauge.querySelector("span"), "符文");
+      setHudText(dom.enemyAbyssGauge.querySelector("span"), "解谜");
       dom.enemyAbyssGauge.querySelector("i").style.width = `${clamp((enemy.sigrikaRunes / total) * 100, 0, 100)}%`;
       setHudText(dom.enemyAbyssText, `${enemy.sigrikaRunes}/${total}`);
     }
@@ -9909,7 +9826,7 @@
       && player.template.ultimateType !== "autoThreshold"
       && !player.charge
       && player.template.ultimateType !== "abyssBurst"
-      && !(player.template.ultimateType === "sigrikaSun" && player.sigrikaRunes < 4)
+      && !(player.template.ultimateType === "sigrikaSun" && (player.sigrikaRunes < 2 || player.sigrikaSunAssist || player.sigrikaPendingKick))
       && jinhsiUnlocked
       && aeroUnlocked
       && conductiveUnlocked
@@ -10040,10 +9957,11 @@
   }
 
   function getSigrikaStatus(fighter) {
-    const total = fighter.template.sigrikaRuneTotal;
-    if (fighter.sigrikaAirborne) return `日灵庇佑 · 追击中`;
-    if (fighter.sigrikaRunes < total) return `符文 ${fighter.sigrikaRunes}/${total}`;
-    return `符文 ${fighter.sigrikaRunes}/${total}`;
+    const puzzle = fighter.sigrikaPuzzle;
+    const action = fighter.sigrikaPendingKick ? "蓄势踢击" : fighter.sigrikaSunAssist ? "日灵追击" : "";
+    const progress = puzzle ? `${puzzle.label} ${Math.floor(puzzle.progress)}/${puzzle.goal}${puzzle.unit}`
+      : fighter.sigrikaRunes >= fighter.template.sigrikaRuneTotal ? "七题已解" : "等待出题";
+    return action ? `${action} · ${progress}` : progress;
   }
 
   function getAeroStatus(fighter) {
@@ -10180,7 +10098,9 @@
     drawAemeathGroundAttacks("back");
     drawTimeVortices();
     drawPickups();
-    drawSigrikaGround();
+    const fighters = getActiveFighters();
+    const sigrikaFrames = sigrikaRenderer ? fighters.filter(fighter => fighter.template.id === "sigrika").map(sigrikaVisualFrame) : [];
+    for (const frame of sigrikaFrames) sigrikaRenderer.draw(ctx, frame, "ground");
     const jellyFrame = cantarellaJellyVisualFrame();
     if (jellyFrame) cantarellaJellyRenderer.draw(ctx, jellyFrame, "ground");
     const voltFrames = voltRenderer ? getActiveFighters().filter(fighter => fighter.conductive).map(conductiveVisualFrame) : [];
@@ -10196,9 +10116,10 @@
     drawWindWaves();
     drawEffects(true);
     verinaVfx.action();
-    getActiveFighters().forEach((fighter, index) => {
+    fighters.forEach((fighter, index) => {
       if (!fighter.jinhsiAirborne && (fighter.hp > 0 || fighter.aemeath?.form === "down" || (voicePauseActive && voiceFocusFighter === fighter))) {
-        drawFighter(fighter, visualTime + index * 0.7);
+        const frame = fighter.template.id === "sigrika" && sigrikaFrames.find(frame => frame.owner === fighter);
+        drawFighter(fighter, visualTime + index * 0.7, frame && (frame.kick || frame.assist) ? sigrikaRenderer.pose(frame) : null);
       }
     });
     spectroVfx.locks();
@@ -10211,7 +10132,7 @@
     if (jellyFrame) cantarellaJellyRenderer.draw(ctx, jellyFrame, "front");
     drawCantarellaJellies();
     voltFrames.forEach(drawConductiveForeground);
-    drawSigrikaImpact();
+    for (const frame of sigrikaFrames) sigrikaRenderer.draw(ctx, frame, "front");
     jinhsiVfx.countdowns();
     heartVfx.foreground();
     verinaVfx.foreground();
@@ -10335,7 +10256,7 @@
     }
     if (id === "sigrika") {
       const total = fighter.template.sigrikaRuneTotal;
-      return `符文 ${fighter.sigrikaRunes}/${total}${fighter.sigrikaAirborne ? " · 日灵庇佑" : ""}`;
+      return `解谜 ${fighter.sigrikaRunes}/${total} · ${getSigrikaStatus(fighter)}`;
     }
     return `特殊能量 ${Math.round(fighter.specialEnergy || 0)}`;
   }
@@ -15609,384 +15530,57 @@
 
   // ------------------------------------------------------- 西格莉卡团子：绘制
 
-  function drawSigrikaSigil(x, y, size, spin, color, alpha, style = 0) {
-    if (size <= 0) return;
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = clamp(alpha, 0, 1);
-    ctx.strokeStyle = color;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = size * 0.55;
-    ctx.lineWidth = Math.max(1.1, size * 0.055);
-    ctx.beginPath();
-    ctx.arc(0, 0, size, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.beginPath();
-    for (let i = 0; i < 8; i += 1) {
-      const angle = spin + (i / 8) * Math.PI * 2;
-      ctx.moveTo(Math.cos(angle) * size * 0.34, Math.sin(angle) * size * 0.34);
-      ctx.lineTo(Math.cos(angle) * size * 0.96, Math.sin(angle) * size * 0.96);
+  const sigrikaRenderer = window.SigrikaFX?.create({ quality: LOW_POWER_DEVICE ? "low" : "high" });
+  const sigrikaPuzzleIcons = { rune: 1, travel: 2, wall: 3, contact: 4, damage: 5, hit: 6, peace: 7 };
+  const sigrikaEventTypes = {
+    sigrikaRunePickup: "solve", sigrikaPunchBeam: "punch", sigrikaStun: "stun",
+    sigrikaKick: "kickHit", sigrikaResolve: "resolve", sigrikaRuneBurst: "runeBlast", sigrikaSunSlam: "slam"
+  };
+
+  function sigrikaVisualFrame(owner) {
+    const alive = owner.hp > 0;
+    const solved = owner.sigrikaRunes;
+    const puzzle = alive && owner.sigrikaPuzzle;
+    const pickup = puzzle?.kind === "rune" && sigrikaRunes.find(rune => rune.owner === owner);
+    const events = [];
+    for (const effect of effects) {
+      if (effect.owner !== owner) continue;
+      const type = sigrikaEventTypes[effect.type];
+      if (!type) continue;
+      if (type === "stun" && (!effect.target?.stunned || effect.target.hp <= 0)) continue;
+      events.push({ type, age: effect.maxLife - effect.life, duration: effect.maxLife,
+        x: effect.target?.x ?? effect.x, y: effect.target?.y ?? effect.y, bodyR: effect.target?.r,
+        r: effect.radius, angle: effect.angle, dir: effect.dir, length: effect.length, hitX: effect.hitX,
+        rank: effect.rank, index: effect.index, enhanced: effect.enhanced, instant: effect.instant });
     }
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(0, 0, size * 0.44, 0, Math.PI * 2);
-    ctx.stroke();
-    if (style === 1) {
-      ctx.beginPath();
-      ctx.arc(0, 0, size * 0.7, spin * 0.7, spin * 0.7 + Math.PI * 1.3);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawSigrikaGround() {
-    // 地上的符文
-    sigrikaRunes.forEach((rune) => {
-      const color = rune.style === 0 ? "#ffd27a" : "#8fd8ff";
-      const pulse = 1 + Math.sin(rune.phase * 2.1) * 0.09;
-      const size = CELL_SIZE * 0.62 * pulse;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(rune.x, rune.y, 2, rune.x, rune.y, size * 2.4);
-      glow.addColorStop(0, colorWithAlpha(color, 0.42));
-      glow.addColorStop(1, colorWithAlpha(color, 0));
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(rune.x, rune.y, size * 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      drawSigrikaSigil(rune.x, rune.y, size, rune.phase, color, 0.88, rune.style);
-      ctx.save();
-      ctx.globalAlpha = 0.4;
-      ctx.strokeStyle = colorWithAlpha(color, 0.55);
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([4, 7]);
-      ctx.lineDashOffset = -rune.phase * 8;
-      ctx.beginPath();
-      ctx.arc(rune.x, rune.y, CELL_SIZE, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.restore();
+    const pending = alive && owner.sigrikaPendingKick;
+    const landing = alive && events.find(event => event.type === "kickHit" && event.age < 0.48);
+    const kick = pending ? {
+      age: pending.maxTimer - pending.timer, tx: pending.x, ty: pending.y,
+      r: pending.radius, enhanced: pending.enhanced, dir: pending.dir
+    } : landing ? {
+      age: owner.template.sigrikaKickWindup + landing.age, tx: landing.x, ty: landing.y,
+      r: landing.r, enhanced: landing.enhanced, dir: landing.dir
+    } : null;
+    const runes = sigrikaGiantRunes.filter(rune => rune.owner === owner).map(rune => {
+      const ready = rune.state === "bursting";
+      return { x: rune.x, y: rune.y, r: rune.radius, age: rune.age,
+        active: !ready && alive && Math.hypot(owner.x - rune.x, owner.y - rune.y) <= rune.radius,
+        progress: clamp(rune.progress / rune.need, 0, 1), ready, delay: ready ? rune.burstClock : null };
     });
-
-    // 链刃领域
-    sigrikaFields.forEach((field) => {
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(field.x, field.y, 4, field.x, field.y, field.radius);
-      glow.addColorStop(0, "rgba(255,184,96,0.16)");
-      glow.addColorStop(0.72, "rgba(255,152,64,0.07)");
-      glow.addColorStop(1, "rgba(255,152,64,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(field.x, field.y, field.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.6;
-      ctx.strokeStyle = "rgba(255,196,116,0.8)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([9, 7]);
-      ctx.lineDashOffset = -field.phase * 16;
-      ctx.beginPath();
-      ctx.arc(field.x, field.y, field.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 0.35;
-      ctx.beginPath();
-      ctx.arc(field.x, field.y, field.radius * 0.56, field.phase, field.phase + Math.PI * 1.4);
-      ctx.stroke();
-      ctx.restore();
-      field.blades.forEach((blade) => {
-        const progress = 1 - blade.timer / blade.maxTimer;
-        const height = CELL_SIZE * (2.6 * (1 - progress) + 0.7);
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = 0.3 + progress * 0.6;
-        ctx.strokeStyle = "rgba(255,228,176,0.92)";
-        ctx.lineWidth = 2.6;
-        ctx.beginPath();
-        ctx.moveTo(blade.x + Math.cos(blade.angle) * 7, blade.y - height);
-        ctx.lineTo(blade.x - Math.cos(blade.angle) * 7, blade.y - height * 0.35);
-        ctx.stroke();
-        ctx.globalAlpha = 0.28 + progress * 0.5;
-        ctx.strokeStyle = "rgba(255,196,116,0.85)";
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.arc(blade.x, blade.y, CELL_SIZE * 0.5 * (0.7 + progress * 0.4), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      });
-    });
-
-    // 巨型符文
-    sigrikaGiantRunes.forEach((rune) => {
-      const ratio = rune.state === "bursting" ? 1 : rune.progress / rune.need;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(rune.x, rune.y, 4, rune.x, rune.y, rune.radius);
-      glow.addColorStop(0, "rgba(255,228,152,0.2)");
-      glow.addColorStop(0.75, "rgba(255,202,112,0.09)");
-      glow.addColorStop(1, "rgba(255,192,92,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(rune.x, rune.y, rune.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.72;
-      ctx.strokeStyle = "rgba(255,226,152,0.85)";
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([13, 9]);
-      ctx.lineDashOffset = rune.phase * 18;
-      ctx.beginPath();
-      ctx.arc(rune.x, rune.y, rune.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.globalAlpha = 0.95;
-      ctx.strokeStyle = "#fff2bc";
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(rune.x, rune.y, rune.radius - 11, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio);
-      ctx.stroke();
-      ctx.restore();
-      drawSigrikaSigil(rune.x, rune.y, rune.radius * 0.34, rune.phase * 0.8, "#ffe08a", 0.82, 1);
-      drawSigrikaSigil(rune.x, rune.y, rune.radius * 0.2, -rune.phase, "#fff3c4", 0.7, 0);
-      if (rune.state === "idle" && rune.progress > 0) {
-        ctx.save();
-        ctx.fillStyle = "rgba(255,242,196,0.92)";
-        ctx.font = "600 15px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(`${(rune.need - rune.progress).toFixed(1)}s`, rune.x, rune.y + rune.radius - 16);
-        ctx.restore();
-      }
-    });
-
-    // 日灵光圈
-    sigrikaSuns.forEach((sun) => {
-      const config = sun.owner.template;
-      const lift = sun.phase === "rise"
-        ? 46 * (1 - sun.clock / config.sigrikaSunRise)
-        : sun.phase === "fall"
-          ? 46 * (sun.clock / config.sigrikaSunFall)
-          : 0;
-      const spiritY = sun.y - lift;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(sun.x, sun.y, 8, sun.x, sun.y, sun.radius);
-      glow.addColorStop(0, "rgba(255,228,154,0.24)");
-      glow.addColorStop(0.62, "rgba(255,206,124,0.11)");
-      glow.addColorStop(1, "rgba(255,192,92,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(sun.x, sun.y, sun.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 0.62;
-      ctx.strokeStyle = "rgba(255,224,154,0.85)";
-      ctx.lineWidth = 2.4;
-      ctx.setLineDash([15, 11]);
-      ctx.lineDashOffset = -visualTime * 22;
-      ctx.beginPath();
-      ctx.arc(sun.x, sun.y, sun.radius, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      const beam = ctx.createLinearGradient(sun.x, sun.y - sun.radius, sun.x, sun.y + sun.radius);
-      beam.addColorStop(0, "rgba(255,238,178,0)");
-      beam.addColorStop(0.5, "rgba(255,238,178,0.14)");
-      beam.addColorStop(1, "rgba(255,238,178,0)");
-      ctx.fillStyle = beam;
-      ctx.fillRect(sun.x - 16, sun.y - sun.radius, 32, sun.radius * 2);
-      ctx.restore();
-      const spirit = sigrikaSpiritPortraits.get("sun");
-      const size = CELL_SIZE * 1.9;
-      ctx.save();
-      ctx.globalAlpha = 0.34;
-      ctx.fillStyle = "rgba(50,28,8,0.6)";
-      ctx.beginPath();
-      ctx.ellipse(sun.x, sun.y + 5, size * 0.32, size * 0.13, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-      if (spirit?.complete && spirit.naturalWidth > 0) {
-        const height = size * (spirit.naturalHeight / spirit.naturalWidth);
-        ctx.save();
-        ctx.globalAlpha = 0.96;
-        ctx.drawImage(spirit, sun.x - size / 2, spiritY - height / 2, size, height);
-        ctx.restore();
-      }
-    });
-  }
-
-  function drawSigrikaImpact() {
-    effects.forEach((effect) => {
-      const alpha = effect.maxLife > 0 ? clamp(effect.life / effect.maxLife, 0, 1) : 1;
-      if (effect.type === "sigrikaPunchBeam") {
-        ctx.save();
-        ctx.translate(effect.x, effect.y);
-        ctx.rotate(effect.angle);
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha * 0.85;
-        const beam = ctx.createLinearGradient(0, 0, effect.length, 0);
-        beam.addColorStop(0, "rgba(255,234,178,0.9)");
-        beam.addColorStop(0.68, "rgba(255,214,140,0.32)");
-        beam.addColorStop(1, "rgba(255,198,116,0)");
-        ctx.fillStyle = beam;
-        ctx.beginPath();
-        ctx.moveTo(0, -effect.width * 0.14);
-        ctx.lineTo(effect.length, -effect.width * 0.52);
-        ctx.lineTo(effect.length, effect.width * 0.52);
-        ctx.lineTo(0, effect.width * 0.14);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      } else if (effect.type === "sigrikaPunchHit") {
-        const fist = sigrikaSpiritPortraits.get("fist");
-        const size = CELL_SIZE * 1.5 * (1 + (1 - alpha) * 0.5);
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.translate(effect.x, effect.y);
-        ctx.rotate(effect.angle);
-        if (fist?.complete && fist.naturalWidth > 0) {
-          ctx.drawImage(fist, -size / 2, -size / 2, size, size);
-        }
-        ctx.restore();
-      } else if (effect.type === "sigrikaKick") {
-        const progress = 1 - alpha;
-        const radius = effect.radius;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        // 核心闪光
-        const core = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, radius * (0.2 + progress * 0.9));
-        core.addColorStop(0, colorWithAlpha("#fffdf2", alpha * 0.9));
-        core.addColorStop(0.45, colorWithAlpha(effect.color, alpha * 0.35));
-        core.addColorStop(1, colorWithAlpha(effect.color, 0));
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, radius * (0.2 + progress * 0.9), 0, Math.PI * 2);
-        ctx.fill();
-        // 冲击环
-        for (let ring = 0; ring < 3; ring += 1) {
-          const ringRadius = radius * (0.25 + progress * 0.8) - ring * 14;
-          if (ringRadius <= 0) continue;
-          ctx.globalAlpha = alpha * (0.7 - ring * 0.18);
-          ctx.strokeStyle = ring === 0 ? "#fff6d8" : effect.color;
-          ctx.lineWidth = (effect.enhanced ? 8 : 5) - ring * 1.2;
-          ctx.beginPath();
-          ctx.arc(effect.x, effect.y, ringRadius, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-        // 放射裂痕
-        ctx.globalAlpha = alpha * 0.65;
-        ctx.strokeStyle = colorWithAlpha(effect.color, alpha * 0.9);
-        ctx.lineWidth = effect.enhanced ? 3.4 : 2.2;
-        ctx.beginPath();
-        for (let i = 0; i < 10; i += 1) {
-          const angle = (i / 10) * Math.PI * 2 + progress * 0.6;
-          const inner = radius * 0.18;
-          const outer = radius * (0.42 + ((i * 37) % 70) / 210) * (0.7 + progress * 0.6);
-          ctx.moveTo(effect.x + Math.cos(angle) * inner, effect.y + Math.sin(angle) * inner);
-          ctx.lineTo(effect.x + Math.cos(angle) * outer, effect.y + Math.sin(angle) * outer);
-        }
-        ctx.stroke();
-        ctx.restore();
-        // 日灵/裂地踢的打击贴图
-        const fist = sigrikaSpiritPortraits.get("fist");
-        if (fist?.complete && fist.naturalWidth > 0) {
-          const size = (effect.enhanced ? radius * 0.95 : radius * 1.15) * (0.7 + (1 - alpha) * 0.5);
-          ctx.save();
-          ctx.globalCompositeOperation = "lighter";
-          ctx.globalAlpha = alpha * 0.75;
-          ctx.drawImage(fist, effect.x - size / 2, effect.y - size / 2, size, size);
-          ctx.restore();
-        }
-      } else if (effect.type === "sigrikaRuneBurst") {
-        const progress = 1 - alpha;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const core = ctx.createRadialGradient(effect.x, effect.y, 2, effect.x, effect.y, effect.radius);
-        core.addColorStop(0, colorWithAlpha("#fffbe8", alpha * 0.85));
-        core.addColorStop(0.5, colorWithAlpha("#ffe08a", alpha * 0.4));
-        core.addColorStop(1, colorWithAlpha("#ffca6a", 0));
-        ctx.fillStyle = core;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = alpha * 0.8;
-        ctx.strokeStyle = "#fff2bc";
-        ctx.lineWidth = 6;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.3 + progress * 0.7), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-        drawSigrikaSigil(effect.x, effect.y, effect.radius * (0.3 + progress * 0.35), progress * 3, "#fff6d0", alpha * 0.9, 1);
-      } else if (effect.type === "sigrikaSunSlam") {
-        const progress = 1 - alpha;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        const glow = ctx.createRadialGradient(effect.x, effect.y, 4, effect.x, effect.y, effect.radius);
-        glow.addColorStop(0, colorWithAlpha("#fffbe4", alpha * 0.55));
-        glow.addColorStop(0.55, colorWithAlpha(effect.color, alpha * 0.22));
-        glow.addColorStop(1, colorWithAlpha(effect.color, 0));
-        ctx.fillStyle = glow;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.strokeStyle = "#ffe9b4";
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.35 + progress * 0.62), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (effect.type === "sigrikaBlade") {
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha * 0.85;
-        ctx.strokeStyle = "#ffdca0";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, effect.radius * (0.15 + (1 - alpha) * 0.5), 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      } else if (effect.type === "sigrikaRunePickup") {
-        const progress = 1 - alpha;
-        ctx.save();
-        ctx.globalCompositeOperation = "lighter";
-        ctx.globalAlpha = alpha * 0.9;
-        ctx.strokeStyle = effect.color;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(effect.x, effect.y, 10 + progress * 34, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-        drawSigrikaSigil(effect.x, effect.y, 12 + progress * 26, progress * 4, effect.color, alpha * 0.9, 0);
-      }
-    });
-    // 滞空的日灵光柱
-    getActiveFighters().filter((fighter) => fighter.sigrikaAirborne).forEach((fighter) => {
-      const pulse = 0.72 + Math.sin(visualTime * 5) * 0.12;
-      ctx.save();
-      ctx.globalCompositeOperation = "lighter";
-      const glow = ctx.createRadialGradient(fighter.x, fighter.y, 2, fighter.x, fighter.y, fighter.r * 2.6);
-      glow.addColorStop(0, `rgba(255,236,168,${0.5 * pulse})`);
-      glow.addColorStop(1, "rgba(255,220,140,0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(fighter.x, fighter.y, fighter.r * 2.6, 0, Math.PI * 2);
-      ctx.fill();
-      const beam = ctx.createLinearGradient(fighter.x, fighter.y - 150, fighter.x, fighter.y + 20);
-      beam.addColorStop(0, "rgba(255,240,180,0)");
-      beam.addColorStop(0.72, "rgba(255,240,180,0.2)");
-      beam.addColorStop(1, "rgba(255,240,180,0)");
-      ctx.fillStyle = beam;
-      ctx.fillRect(fighter.x - 18, fighter.y - 150, 36, 170);
-      ctx.restore();
-      const spirit = sigrikaSpiritPortraits.get("sunGold");
-      const size = fighter.r * 2.2;
-      if (spirit?.complete && spirit.naturalWidth > 0) {
-        const height = size * (spirit.naturalHeight / spirit.naturalWidth);
-        ctx.save();
-        ctx.globalAlpha = 0.82 + Math.sin(visualTime * 4) * 0.1;
-        ctx.drawImage(spirit, fighter.x - size / 2, fighter.y - fighter.r - height * 0.95, size, height);
-        ctx.restore();
-      }
-    });
+    const suns = sigrikaSuns.filter(sun => sun.owner === owner).map(sun =>
+      ({ x: sun.x, y: sun.y, r: sun.radius, age: sun.age, index: sun.id }));
+    return {
+      t: visualTime, cell: CELL_SIZE, bounds: { x: BOUNDARY, y: BOUNDARY, w: ARENA_SIZE - 2 * BOUNDARY, h: ARENA_SIZE - 2 * BOUNDARY },
+      owner, events, runes, suns, kick,
+      pickup: pickup ? { x: pickup.x, y: pickup.y, variant: pickup.style === 1 ? "moon" : "sun" } : null,
+      puzzle: puzzle ? { id: sigrikaPuzzleIcons[puzzle.kind], solved, value: puzzle.progress,
+        progress: clamp(puzzle.progress / puzzle.goal, 0, 1) } : null,
+      basicUnlocked: alive && solved >= 1,
+      knife: { side: owner.side === 0 ? 1 : -1, age: visualTime - (owner.sigrikaKnifeUnlockedAt ?? -1) },
+      assist: alive && owner.sigrikaSunAssist ? { age: owner.sigrikaAssistTimer,
+        dir: owner.vx / (Math.hypot(owner.vx, owner.vy) || 1), enhanced: owner.sigrikaEnhancedKickReady } : null
+    };
   }
 
   function drawPickups() {
@@ -16133,7 +15727,7 @@
     ctx.restore();
   }
 
-  function drawFighter(fighter, t) {
+  function drawFighter(fighter, t, pose = null) {
     if (!fighter) return;
     if (fighter.aemeath?.form === "down") {
       const portrait = fighterPortraits.get("aemeath:fallen");
@@ -16162,9 +15756,14 @@
     const windupAngle = windupTarget ? Math.atan2(windupTarget.y - fighter.y, windupTarget.x - fighter.x) : null;
     if (windupTarget) jinhsiVfx.windup(fighter, windupAngle);
     const aeroHover = fighter.template.id === "08" && fighter.aeroAirTimer > 0 ? 9 : 0;
-    ctx.translate(fighter.x, fighter.y - aeroHover);
+    ctx.translate(pose?.x ?? fighter.x, pose?.y ?? (fighter.y - aeroHover));
     ctx.rotate(clamp(fighter.tilt, -0.13, 0.13));
     if (fighter.hp <= 0) ctx.globalAlpha = 0.55;
+    if (pose) {
+      ctx.save();
+      ctx.rotate(pose.angle);
+      ctx.scale(pose.scale, pose.scale);
+    }
 
     if (voicePauseActive && voiceFocusFighter === fighter) {
       ctx.save();
@@ -16338,6 +15937,8 @@
       aeroVfx.orbit(fighter, radius, t);
       drawAeroWeapon(fighter, radius, t);
     }
+
+    if (pose) ctx.restore();
 
     if (fighter.template.id === "kakarot-test") {
       kakarotVfx.charge(fighter, radius);
@@ -19016,7 +18617,7 @@
     });
     [player, enemy].forEach(spawnWhiteSheep);
     if (player.template.id === "sigrika") {
-      // 演示模式直接给满符文，便于展示完整技能组。
+      // 训练木桩展示完整技能组，正式对局从第一道谜题开始。
       player.sigrikaRunes = player.template.sigrikaRuneTotal;
       player.sigrikaSunClock = player.template.sigrikaSunInterval;
     }
@@ -19263,9 +18864,8 @@
         description = "钩爪会锚定身后的边界。抵达锚点后，远程普攻将一次射出弹夹内的全部箭矢。";
         break;
       case "sigrika":
-        spawnSigrikaField(player, enemy);
-        spawnSigrikaGiantRune(player, player.x, player.y + CELL_SIZE * 2);
-        description = "演示链刃领域与巨型符文，站入符文可解析。";
+        spawnSigrikaGiantRune(player, player.x, player.y);
+        description = "站在巨型符文内累计 5 秒即可引爆，3 秒后再次爆炸。";
         break;
       default:
         player.specialEnergy = Math.max(3, player.specialEnergy);
@@ -19277,6 +18877,11 @@
 
   function triggerShowcaseTrainingUltimate() {
     if (!showcaseTrainingActive || state !== "playing" || !player || !enemy) return;
+    if (player.sigrikaPendingKick || player.sigrikaSunAssist) {
+      dom.showcaseTrainingHint.textContent = player.sigrikaPendingKick
+        ? "正在蓄力踢击，落地后可再次演示大招。" : "日灵辅助已开启，普攻命中木桩后结束。";
+      return;
+    }
     if (player.aeroUltimateTimer > 0) {
       dom.showcaseTrainingHint.textContent = "飘渺无相正在持续。";
       return;
@@ -19331,13 +18936,8 @@
         player.aeroAirTimer = 0;
       }
       if (player.template.id === "sigrika") {
-        player.sigrikaRunes = player.template.sigrikaRuneTotal;
-        if (player.sigrikaAirborne) {
-          player.sigrikaAirborne = false;
-          player.sigrikaSunAssist = false;
-        }
         positionShowcaseTrainingTarget(2.4);
-        description = "符文已集齐，日灵庇佑开启后追击木桩，下一记踢击将大幅强化。";
+        description = "演示强化日灵庇佑。普攻命中后结束追击，再向木桩施展强化踢击。";
       }
       if (player.conductive) {
         player.hp = Math.min(player.hp, player.template.ultimateThreshold - 1);
@@ -20300,10 +19900,6 @@
     } else if (id === "08") {
       loadCanvasImage(aeroEffectPortraits, "slash", "assets/web/wanderer-aero-slash.webp");
       loadCanvasImage(aeroEffectPortraits, "dash", "assets/web/wanderer-aero-dash.webp");
-    } else if (id === "sigrika") {
-      loadCanvasImage(sigrikaSpiritPortraits, "sun", "assets/web/sigrika-spirit.webp");
-      loadCanvasImage(sigrikaSpiritPortraits, "sunGold", "assets/web/sigrika-spirit-gold.webp");
-      loadCanvasImage(sigrikaSpiritPortraits, "fist", "assets/web/sigrika-fist.webp");
     }
   }
 
